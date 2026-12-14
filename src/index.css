@@ -151,3 +151,9 @@
     scroll-behavior: auto !important;
   }
 }
+
+.frame-light { filter: drop-shadow(0 0 4px #00f4ff) drop-shadow(0 0 10px #00daff); }
+@keyframes frame-travel { to { stroke-dashoffset: -244; } }
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .frame-light { animation: frame-travel 16s linear infinite; }
+}

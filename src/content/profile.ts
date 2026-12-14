@@ -1,3 +1,4 @@
+import portraitUrl from '@/assets/portrait.jpeg';
 import type { Localized } from './i18n';
 
 export interface Profile {
@@ -14,17 +15,12 @@ export interface Profile {
   socials: { label: string; url: string; handle: string }[];
 }
 
-/**
- * DEMO CONTENT: the portrait is a placeholder stock photo and the social
- * links use placeholder handles. Replace `portraitUrl`, `email`, and the
- * `socials` array with real values when available.
- */
+// Email and social handles are demonstration values.
 export const profile: Profile = {
   name: 'Bashar Alzuraiqi',
   shortName: 'Bashar',
   brand: 'ENG.',
-  portraitUrl:
-    'https://images.pexels.com/photos/37218479/pexels-photo-37218479.jpeg?auto=compress&cs=tinysrgb&w=1200',
+  portraitUrl,
   email: 'hello@bz-portfolio.dev',
   location: {
     en: 'Available on request',
