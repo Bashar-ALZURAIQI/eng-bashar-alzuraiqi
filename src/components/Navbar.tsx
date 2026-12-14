@@ -33,18 +33,18 @@ function ThemeSwitch() {
             onClick={() => setTheme(t)}
             aria-pressed={active}
             aria-label={translate('theme.' + t)}
-            className={`relative rounded-full p-1.5 transition-colors ${
-              active ? 'text-surface-950' : 'text-ink-dim hover:text-ink'
+            className={`relative rounded-full p-1.5 xl:p-2 transition-colors ${
+              active ? 'text-accent' : 'text-ink-soft hover:text-accent'
             }`}
           >
             {active && (
               <motion.span
                 layoutId="theme-pill"
-                className="absolute inset-0 rounded-full bg-accent"
+                className="absolute inset-0 rounded-full border border-accent bg-accent/10 shadow-[0_0_12px_rgb(var(--c-accent)/0.16)]"
                 transition={{ type: 'spring', duration: 0.5 }}
               />
             )}
-            <Icon className="relative h-3.5 w-3.5" />
+            <Icon className="relative h-3.5 w-3.5 xl:h-5 xl:w-5" />
           </button>
         );
       })}
@@ -67,14 +67,14 @@ function LangSwitch() {
             key={l}
             onClick={() => setLang(l)}
             aria-pressed={active}
-            className={`relative rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wide transition-colors ${
-              active ? 'text-surface-950' : 'text-ink-dim hover:text-ink'
+            className={`relative rounded-full px-2.5 py-1 text-xs xl:text-base font-semibold tracking-wide transition-colors ${
+              active ? 'text-surface-950' : 'text-ink-soft hover:text-accent'
             }`}
           >
             {active && (
               <motion.span
                 layoutId="lang-pill"
-                className="absolute inset-0 rounded-full bg-secondary"
+                className="absolute inset-0 rounded-full bg-accent"
                 transition={{ type: 'spring', duration: 0.5 }}
               />
             )}
@@ -118,12 +118,12 @@ export function Navbar() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${
-        scrolled ? 'glass border-b border-line py-2' : 'bg-transparent py-4'
+      className={`fixed inset-x-0 top-0 z-50 border-b border-line transition-all duration-500 ${
+        scrolled || open ? 'glass py-2' : 'bg-transparent py-4 xl:py-[min(1.55vw,26px)]'
       }`}
     >
       <nav
-        className="mx-auto flex max-w-6xl items-center justify-between px-5 sm:px-8"
+        className="mx-auto flex max-w-[1672px] items-center justify-between px-5 sm:px-8 xl:ps-[6.7%] xl:pe-[3.8%]"
         aria-label={t('home.navigation')}
       >
         <Link to="/" className="group flex items-center gap-2.5" aria-label={profile.brand + " " + profile.name}>
@@ -136,7 +136,7 @@ export function Navbar() {
               <NavLink
                 to={item.to}
                 className={({ isActive }) =>
-                  `relative rounded-full px-2 xl:px-4 py-2 text-sm transition-colors ${
+                  `relative rounded-full px-2 xl:px-[1.15vw] 2xl:px-5 py-2.5 text-sm xl:text-[clamp(15px,1.22vw,20px)] transition-colors ${
                     isActive ? 'text-ink' : 'text-ink-dim hover:text-ink'
                   }`
                 }
@@ -146,7 +146,7 @@ export function Navbar() {
                     {isActive && (
                       <motion.span
                         layoutId="nav-pill"
-                        className="absolute inset-0 rounded-full bg-surface-800"
+                        className="absolute inset-0 rounded-full border border-accent/50 bg-accent/10 shadow-[inset_0_-5px_18px_rgb(var(--c-accent)/0.2),0_3px_18px_rgb(var(--c-accent)/0.12)]"
                         transition={{ type: 'spring', duration: 0.55 }}
                       />
                     )}
@@ -158,7 +158,7 @@ export function Navbar() {
           ))}
         </ul>
 
-        <div className="hidden items-center gap-2 lg:flex">
+        <div className="hidden items-center gap-2 xl:gap-5 lg:flex">
           <LangSwitch />
           <ThemeSwitch />
         </div>
@@ -195,7 +195,7 @@ export function Navbar() {
                     className={({ isActive }) =>
                       `block rounded-xl px-4 py-3 text-base ${
                         isActive
-                          ? 'bg-surface-800 text-ink'
+                          ? 'bg-accent/10 ring-1 ring-accent/50 text-ink'
                           : 'text-ink-soft hover:bg-surface-800/60'
                       }`
                     }

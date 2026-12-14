@@ -10,7 +10,7 @@ export function Brand({ interactive = false }: { interactive?: boolean }) {
     <span
       lang="en"
       dir="ltr"
-      className="flex w-[min(65vw,256px)] shrink-0 items-center text-[#00e9f5] [.theme-light_&]:text-[#006982]"
+      className="flex w-[min(65vw,256px)] xl:w-[min(23.7vw,398px)] shrink-0 items-center text-[#00e9f5] [.theme-light_&]:text-[#006982]"
     >
       <motion.img
         src="/brand.svg"
@@ -25,7 +25,7 @@ export function Brand({ interactive = false }: { interactive?: boolean }) {
         viewBox="459 61 700 208"
         className="w-[73.9%] font-sans"
         role="img"
-        aria-label={`${profile.brand} ${profile.name} COMPUTER ENGINEER //`}
+        aria-label={`${profile.brand} ${profile.name} COMPUTER ENGINEERING //`}
         fill="currentColor"
       >
         <path d="M502 79V237" stroke="currentColor" strokeWidth="2.5" />
@@ -42,10 +42,10 @@ export function Brand({ interactive = false }: { interactive?: boolean }) {
         <text x="548" y="186" fontSize="78" fontWeight="700" textLength="610" lengthAdjust="spacingAndGlyphs" className="fill-ink">
           {profile.name}
         </text>
-        <text x="552" y="234" fontSize="27" textLength="487" lengthAdjust="spacing" className="fill-ink">
-          COMPUTER ENGINEER
+        <text x="552" y="234" fontSize="27" textLength="540" lengthAdjust="spacing" className="fill-ink">
+          COMPUTER ENGINEERING
         </text>
-        <text x="1069" y="235" fontSize="31" fontWeight="700" fontStyle="italic">//</text>
+        <text x="1110" y="235" fontSize="31" fontWeight="700" fontStyle="italic">//</text>
       </svg>
     </span>
   );
