@@ -137,7 +137,7 @@ export function Navbar() {
                 to={item.to}
                 className={({ isActive }) =>
                   `relative rounded-full px-2 xl:px-[1.15vw] 2xl:px-5 py-2.5 text-sm xl:text-[clamp(15px,1.22vw,20px)] transition-colors ${
-                    isActive ? 'text-ink' : 'text-ink-dim hover:text-ink'
+                    isActive ? 'text-ink' : 'text-ink hover:text-accent'
                   }`
                 }
               >
