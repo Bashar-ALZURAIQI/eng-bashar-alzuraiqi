@@ -22,7 +22,7 @@ export interface Profile {
 export const profile: Profile = {
   name: 'Bashar Alzuraiqi',
   shortName: 'Bashar',
-  brand: 'BZ.',
+  brand: 'ENG.',
   portraitUrl:
     'https://images.pexels.com/photos/37218479/pexels-photo-37218479.jpeg?auto=compress&cs=tinysrgb&w=1200',
   email: 'hello@bz-portfolio.dev',

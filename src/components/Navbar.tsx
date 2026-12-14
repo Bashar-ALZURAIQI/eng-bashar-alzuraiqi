@@ -6,7 +6,7 @@ import { useLanguage } from '@/providers/LanguageContext';
 import { useTheme, themes } from '@/providers/ThemeContext';
 import { profile } from '@/content/profile';
 import { languages, languageMeta } from '@/content/i18n';
-import { Monogram } from '@/components/Monogram';
+import { Brand } from '@/components/Brand';
 import type { Theme } from '@/providers/ThemeContext';
 
 const themeIcon: Record<Theme, typeof Sun> = {
@@ -125,14 +125,11 @@ export function Navbar() {
         className="mx-auto flex max-w-6xl items-center justify-between px-5 sm:px-8"
         aria-label="Main"
       >
-        <Link to="/" className="group flex items-center gap-2.5" aria-label={profile.name}>
-          <Monogram className="h-8 w-8 text-ink" interactive />
-          <span className="font-display text-xl font-bold tracking-tight">
-            <span className="text-gradient">{profile.brand}</span>
-          </span>
+        <Link to="/" className="group flex items-center gap-2.5" aria-label={profile.brand + " " + profile.name}>
+          <Brand />
         </Link>
 
-        <ul className="hidden items-center gap-1 md:flex">
+        <ul className="hidden items-center gap-1 lg:flex">
           {navItems.map((item) => (
             <li key={item.to}>
               <NavLink
@@ -160,13 +157,13 @@ export function Navbar() {
           ))}
         </ul>
 
-        <div className="hidden items-center gap-2 md:flex">
+        <div className="hidden items-center gap-2 lg:flex">
           <LangSwitch />
           <ThemeSwitch />
         </div>
 
         <button
-          className="rounded-full border border-line p-2 text-ink md:hidden"
+          className="rounded-full border border-line p-2 text-ink lg:hidden"
           onClick={() => setOpen(!open)}
           aria-expanded={open}
           aria-label={open ? t('menu.close') : t('menu.open')}
@@ -182,7 +179,7 @@ export function Navbar() {
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.3, ease: 'easeOut' }}
-            className="glass overflow-hidden border-b border-line md:hidden"
+            className="glass overflow-hidden border-b border-line lg:hidden"
           >
             <ul className="space-y-1 px-5 py-4">
               {navItems.map((item, i) => (

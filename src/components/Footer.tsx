@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { Github, Linkedin, Twitter, Mail, ArrowUpRight } from 'lucide-react';
 import { useLanguage } from '@/providers/LanguageContext';
 import { profile } from '@/content/profile';
-import { Monogram } from '@/components/Monogram';
+import { Brand } from '@/components/Brand';
 
 const socialIcon: Record<string, typeof Github> = {
   GitHub: Github,
@@ -19,9 +19,8 @@ export function Footer() {
       <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8">
         <div className="flex flex-col items-center justify-between gap-8 md:flex-row md:items-start">
           <div className="text-center md:text-start">
-            <Link to="/" className="flex items-center gap-2.5 font-display text-2xl font-bold">
-              <Monogram className="h-9 w-9 text-ink" />
-              <span className="text-gradient">{profile.brand}</span>
+            <Link to="/" className="inline-flex">
+              <Brand />
             </Link>
             <p className="mt-2 max-w-xs text-sm text-ink-dim">{L(profile.tagline)}</p>
           </div>
