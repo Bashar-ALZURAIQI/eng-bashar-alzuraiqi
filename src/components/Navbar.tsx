@@ -126,7 +126,7 @@ export function Navbar() {
         aria-label="Main"
       >
         <Link to="/" className="group flex items-center gap-2.5" aria-label={profile.brand + " " + profile.name}>
-          <Brand />
+          <Brand interactive />
         </Link>
 
         <ul className="hidden items-center gap-1 lg:flex">
@@ -135,7 +135,7 @@ export function Navbar() {
               <NavLink
                 to={item.to}
                 className={({ isActive }) =>
-                  `relative rounded-full px-4 py-2 text-sm transition-colors ${
+                  `relative rounded-full px-2 xl:px-4 py-2 text-sm transition-colors ${
                     isActive ? 'text-ink' : 'text-ink-dim hover:text-ink'
                   }`
                 }

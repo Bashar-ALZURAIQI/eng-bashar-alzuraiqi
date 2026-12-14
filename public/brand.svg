@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="213 61 247 208" fill="none">
+  <title>Microchip B with code brackets</title>
+  <defs>
+    <linearGradient id="chip" gradientUnits="userSpaceOnUse" x1="253" y1="99" x2="420" y2="221">
+      <stop stop-color="#00f1f6"/><stop offset=".42" stop-color="#00bafa"/>
+      <stop offset=".76" stop-color="#336bff"/><stop offset="1" stop-color="#6252f6"/>
+    </linearGradient>
+    <linearGradient id="letter" gradientUnits="userSpaceOnUse" x1="283" y1="150" x2="394" y2="202">
+      <stop stop-color="#00edf4"/><stop offset=".52" stop-color="#00bcfa"/>
+      <stop offset="1" stop-color="#3952f9"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#chip)" d="
+    M300 81l2.7-16q.6-3.5 4-3.5h2q4 0 3 4.5l-2.5 15Z
+    M327 81l2.7-16q.6-3.5 4-3.5h2q4 0 3 4.5l-2.5 15Z
+    M353 81l2.7-16q.6-3.5 4-3.5h2q4 0 3 4.5l-2.5 15Z
+    M380 81l2.7-16q.6-3.5 4-3.5h2q4 0 3 4.5l-2.5 15Z
+    M288 251l-3 14q-.6 3-4 3h-2q-4 0-3-4l2.5-13Z
+    M314 251l-3 14q-.6 3-4 3h-2q-4 0-3-4l2.5-13Z
+    M339 251l-3 14q-.6 3-4 3h-2q-4 0-3-4l2.5-13Z
+    M365 251l-3 14q-.6 3-4 3h-2q-4 0-3-4l2.5-13Z
+    M248 125h-17q-4 0-4 4.5t4 4h15Z
+    M244 148h-17q-4 0-4 4.5t4 4h15Z
+    M240 169h-17q-4 0-4 4.5t4 4h15Z
+    M235 192h-17q-4 0-4 4.5t4 4h15Z
+    M438 134h17q4 0 4-4.5t-4-4h-15Z
+    M434 157h17q4 0 4-4.5t-4-4h-15Z
+    M430 178h17q4 0 4-4.5t-4-4h-15Z
+    M425 201h17q4 0 4-4.5t-4-4h-15Z"/>
+  <path stroke="url(#chip)" stroke-width="6" d="M291 87.5H410C427 87.5 438 99 435 116L415 216C412 232 397 244.5 381 244.5H261C243 244.5 233 233 236 216L256 115C259 99 274 87.5 291 87.5Z"/>
+  <path fill="url(#letter)" d="M287 127Q291 108 309 108H381C422 108 415 168.5 366 168.5H309Q301 168.5 298 176L287 208L295 207C274 212 261 224 254 223L276 163Q281 149.5 296 149.5H369C385 149.5 388 127 372 127Z"/>
+  <path fill="url(#letter)" d="M372 173Q385 172 392 167C414 184 397 223 361 223H280L361 205C378 201 382 181 372 173Z"/>
+  <path stroke="#00ebf4" stroke-width="4" d="M323.5 181 311 189 321.5 196M341 175 328 203M348 181 358 189 346 196"/>
+</svg>
