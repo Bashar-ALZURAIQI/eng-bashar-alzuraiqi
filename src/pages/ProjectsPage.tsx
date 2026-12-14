@@ -1,0 +1,151 @@
+import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { Search, SearchX, ArrowUpRight, ArrowRight, FlaskConical, Star } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { useLanguage } from '@/providers/LanguageProvider';
+import { projects, projectCategories, type Project } from '@/content/projects';
+import { ProjectCard } from '@/components/ProjectCard';
+import { PageHeader } from '@/sections/Hero';
+import { Reveal, StaggerGroup } from '@/components/Reveal';
+
+function FeaturedShowcase({ project }: { project: Project }) {
+  const { t, L } = useLanguage();
+  return (
+    <Reveal>
+      <Link
+        to={`/projects/${project.id}`}
+        className="card-glow group relative block overflow-hidden rounded-3xl border border-line bg-surface-900"
+        aria-label={L(project.title)}
+      >
+        <div className="grid md:grid-cols-2">
+          <div className="relative aspect-[16/10] overflow-hidden md:aspect-auto md:min-h-[20rem]">
+            <img
+              src={project.image}
+              alt=""
+              loading="eager"
+              className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-surface-900/70 to-transparent md:bg-gradient-to-r md:from-transparent md:to-surface-900/60 rtl:md:bg-gradient-to-l" />
+            {project.isDemo && (
+              <span className="absolute start-5 top-5 inline-flex items-center gap-1.5 rounded-full bg-surface-950/80 px-3 py-1 text-[11px] font-medium text-amber-300 backdrop-blur">
+                <FlaskConical className="h-3 w-3" aria-hidden="true" />
+                {t('projects.demo')}
+              </span>
+            )}
+          </div>
+          <div className="flex flex-col justify-center p-7 sm:p-10">
+            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-accent/15 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-accent">
+              <Star className="h-3 w-3" aria-hidden="true" />
+              Featured
+            </span>
+            <h2 className="mt-4 font-display text-2xl font-bold leading-tight sm:text-3xl">
+              {L(project.title)}
+            </h2>
+            <p className="mt-3 text-sm leading-relaxed text-ink-soft sm:text-base">{L(project.summary)}</p>
+            <div className="mt-5 flex flex-wrap gap-1.5">
+              {project.technologies.slice(0, 4).map((tech) => (
+                <span
+                  key={tech}
+                  className="rounded-full bg-surface-800 px-2.5 py-1 text-[11px] font-medium text-ink-soft"
+                >
+                  {tech}
+                </span>
+              ))}
+            </div>
+            <span className="group mt-6 inline-flex w-fit items-center gap-2 text-sm font-semibold text-accent">
+              {t('projects.title')}
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
+            </span>
+          </div>
+        </div>
+      </Link>
+    </Reveal>
+  );
+}
+
+export function ProjectsPage() {
+  const { t, L } = useLanguage();
+  const [category, setCategory] = useState<string>('all');
+  const [query, setQuery] = useState('');
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return projects.filter((p) => {
+      if (category !== 'all' && p.category !== category) return false;
+      if (!q) return true;
+      const haystack = [p.title.en, p.title.ar, p.title.tr, ...p.technologies]
+        .join(' ')
+        .toLowerCase();
+      return haystack.includes(q);
+    });
+  }, [category, query]);
+
+  const featured = projects.find((p) => p.featured);
+  const rest = filtered.filter((p) => p.id !== featured?.id);
+
+  return (
+    <>
+      <PageHeader
+        badge={t('nav.projects')}
+        title={t('projects.title')}
+        subtitle={t('projects.subtitle')}
+      />
+      <main className="pb-24">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          {featured && category === 'all' && !query && <FeaturedShowcase project={featured} />}
+
+          <div className="mt-8 flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
+            <div role="tablist" aria-label={t('nav.projects')} className="flex flex-wrap gap-2">
+              {projectCategories.map((c) => {
+                const active = category === c.id;
+                return (
+                  <button
+                    key={c.id}
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setCategory(c.id)}
+                    className={`rounded-full px-4 py-2 text-sm font-medium transition-all ${
+                      active
+                        ? 'bg-accent text-surface-950'
+                        : 'border border-line text-ink-soft hover:border-accent/50 hover:text-accent'
+                    }`}
+                  >
+                    {L(c.label)}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="relative md:w-64">
+              <Search
+                className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim"
+                aria-hidden="true"
+              />
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t('projects.search')}
+                aria-label={t('projects.search')}
+                className="w-full rounded-full border border-line bg-surface-900 py-2.5 pe-4 ps-10 text-sm text-ink placeholder:text-ink-dim focus:border-accent/60 focus:outline-none"
+              />
+            </div>
+          </div>
+
+          {filtered.length > 0 ? (
+            <StaggerGroup className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {(category === 'all' && !query && featured ? rest : filtered).map((p, i) => (
+                <ProjectCard key={p.id} project={p} index={i} />
+              ))}
+            </StaggerGroup>
+          ) : (
+            <div className="mt-16 flex flex-col items-center gap-4 py-20 text-center">
+              <SearchX className="h-10 w-10 text-ink-dim" aria-hidden="true" />
+              <p className="text-ink-soft">{t('projects.empty')}</p>
+            </div>
+          )}
+        </div>
+      </main>
+    </>
+  );
+}
