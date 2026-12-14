@@ -146,12 +146,10 @@ function BackgroundFx() {
 }
 
 export function Hero() {
-  const { t, L } = useLanguage();
+  const { t, L, dir } = useLanguage();
   const reduce = useReducedMotion();
   const sectionRef = useRef<HTMLElement>(null);
   const [typed, setTyped] = useState(0);
-  const typedRef = useRef(typed);
-  typedRef.current = typed;
   const fullText = useMemo(() => L(profile.tagline), [L]);
 
   // Simple typewriter reveal for the tagline (skipped for reduced motion).
@@ -197,7 +195,7 @@ export function Hero() {
 
           <motion.p
             {...fade(0.25)}
-            className="mt-8 flex items-center gap-2 text-sm font-medium uppercase tracking-[0.25em] text-accent"
+            className="mt-6 flex flex-wrap items-center gap-2 text-sm font-medium uppercase tracking-[0.25em] text-accent"
           >
             <Sparkles className="h-4 w-4" aria-hidden="true" />
             {t('hero.greeting')}
@@ -205,6 +203,8 @@ export function Hero() {
 
           <motion.h1
             {...fade(0.4)}
+            dir="ltr"
+            style={{ textAlign: dir === 'rtl' ? 'right' : 'left' }}
             className="mt-4 text-5xl font-bold leading-[1.05] sm:text-6xl lg:text-7xl"
           >
             {profile.name.split(' ').map((word, i) => (
@@ -231,15 +231,18 @@ export function Hero() {
 
           <motion.p
             {...fade(0.7)}
-            className="mt-6 min-h-[5.5rem] max-w-xl text-base leading-[1.7] text-ink-soft sm:text-lg"
+            className="relative mt-5 max-w-xl text-base leading-[1.7] text-ink-soft sm:text-lg"
           >
-            {fullText.slice(0, typed)}
-            {typed < fullText.length && (
-              <span className="inline-block h-5 w-[2px] translate-y-0.5 animate-pulse bg-accent" aria-hidden="true" />
-            )}
+            <span className="invisible" aria-hidden="true">{fullText}</span>
+            <span className="sr-only">{fullText}</span>
+            <span aria-hidden="true" className="absolute inset-0">
+              <span className={typed < fullText.length ? 'border-e-2 border-accent' : undefined}>
+                {fullText.slice(0, typed)}
+              </span>
+            </span>
           </motion.p>
 
-          <motion.div {...fade(0.85)} className="mt-10 flex flex-wrap items-center gap-4">
+          <motion.div {...fade(0.85)} className="mt-8 flex flex-wrap items-center gap-3">
             <a
               href="#featured"
               className="group inline-flex items-center gap-2 rounded-full bg-accent px-7 py-3.5 text-sm font-semibold text-surface-950 transition-transform hover:scale-[1.03] active:scale-95"
@@ -257,7 +260,8 @@ export function Hero() {
             </Link>
           </motion.div>
 
-          <motion.div {...fade(1)} className="mt-8 flex items-center gap-2">
+          <motion.div {...fade(1)} className="mt-6 flex flex-wrap items-center gap-2">
+            <span className="w-full text-xs text-ink-soft">{t('home.preview')}</span>
             {profile.socials.map((s) => (
               <a
                 key={s.label}
@@ -291,15 +295,19 @@ export function Hero() {
         </motion.div>
       </div>
 
-      <motion.a
+      <a
         href="#about-preview"
         aria-label={t('hero.scroll')}
-        className="absolute bottom-6 left-1/2 hidden -translate-x-1/2 text-ink-dim transition-colors hover:text-accent sm:block"
-        animate={reduce ? undefined : { y: [0, 8, 0] }}
-        transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+        className="absolute bottom-4 left-1/2 hidden -translate-x-1/2 text-ink-dim transition-colors hover:text-accent sm:block"
       >
-        <ArrowDown className="h-5 w-5" />
-      </motion.a>
+        <motion.span
+          className="block p-2"
+          animate={reduce ? undefined : { y: [0, 8, 0] }}
+          transition={{ duration: 2, repeat: Infinity, ease: 'easeInOut' }}
+        >
+          <ArrowDown className="h-5 w-5" />
+        </motion.span>
+      </a>
     </section>
   );
 }

@@ -16,11 +16,12 @@ const themeIcon: Record<Theme, typeof Sun> = {
 };
 
 function ThemeSwitch() {
+  const { t: translate } = useLanguage();
   const { theme, setTheme } = useTheme();
   return (
     <div
       role="group"
-      aria-label="Theme"
+      aria-label={translate('theme.label')}
       className="flex items-center gap-0.5 rounded-full border border-line bg-surface-900/60 p-0.5"
     >
       {themes.map((t) => {
@@ -31,7 +32,7 @@ function ThemeSwitch() {
             key={t}
             onClick={() => setTheme(t)}
             aria-pressed={active}
-            aria-label={t}
+            aria-label={translate('theme.' + t)}
             className={`relative rounded-full p-1.5 transition-colors ${
               active ? 'text-surface-950' : 'text-ink-dim hover:text-ink'
             }`}
@@ -52,11 +53,11 @@ function ThemeSwitch() {
 }
 
 function LangSwitch() {
-  const { lang, setLang } = useLanguage();
+  const { lang, setLang, t } = useLanguage();
   return (
     <div
       role="group"
-      aria-label="Language"
+      aria-label={t('lang.label')}
       className="flex items-center gap-0.5 rounded-full border border-line bg-surface-900/60 p-0.5"
     >
       {languages.map((l) => {
@@ -123,7 +124,7 @@ export function Navbar() {
     >
       <nav
         className="mx-auto flex max-w-6xl items-center justify-between px-5 sm:px-8"
-        aria-label="Main"
+        aria-label={t('home.navigation')}
       >
         <Link to="/" className="group flex items-center gap-2.5" aria-label={profile.brand + " " + profile.name}>
           <Brand interactive />
@@ -203,7 +204,7 @@ export function Navbar() {
                   </NavLink>
                 </motion.li>
               ))}
-              <li className="flex items-center gap-3 px-2 pt-3">
+              <li className="flex flex-wrap items-center gap-3 px-2 pt-3">
                 <Globe className="h-4 w-4 text-ink-dim" aria-hidden="true" />
                 <LangSwitch />
                 <MonitorSmartphone className="ms-2 h-4 w-4 text-ink-dim" aria-hidden="true" />

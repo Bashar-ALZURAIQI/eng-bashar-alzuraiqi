@@ -43,7 +43,7 @@ export function Footer() {
             })}
             <a
               href={`mailto:${profile.email}`}
-              aria-label="Email"
+              aria-label={t('contact.email')}
               className="rounded-full border border-line p-2.5 text-ink-soft transition-all hover:-translate-y-0.5 hover:border-accent/50 hover:text-accent"
             >
               <Mail className="h-4 w-4" />
