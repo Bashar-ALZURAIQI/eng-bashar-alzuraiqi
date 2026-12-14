@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Github, Linkedin, Twitter, Mail, ArrowUpRight } from 'lucide-react';
-import { useLanguage } from '@/providers/LanguageProvider';
+import { useLanguage } from '@/providers/LanguageContext';
 import { profile } from '@/content/profile';
 import { Monogram } from '@/components/Monogram';
 

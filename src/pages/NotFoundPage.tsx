@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Compass } from 'lucide-react';
-import { useLanguage } from '@/providers/LanguageProvider';
+import { useLanguage } from '@/providers/LanguageContext';
 
 export function NotFoundPage() {
   const { t } = useLanguage();

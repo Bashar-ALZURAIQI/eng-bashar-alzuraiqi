@@ -1,24 +1,9 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-import { languages, languageMeta, type Language, type Localized } from '@/content/i18n';
+import { useEffect, useState, type ReactNode } from 'react';
+import { languages, languageMeta, type Language } from '@/content/i18n';
 import { ui } from '@/content/ui';
+import { LanguageContext, type LangContextValue } from './LanguageContext';
 
 const STORAGE_KEY = 'bz-lang';
-
-interface LangContextValue {
-  lang: Language;
-  dir: 'ltr' | 'rtl';
-  setLang: (l: Language) => void;
-  t: (key: string) => string;
-  L: (value: Localized) => string;
-}
-
-const LanguageContext = createContext<LangContextValue>({
-  lang: 'en',
-  dir: 'ltr',
-  setLang: () => {},
-  t: (k) => k,
-  L: (v) => v.en,
-});
 
 export function LanguageProvider({ children }: { children: ReactNode }) {
   const [lang, setLangState] = useState<Language>(() => {
@@ -44,5 +29,3 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
 }
-
-export const useLanguage = () => useContext(LanguageContext);

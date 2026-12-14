@@ -11,7 +11,7 @@ import {
   MapPin,
   type LucideIcon,
 } from 'lucide-react';
-import { useLanguage } from '@/providers/LanguageProvider';
+import { useLanguage } from '@/providers/LanguageContext';
 import { profile } from '@/content/profile';
 import {
   skillGroups,
@@ -96,7 +96,7 @@ function Timeline() {
 }
 
 export function AboutPage() {
-  const { t, L, lang } = useLanguage();
+  const { t, L } = useLanguage();
   const spokenLanguages = [
     { label: 'العربية', level: { en: 'Native', ar: 'اللغة الأم', tr: 'Ana dil' } },
     { label: 'English', level: { en: 'Professional', ar: 'احترافي', tr: 'Profesyonel' } },

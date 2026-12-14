@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from 'framer-motion';
 import { ArrowDown, Sparkles, ArrowRight, FolderGit2, Mail } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { useLanguage } from '@/providers/LanguageProvider';
+import { useLanguage } from '@/providers/LanguageContext';
 import { profile } from '@/content/profile';
 import { Portrait } from '@/components/Portrait';
 import { Reveal } from '@/components/Reveal';

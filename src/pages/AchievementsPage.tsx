@@ -10,7 +10,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { useLanguage } from '@/providers/LanguageProvider';
+import { useLanguage } from '@/providers/LanguageContext';
 import {
   achievements,
   achievementKindLabels,

@@ -10,7 +10,7 @@ import {
   UserCheck,
   Images,
 } from 'lucide-react';
-import { useLanguage } from '@/providers/LanguageProvider';
+import { useLanguage } from '@/providers/LanguageContext';
 import { getProject, projects, type Project } from '@/content/projects';
 import { ProjectCard } from '@/components/ProjectCard';
 import { Reveal } from '@/components/Reveal';

@@ -12,7 +12,7 @@ import {
   Wrench,
   type LucideIcon,
 } from 'lucide-react';
-import { useLanguage } from '@/providers/LanguageProvider';
+import { useLanguage } from '@/providers/LanguageContext';
 import { profile } from '@/content/profile';
 import { projects } from '@/content/projects';
 import { skillGroups, education, experience } from '@/content/experience';

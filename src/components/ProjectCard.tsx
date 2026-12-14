@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from 'framer-motion';
 import { ArrowUpRight, FlaskConical } from 'lucide-react';
 import type { Project } from '@/content/projects';
-import { useLanguage } from '@/providers/LanguageProvider';
+import { useLanguage } from '@/providers/LanguageContext';
 
 export function ProjectCard({ project, index = 0 }: { project: Project; index?: number }) {
   const { L, t } = useLanguage();

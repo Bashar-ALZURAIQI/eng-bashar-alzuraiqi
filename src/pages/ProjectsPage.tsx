@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, SearchX, ArrowUpRight, ArrowRight, FlaskConical, Star } from 'lucide-react';
-import { motion } from 'framer-motion';
-import { useLanguage } from '@/providers/LanguageProvider';
+import { Search, SearchX, ArrowRight, FlaskConical, Star } from 'lucide-react';
+import { useLanguage } from '@/providers/LanguageContext';
 import { projects, projectCategories, type Project } from '@/content/projects';
 import { ProjectCard } from '@/components/ProjectCard';
 import { PageHeader } from '@/sections/Hero';

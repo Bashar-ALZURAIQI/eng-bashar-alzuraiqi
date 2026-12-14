@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Mail, Check, Copy, Github, Linkedin, Twitter, ArrowUpRight, MapPin } from 'lucide-react';
-import { useLanguage } from '@/providers/LanguageProvider';
+import { useLanguage } from '@/providers/LanguageContext';
 import { profile } from '@/content/profile';
 import { Reveal } from '@/components/Reveal';
 import { PageHeader } from '@/sections/Hero';

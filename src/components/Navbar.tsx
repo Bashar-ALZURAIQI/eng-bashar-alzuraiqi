@@ -2,12 +2,12 @@ import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, X, Globe, Moon, Sun, Star, MonitorSmartphone } from 'lucide-react';
-import { useLanguage } from '@/providers/LanguageProvider';
-import { useTheme, themes } from '@/providers/ThemeProvider';
+import { useLanguage } from '@/providers/LanguageContext';
+import { useTheme, themes } from '@/providers/ThemeContext';
 import { profile } from '@/content/profile';
 import { languages, languageMeta } from '@/content/i18n';
 import { Monogram } from '@/components/Monogram';
-import type { Theme } from '@/providers/ThemeProvider';
+import type { Theme } from '@/providers/ThemeContext';
 
 const themeIcon: Record<Theme, typeof Sun> = {
   dark: Moon,

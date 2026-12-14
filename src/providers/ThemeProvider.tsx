@@ -1,14 +1,7 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
-
-export type Theme = 'dark' | 'light' | 'midnight';
-export const themes: Theme[] = ['dark', 'light', 'midnight'];
+import { useEffect, useState, type ReactNode } from 'react';
+import { ThemeContext, themes, type Theme } from './ThemeContext';
 
 const STORAGE_KEY = 'bz-theme';
-
-const ThemeContext = createContext<{ theme: Theme; setTheme: (t: Theme) => void }>({
-  theme: 'dark',
-  setTheme: () => {},
-});
 
 const apply = (t: Theme) => {
   const root = document.documentElement;
@@ -31,5 +24,3 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     <ThemeContext.Provider value={{ theme, setTheme: setThemeState }}>{children}</ThemeContext.Provider>
   );
 }
-
-export const useTheme = () => useContext(ThemeContext);
