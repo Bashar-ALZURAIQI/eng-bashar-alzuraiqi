@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useState, type ReactNode } from 'react';
 import { ThemeContext, themes, type Theme } from './ThemeContext';
 
 const STORAGE_KEY = 'bz-theme';
@@ -15,7 +15,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     return saved && themes.includes(saved) ? saved : 'dark';
   });
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     apply(theme);
     localStorage.setItem(STORAGE_KEY, theme);
   }, [theme]);

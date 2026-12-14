@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useLayoutEffect, useState, type ReactNode } from 'react';
 import { languages, languageMeta, type Language } from '@/content/i18n';
 import { ui } from '@/content/ui';
 import { LanguageContext, type LangContextValue } from './LanguageContext';
@@ -13,7 +13,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
   const dir = languageMeta[lang].dir;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = dir;
     localStorage.setItem(STORAGE_KEY, lang);
