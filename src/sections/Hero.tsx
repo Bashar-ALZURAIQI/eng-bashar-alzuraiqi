@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from 'framer-motion';
+import { HeroCircuits } from '@/components/HeroCircuits';
+import { useEffect, useMemo, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowDown, Sparkles, ArrowRight, FolderGit2, Mail } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useLanguage } from '@/providers/LanguageContext';
@@ -9,146 +10,9 @@ import { Reveal } from '@/components/Reveal';
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
-/** Lightweight drifting particles on a single canvas, disabled for reduced motion. */
-function ParticleField({ containerRef }: { containerRef: React.RefObject<HTMLElement> }) {
-  const reduce = useReducedMotion();
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  useEffect(() => {
-    if (reduce || !canvasRef.current) return;
-    const canvas = canvasRef.current;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    let raf = 0;
-    let w = 0;
-    let h = 0;
-    const dpr = Math.min(window.devicePixelRatio || 1, 2);
-
-    const resize = () => {
-      const rect = containerRef.current?.getBoundingClientRect();
-      w = rect?.width ?? window.innerWidth;
-      h = rect?.height ?? window.innerHeight;
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
-      canvas.style.width = `${w}px`;
-      canvas.style.height = `${h}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    resize();
-    window.addEventListener('resize', resize);
-
-    const N = window.innerWidth < 640 ? 26 : 48;
-    const dots = Array.from({ length: N }, () => ({
-      x: Math.random() * w,
-      y: Math.random() * h,
-      r: 0.8 + Math.random() * 1.6,
-      vx: (Math.random() - 0.5) * 0.15,
-      vy: (Math.random() - 0.5) * 0.15,
-      a: 0.15 + Math.random() * 0.35,
-    }));
-
-    const tick = () => {
-      ctx.clearRect(0, 0, w, h);
-      for (const d of dots) {
-        d.x += d.vx;
-        d.y += d.vy;
-        if (d.x < -4) d.x = w + 4;
-        if (d.x > w + 4) d.x = -4;
-        if (d.y < -4) d.y = h + 4;
-        if (d.y > h + 4) d.y = -4;
-        ctx.beginPath();
-        ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(34, 211, 238, ${d.a})`;
-        ctx.fill();
-      }
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('resize', resize);
-    };
-  }, [reduce, containerRef]);
-
-  if (reduce) return null;
-  return (
-    <canvas
-      ref={canvasRef}
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 opacity-70"
-    />
-  );
-}
-
-function BackgroundFx() {
-  const reduce = useReducedMotion();
-  const mx = useMotionValue(0.5);
-  const my = useMotionValue(0.5);
-  const sx = useSpring(mx, { stiffness: 40, damping: 20 });
-  const sy = useSpring(my, { stiffness: 40, damping: 20 });
-  const l1x = useTransform(sx, [0, 1], [-36, 36]);
-  const l1y = useTransform(sy, [0, 1], [-24, 24]);
-  const l2x = useTransform(sx, [0, 1], [30, -30]);
-  const l2y = useTransform(sy, [0, 1], [22, -22]);
-
-  useEffect(() => {
-    if (reduce) return;
-    const onMove = (e: PointerEvent) => {
-      mx.set(e.clientX / window.innerWidth);
-      my.set(e.clientY / window.innerHeight);
-    };
-    window.addEventListener('pointermove', onMove, { passive: true });
-    return () => window.removeEventListener('pointermove', onMove);
-  }, [reduce, mx, my]);
-
-  return (
-    <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
-      <motion.div
-        className="absolute -top-40 start-[8%] h-[34rem] w-[34rem] rounded-full opacity-60 blur-[120px]"
-        style={{
-          background: 'radial-gradient(circle, rgb(var(--c-accent) / 0.5), transparent 70%)',
-          x: reduce ? undefined : l1x,
-          y: reduce ? undefined : l1y,
-        }}
-        animate={reduce ? undefined : { scale: [1, 1.12, 1] }}
-        transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
-      />
-      <motion.div
-        className="absolute top-[18%] end-[-6%] h-[28rem] w-[28rem] rounded-full opacity-50 blur-[110px]"
-        style={{
-          background: 'radial-gradient(circle, rgb(var(--c-violet) / 0.45), transparent 70%)',
-          x: reduce ? undefined : l2x,
-          y: reduce ? undefined : l2y,
-        }}
-        animate={reduce ? undefined : { scale: [1.08, 1, 1.08] }}
-        transition={{ duration: 20, repeat: Infinity, ease: 'easeInOut' }}
-      />
-      <motion.div
-        className="absolute bottom-[-10%] start-[35%] h-[24rem] w-[24rem] rounded-full opacity-40 blur-[100px]"
-        style={{ background: 'radial-gradient(circle, rgb(var(--c-secondary) / 0.4), transparent 70%)' }}
-        animate={reduce ? undefined : { y: [0, -30, 0] }}
-        transition={{ duration: 15, repeat: Infinity, ease: 'easeInOut' }}
-      />
-      <div
-        className="absolute inset-0 opacity-[0.35]"
-        style={{
-          backgroundImage:
-            'linear-gradient(rgb(var(--c-line) / 0.05) 1px, transparent 1px), linear-gradient(90deg, rgb(var(--c-line) / 0.05) 1px, transparent 1px)',
-          backgroundSize: '72px 72px',
-          maskImage: 'radial-gradient(ellipse at center, black 30%, transparent 75%)',
-          WebkitMaskImage: 'radial-gradient(ellipse at center, black 30%, transparent 75%)',
-        }}
-      />
-    </div>
-  );
-}
-
 export function Hero() {
   const { t, L, dir } = useLanguage();
   const reduce = useReducedMotion();
-  const sectionRef = useRef<HTMLElement>(null);
   const [typed, setTyped] = useState(0);
   const fullText = useMemo(() => L(profile.tagline), [L]);
 
@@ -176,11 +40,9 @@ export function Hero() {
 
   return (
     <section
-      ref={sectionRef}
-      className="noise relative flex min-h-screen items-center overflow-hidden pt-24 pb-16"
+      className="cinematic-hero relative flex min-h-screen items-center overflow-hidden pt-24 pb-16"
     >
-      <BackgroundFx />
-      <ParticleField containerRef={sectionRef} />
+      <HeroCircuits />
       <div className="relative mx-auto grid w-full max-w-6xl items-center gap-14 px-5 sm:px-8 lg:grid-cols-[1.15fr_0.85fr]">
         <div>
           <motion.div {...fade(0.1)}>
