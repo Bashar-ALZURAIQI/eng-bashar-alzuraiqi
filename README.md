@@ -35,8 +35,16 @@ Use HTTPS for `demoUrl` and `repoUrl`, including the owner and repository path f
 
 ## Achievements
 
-Maintain the gallery in `src/content/achievements.ts`. Keep unique IDs and localized titles, issuers and descriptions. Leave `isDemo` enabled for sample records. Categories and counts come from the records. The gallery shows six results per page.
+Maintain records in `src/content/achievements.ts`. Each entry in `achievementCategories` has a unique stable ID, slug, EN/AR/TR label, optional singular label and icon key, and display order. The UI adds All automatically. Set each record's `kind` to its category ID. Change the label or order without changing IDs. Run `validateCategories` against the proposed categories and all credentials and photos before saving future edits. Reassign linked records or explicitly delete them before removing a category.
+
+Keep unique record IDs and localized titles, issuers and descriptions. Leave `isDemo` enabled for samples. Credentials paginate six at a time. The All view previews three photos from `galleryPhotos`. View All Photos selects Gallery and clears the search. Photo records support an optional event or organization in `issuer`, people, location, issue date, additional images and localized captions keyed by image URL. Never identify the owner in illustrative stock photos.
 
 Use `image` for the cover and `additionalImages` for other views. The preview falls back to `year` when a localized `issueDate` is absent. Supply `duration` and `credentialId` only if approved for display.
 
 Only include approved public destinations. Use `credentialUrl` for the credential, `verifyUrl` for verification and `url` for a document. Downloads need a PDF path in `fileUrl` and explicit `allowDownload: true`. Check the destination before adding it. Hiding a download button does not protect a file or URL included in the client bundle.
+
+## Public copy and contact
+
+Use the shared `.public-container` with an 83rem maximum including responsive padding. Keep the homepage hero and navbar on their dedicated layouts. `src/content/publicPages.ts` holds localized Achievements and Contact copy and subject IDs for future editing. Interface labels live in `src/content/ui.ts`. These are static data sources with no sign-in, editing controls or persistence.
+
+Contact shortcuts select a subject and focus the message. Open Email Draft validates the fields and opens an encoded `mailto:` URI using the address in `src/content/profile.ts`. The visitor reviews and sends from their own mail client. The site does not send, store or confirm delivery. If no email handler is configured, copy the address instead.
