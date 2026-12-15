@@ -1,6 +1,6 @@
 import type { Localized } from './i18n';
 
-export type AchievementKind = 'certificate' | 'training' | 'award' | 'research' | 'publication' | 'conference';
+export type AchievementKind = 'certificate' | 'training' | 'award' | 'research' | 'publication' | 'conference' | 'leadership';
 
 export interface Achievement {
   id: string;
@@ -136,5 +136,6 @@ export const achievementKindLabels: Record<AchievementKind, Localized> = {
   award: { en: 'Award', ar: 'جائزة', tr: 'Ödül' },
   research: { en: 'Research', ar: 'بحث', tr: 'Araştırma' },
   publication: { en: 'Publication', ar: 'منشور', tr: 'Yayın' },
+  leadership: { en: 'Leadership', ar: 'قيادة', tr: 'Liderlik' },
   conference: { en: 'Conference', ar: 'مؤتمر', tr: 'Konferans' },
 };

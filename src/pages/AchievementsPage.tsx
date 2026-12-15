@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
+  Award, GraduationCap, Trophy, BookOpen, Users, Flag, Search,
   ExternalLink,
   ShieldCheck,
   FlaskConical,
@@ -21,13 +22,21 @@ import { Reveal } from '@/components/Reveal';
 import './Achievements.css';
 
 const kindIcon: Record<AchievementKind, LucideIcon> = {
-  certificate: ShieldCheck,
-  training: ShieldCheck,
-  award: ExternalLink,
+  certificate: Award,
+  training: GraduationCap,
+  award: Trophy,
   research: FlaskConical,
-  publication: FlaskConical,
-  conference: ExternalLink,
+  publication: BookOpen,
+  conference: Users,
+  leadership: Flag,
 };
+
+const categories = (Object.keys(kindIcon) as AchievementKind[]).map(kind => ({
+  kind,
+  Icon: kindIcon[kind],
+  label: 'achievements.' + (kind === 'research' ? 'researchCategory' : kind),
+  count: achievements.filter(item => item.kind === kind).length,
+})).filter(category => category.count > 0);
 
 function CredentialModal({
   item,
@@ -157,12 +166,14 @@ export function AchievementsPage() {
   const [kind, setKind] = useState<AchievementKind | 'all'>('all');
   const [selected, setSelected] = useState<Achievement | null>(null);
 
-  const kinds = useMemo(() => {
-    const present = new Set(achievements.map((a) => a.kind));
-    return Array.from(present);
-  }, []);
-
-  const filtered = kind === 'all' ? achievements : achievements.filter((a) => a.kind === kind);
+  const [query, setQuery] = useState('');
+  const term = query.trim().toLowerCase();
+  const filtered = achievements.filter(item =>
+    (kind === 'all' || item.kind === kind) &&
+    [item.title, item.issuer, item.description].some(field =>
+      Object.values(field).some(value => value.toLowerCase().includes(term))
+    )
+  );
 
   return (
     <>
@@ -188,36 +199,35 @@ export function AchievementsPage() {
         </header>
         <div className="public-container">
           <Reveal>
-            <div role="tablist" aria-label={t('nav.achievements')} className="flex flex-wrap gap-2">
-              <button
-                role="tab"
-                aria-selected={kind === 'all'}
-                onClick={() => setKind('all')}
-                className={`rounded-full px-4 py-2 text-sm font-medium transition-all ${
-                  kind === 'all'
-                    ? 'bg-accent text-surface-950'
-                    : 'border border-line text-ink-soft hover:border-accent/50 hover:text-accent'
-                }`}
-              >
-                {t('achievements.all')}
-              </button>
-              {kinds.map((k) => (
-                <button
-                  key={k}
-                  role="tab"
-                  aria-selected={kind === k}
-                  onClick={() => setKind(k)}
-                  className={`rounded-full px-4 py-2 text-sm font-medium transition-all ${
-                    kind === k
-                      ? 'bg-accent text-surface-950'
-                      : 'border border-line text-ink-soft hover:border-accent/50 hover:text-accent'
-                  }`}
-                >
-                  {L(achievementKindLabels[k])}
+            <div className="achievement-categories grid gap-3 sm:gap-4">
+              {categories.map(({ kind: key, Icon, label, count }) => (
+                <button key={key} type="button" aria-pressed={kind === key}
+                  onClick={() => setKind(kind === key ? 'all' : key)}
+                  className="achievement-category flex flex-col items-center justify-center gap-2 rounded-2xl px-3 py-5">
+                  <Icon size={32} strokeWidth={1.6} className="text-accent" aria-hidden="true" />
+                  <span className="font-semibold">{t(label)}</span>
+                  <span className="text-sm text-accent">{count} {t(count === 1 ? 'achievements.item' : 'achievements.items')}</span>
                 </button>
               ))}
             </div>
+            <div className="my-8 flex flex-wrap items-center justify-between gap-4">
+              <div role="group" aria-label={t('nav.achievements')} className="flex flex-wrap gap-2">
+                {[{ kind: 'all' as const, label: 'achievements.all' }, ...categories].map(({ kind: key, label }) => (
+                  <button key={key} type="button" className="achievement-filter rounded-full border border-accent/25 px-4 py-2 text-sm font-medium transition-colors hover:border-accent"
+                    aria-pressed={kind === key} onClick={() => setKind(key)}>
+                    {t(label)}
+                  </button>
+                ))}
+              </div>
+              <div className="relative w-full sm:w-72">
+                <Search size={17} className="absolute start-4 top-1/2 -translate-y-1/2 text-ink-soft" aria-hidden="true" />
+                <input type="search" value={query} onChange={event => setQuery(event.target.value)}
+                  aria-label={t('achievements.search')} placeholder={t('achievements.search')}
+                  className="w-full rounded-full border border-accent/25 bg-surface-900 py-2.5 pe-4 ps-11 text-sm placeholder:text-ink-dim focus:border-accent" />
+              </div>
+            </div>
           </Reveal>
+          {!filtered.length && <p role="status" className="py-16 text-center text-ink-soft">{t('achievements.empty')}</p>}
 
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map((a, i) => {
