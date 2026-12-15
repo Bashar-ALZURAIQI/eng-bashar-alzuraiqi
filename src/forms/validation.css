@@ -1,0 +1,11 @@
+form {--error-color:#ff8791}
+.theme-light form {--error-color:#b01931}
+form .field-error,form .required-mark {color:var(--error-color);font-weight:600}
+form .field-error {font-size:.875rem;line-height:1.4;overflow-wrap:anywhere}
+form small.field-error {display:block;margin-block-start:.2rem}
+form [aria-invalid=true] {border:1px solid var(--error-color)!important;box-shadow:0 0 0 1px var(--error-color);scroll-margin-block:9rem 3rem}
+form button:has(.field-error) {border-color:var(--error-color)!important}
+form button[aria-pressed=true]:has(.field-error) {background:rgb(var(--c-raised))!important;color:var(--error-color)!important}
+form .required-mark {margin-inline-start:.25em}
+form .optional-mark {font-size:.85rem;font-weight:400;opacity:.85}
+form .field-label {display:block}

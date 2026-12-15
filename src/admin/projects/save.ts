@@ -1,24 +1,38 @@
-import { projectLink } from '../../content/projectLinks';
+import { linkIssue } from '../../content/projectLinks';
+import { positionIssue, translations, type Issues } from '../../forms/validation';
 import { languages, type Localized } from '../../content/i18n';
 import { uploadPhoto } from '../photo';
 import { client } from '../session';
 import { kinds, type Row } from './data';
 
-const complete=(v:Localized|null)=>v&&languages.every(l=>v[l].trim());
 const empty=(v:Localized|null)=>!v||languages.every(l=>!v[l].trim());
 
-export function validate(r:Row,original?:Row) {
-  if(!r.image||!r.year.trim()||!r.category||r.category==='all'||!r.slug)return 'required';
-  if(![r.title,r.summary,r.description].every(complete)
-    || [r.problem,r.solution,r.contributions].some(v=>!empty(v)&&!complete(v)))return 'translations';
-  for(const item of r.project_items){
-    if(item.kind==='technologies'&&!item.technology?.trim())return 'required';
-    if(['features','outcomes','publicDocs'].includes(item.kind)&&!complete(item.label))return 'translations';
-    if(item.kind==='publicDocs'&&!projectLink(item.link??''))return 'links';
-  }
-  if(r.demoUrl&&!projectLink(r.demoUrl))return 'links';
-  if(r.repoUrl&&r.repoUrl!==original?.repoUrl&&(!projectLink(r.repoUrl,true)
-    || !/^(www\.)?github\.com$/.test(new URL(r.repoUrl).hostname)))return 'links';
+export function initialSlug(title:string) {
+  return title.normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g,'')
+    .replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+}
+
+export function validate(r:Row, duplicate:boolean, original?:Row) {
+  const issues:Issues={};
+  for(const key of ['title','summary','description'] as const)translations(issues,key,r[key]);
+  for(const key of ['problem','solution','contributions'] as const)translations(issues,key,r[key],true);
+  if(!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(r.slug))issues.slug='slug';
+  else if(duplicate)issues.slug='duplicate';
+  if(!r.category||r.category==='all')issues.category='category';
+  if(!/^\d{4}$/.test(r.year))issues.year='year';
+  issues.position=positionIssue(r.position);
+  if(!r.image)issues.image='cover';
+  // Existing demo rows have a suppressed GitHub homepage placeholder.
+  if(r.repoUrl && !(original?.repoUrl===r.repoUrl && r.repoUrl==='https://github.com/'))
+    issues.repoUrl=linkIssue(r.repoUrl,true);
+  if(r.demoUrl)issues.demoUrl=linkIssue(r.demoUrl);
+  for(const kind of kinds)r.project_items.filter(i=>i.kind===kind).forEach((item,i)=>{
+    const key=kind+i;
+    if(kind==='technologies'&&!item.technology?.trim())issues[key]='required';
+    if(['features','outcomes','publicDocs'].includes(kind))translations(issues,key,item.label);
+    if(kind==='publicDocs')issues[key+'Url']=item.link?linkIssue(item.link):'https';
+  });
+  return issues;
 }
 
 export async function write(prior:Row|null,draft:Row|null,files=new Map<string,File>()){
