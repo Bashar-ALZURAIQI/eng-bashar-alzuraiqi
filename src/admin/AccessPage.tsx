@@ -3,6 +3,7 @@ import { useEffect, useState, type FormEvent } from 'react';
 import { access, client, type Access } from './session';
 import { Panel, Password } from './ui';
 import { Factor } from './Factor';
+import { PasswordForm } from './PasswordForm';
 
 export function AccessPage() {
   const t = useCopy();
@@ -59,10 +60,18 @@ export function AccessPage() {
     finally { setBusy(false); }
   }
 
+  if (state === 'owner' && location.pathname === '/admin/security') {
+    return <Panel title={t('Security Settings','إعدادات الأمان','Güvenlik ayarları')}>
+      <PasswordForm />
+      <a className="block text-center mt-6" href="/admin">{t('Owner workspace','مساحة المالك','Çalışma alanı')}</a>
+    </Panel>;
+  }
+
   return <Panel title={title}>
     {state === 'checking' ? <p role="status">…</p> : state === 'unavailable' ?
       <button onClick={() => location.reload()}>{unavailable}</button> :
       state === 'guest' ? <form onSubmit={login} aria-busy={busy}>
+        {location.search === '?changed=1' && <p role="status">{t('Password updated. Sign in again.', 'تم تغيير كلمة المرور. سجّل الدخول مجددًا.', 'Parolanız güncellendi. Tekrar giriş yapın.')}</p>}
         <div><label htmlFor="email">{t('Email','البريد الإلكتروني','E-posta')}</label>
           <input id="email" name="email" type="email" dir="ltr" autoComplete="username" required /></div>
         <Password label={t('Password','كلمة المرور','Parola')} name="password" current />
