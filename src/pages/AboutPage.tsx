@@ -82,10 +82,10 @@ function BackgroundGrid() {
         <AboutReveal key={id} delay={(index % 2) * 0.12} className="min-w-0">
           <section className="about-panel about-surface rounded-2xl p-5 sm:p-6">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="rounded-xl bg-accent/10 p-2 text-accent">
-                <Icon className="h-5 w-5" aria-hidden="true" />
+              <span className="text-accent">
+                <Icon className="h-7 w-7" aria-hidden="true" />
               </span>
-              <h2 className="text-lg font-semibold">{t('about.' + id)}</h2>
+              <h2 className="text-xl font-bold">{t('about.' + id)}</h2>
               <SampleLabel />
             </div>
             <ul className="mt-5 space-y-4">
@@ -95,7 +95,7 @@ function BackgroundGrid() {
                     <p className="font-semibold leading-snug"><bdi>{row.title}</bdi></p>
                     {row.period && <p className="mt-1 text-sm text-ink-soft">{row.detail}</p>}
                   </div>
-                  <span className="text-[13px] font-medium tabular-nums text-ink-soft">{row.period || row.detail}</span>
+                  <span className="text-sm font-medium tabular-nums text-ink-soft">{row.period || row.detail}</span>
                 </li>
               ))}
             </ul>
