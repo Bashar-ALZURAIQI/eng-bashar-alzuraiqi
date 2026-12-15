@@ -109,21 +109,10 @@ export function AchievementsPage() {
         </header>
         <div className="public-container">
           <Reveal>
-            <div className="achievement-categories grid gap-3 sm:gap-4">
-              {categories.map(({ kind: key, Icon, label, count }) => (
-                <button key={key} type="button" aria-pressed={kind === key}
-                  onClick={() => selectKind(kind === key ? 'all' : key)}
-                  className="achievement-category flex flex-col items-center justify-center gap-2 rounded-2xl px-3 py-5">
-                  <Icon size={32} strokeWidth={1.6} className="text-accent" aria-hidden="true" />
-                  <span className="font-semibold">{t(label)}</span>
-                  <span className="text-sm text-accent">{t(count === 1 ? 'achievements.item' : 'achievements.items').replace('{count}', String(count))}</span>
-                </button>
-              ))}
-            </div>
-            <div className="my-8 flex flex-wrap items-center justify-between gap-4">
-              <div role="group" aria-label={t('nav.achievements')} className="flex flex-wrap gap-2">
+            <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+              <div role="group" aria-label={t('nav.achievements')} className="flex flex-wrap gap-1 rounded-3xl border border-accent/20">
                 {[{ kind: 'all' as const, label: 'achievements.all' }, ...categories].map(({ kind: key, label }) => (
-                  <button key={key} type="button" className="achievement-filter rounded-full border border-accent/25 px-4 py-2 text-sm font-medium transition-colors hover:border-accent"
+                  <button key={key} type="button" className="achievement-filter rounded-full border border-transparent px-4 py-2 text-sm font-medium transition-colors hover:border-accent"
                     aria-pressed={kind === key} onClick={() => selectKind(key)}>
                     {t(label)}
                   </button>
