@@ -141,3 +141,9 @@ Private PDF references use credentials/<id>/<file>.pdf. Keep personal names and 
 filenames out of object keys. Public objects remain directly accessible even when a row
 is hidden. Never upload a restricted file to a public bucket. No original photos or
 documents were uploaded. The original approved image references are unchanged.
+
+## Project writes
+
+Migration 20261215000800 adds public.write_project(prior jsonb, draft jsonb). This SECURITY INVOKER function requires the authenticated role and an owner session, with existing RLS active. Pass null prior for create or null draft for deletion. An update locks the parent, checks the prior row and child snapshot, then updates the parent and replaces ordered children in a single transaction. A stale snapshot raises 40001. Cascade deletion removes related items only. Storage operations are outside the transaction.
+
+Test mutations only on isolated local fixtures. The public web_link domain requires HTTPS. Local Chrome tests adapt the loopback Storage URL to HTTPS on the RPC boundary and serve the same object over local HTTP. No production exception to the URL constraint is needed.

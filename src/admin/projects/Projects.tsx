@@ -80,11 +80,11 @@ export function Projects() {
             <td><div className="flex gap-3 items-start">
               <img className="rounded-lg w-20 h-16 object-cover" src={r.image} alt=""/>
               <div><strong>{r.title[lang]}</strong><p className="line-clamp-2 text-sm">{r.summary[lang]}</p>
-                <small className="text-accent">{[r.featured&&t('★ Featured','★ مميز','★ Öne çıkan'),r.isDemo&&t('Demo','تجريبي','Demo'),
+                <small className="text-accent" data-featured={r.featured}>{[r.featured&&t('★ Featured','★ مميز','★ Öne çıkan'),r.isDemo&&t('Demo','تجريبي','Demo'),
                   (!r.visible||!cat?.visible)&&t('Hidden','مخفي','Gizli')].filter(Boolean).join(' · ')}</small>
               </div>
             </div></td>
-            <td>{cat?.label[lang]}</td><td>{r.year}</td><td>#{r.position}</td>
+            <td><span className="project-category">{cat?.label[lang]}</span></td><td>{r.year}</td><td>#{r.position}</td>
             <td><div className="project-tools">
               <a className="action" title={edit} aria-label={edit} href={root+'/'+encodeURIComponent(r.id)+'/edit'}><Pencil/></a>
               {r.visible&&cat?.visible&&<a className="action" title={view} aria-label={view} href={'/projects/'+r.slug} target="_blank" rel="noopener noreferrer"><ExternalLink/></a>}

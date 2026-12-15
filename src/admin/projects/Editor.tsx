@@ -77,11 +77,20 @@ export function Editor({data,original}:{data:Catalog;original?:Row}) {
       <a className="action" href={root}>{t('Cancel','إلغاء','İptal')}</a>
     </div>
     <fieldset disabled={checking||busy} className="profile-editor">
+      <div className="project-tools project-tabs">
+        {languages.map(l=><button key={l} type="button" className="action" aria-pressed={l===tab} onClick={()=>setTab(l)}>{l.toUpperCase()}</button>)}
+      </div>
       <section className="desk-box profile-editor">
         <h2>{t('Basic information','المعلومات الأساسية','Temel bilgiler')}</h2>
         <div className="grid sm:grid-cols-2 gap-4">
+          <label>{labels.title} *
+            <input {...locale} required name="title" value={row.title[tab]} onChange={e=>setRow({...row,title:{...row.title,[tab]:e.target.value}})}/>
+          </label>
           <label>{t('URL slug','مسار الرابط','URL kısa adı')}
             <input required dir="ltr" name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" value={row.slug} onChange={e=>setRow({...row,slug:e.target.value})}/>
+          </label>
+          <label className="sm:col-span-2">{labels.summary} *
+            <textarea {...locale} rows={2} name="summary" value={row.summary[tab]} onChange={e=>setRow({...row,summary:{...row.summary,[tab]:e.target.value}})}/>
           </label>
           <label>{t('Category','التصنيف','Kategori')}
             <select required name="category" value={row.category} onChange={e=>setRow({...row,category:e.target.value})}>
@@ -99,19 +108,17 @@ export function Editor({data,original}:{data:Catalog;original?:Row}) {
             <label key={key}><input type="checkbox" name={key} checked={row[key]} onChange={e=>setRow({...row,[key]:e.target.checked})}/>{label}</label>)}
         </div>
       </section>
-      <div className="project-tools project-tabs">
-        {languages.map(l=><button key={l} type="button" className="action" aria-pressed={l===tab} onClick={()=>setTab(l)}>{l.toUpperCase()}</button>)}
-      </div>
+      <Media row={row} files={files} change={setRow} checking={setChecking}/>
       <section className="desk-box profile-editor sm:grid-cols-2">
-        {Object.entries(labels).map(([key,label])=>{
+        <h2 className="sm:col-span-2">{t('Project details','تفاصيل المشروع','Proje ayrıntıları')}</h2>
+        {Object.entries(labels).slice(2).map(([key,label])=>{
           const field=key as keyof typeof labels;
-          return <label key={field}>{label} {['title','summary','description'].includes(key)?'*':''}
-            <textarea {...locale} name={field} rows={field==='title'?1:field==='description'?5:2}
+          return <label key={field}>{label} {key==='description'?'*':''}
+            <textarea {...locale} name={field} rows={4}
               value={row[field]?.[tab]??''} onChange={e=>setRow({...row,[field]:{...row[field]??blank(),[tab]:e.target.value}})}/>
           </label>;
         })}
       </section>
-      <Media row={row} files={files} change={setRow} checking={setChecking}/>
       <Details row={row} change={setRow} tab={tab}/>
       {error&&<p role="alert">{error}</p>}
       <div className="project-tools">

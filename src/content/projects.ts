@@ -47,7 +47,12 @@ const localProjectCategories: { id: ProjectCategory | 'all'; label: Localized }[
   { id: 'ai', label: { en: 'AI', ar: 'ذكاء اصطناعي', tr: 'Yapay Zeka' } },
   { id: 'research', label: { en: 'Research', ar: 'بحث', tr: 'Araştırma' } },
 ];
-export const projectCategories = content('projectCategories', localProjectCategories);
+// Keep the approved public wording for the original shorthand only.
+const legacyAI = localProjectCategories.find(c=>c.id==='ai')!.label;
+export const projectCategories = content('projectCategories', localProjectCategories).map(c=>
+  c.id==='ai' && c.label.en===legacyAI.en && c.label.ar===legacyAI.ar && c.label.tr===legacyAI.tr
+    ? {...c,label:{en:'AI & Data',ar:'الذكاء الاصطناعي والبيانات',tr:'Yapay Zekâ ve Veri'}}
+    : c);
 
 /**
  * DEMO CONTENT: these projects are temporary placeholders that illustrate
