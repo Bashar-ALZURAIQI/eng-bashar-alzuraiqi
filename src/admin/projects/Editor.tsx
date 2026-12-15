@@ -1,3 +1,4 @@
+import { Details } from './Details';
 import { useEffect, useState } from 'react';
 import { languages, type Language } from '../../content/i18n';
 import { useLanguage } from '../../providers/LanguageContext';
@@ -65,7 +66,7 @@ export function Editor({data,original}:{data:Catalog;original?:Row}) {
       <div className="project-tools project-tabs">
         {languages.map(l=><button key={l} type="button" className="action" aria-pressed={l===tab} onClick={()=>setTab(l)}>{l.toUpperCase()}</button>)}
       </div>
-      <section className="desk-box profile-editor">
+      <section className="desk-box profile-editor sm:grid-cols-2">
         {Object.entries(labels).map(([key,label])=>{
           const field=key as keyof typeof labels;
           return <label key={field}>{label} {['title','summary','description'].includes(key)?'*':''}
@@ -74,6 +75,7 @@ export function Editor({data,original}:{data:Catalog;original?:Row}) {
           </label>;
         })}
       </section>
+      <Details row={row} change={setRow} tab={tab}/>
     </fieldset>
   </form>;
 }

@@ -20,3 +20,8 @@
 .project-form input[type=checkbox] {width:1.15rem;accent-color:var(--tone)}
 .project-tabs {position:sticky;top:0;z-index:2;background:rgb(var(--c-bg));padding:.5rem 0}
 .project-form [role=alert] {color:var(--tone)}
+.project-form .action.remove,.project-list .remove {color:#ef6262}
+.project-form .project-tools button {padding:.6rem}
+.project-form .desk-box,.project-list {border-color:rgb(var(--c-accent)/.22);background:linear-gradient(135deg,rgb(var(--c-accent)/.035),transparent),var(--panel)}
+.project-form .project-tabs button {min-width:4rem;justify-content:center}
+.project-form .project-tabs [aria-pressed=true] {background:var(--tone);color:rgb(var(--c-bg))}
