@@ -4,6 +4,10 @@ import { access, client, type Access } from './session';
 import { Panel, Password } from './ui';
 import { Factor } from './Factor';
 import { PasswordForm } from './PasswordForm';
+import { ShieldCheck } from 'lucide-react';
+
+// Only these two destinations are valid after authentication.
+const destination = location.pathname === '/admin/security' ? '/admin/security' : '/admin';
 
 export function AccessPage() {
   const t = useCopy();
@@ -20,23 +24,40 @@ export function AccessPage() {
       const request = ++current;
       const result = await access();
       if (request !== current) return;
-      if (result === 'guest' && location.pathname !== '/admin/login') history.replaceState(null, '', '/admin/login');
+      if ((result === 'guest' || result === 'password') && location.pathname !== '/admin/login') {
+        history.replaceState(null, '', '/admin/login');
+      }
       setState(result);
     }
     void verify();
     const listener = client?.auth.onAuthStateChange(event => {
-      if (event === 'SIGNED_OUT') setState('guest');
+      if (event === 'SIGNED_OUT') {
+        current++;
+        setState('guest');
+      }
       if (event !== 'INITIAL_SESSION') window.setTimeout(verify, 0);
     });
+    const restore = (event: PageTransitionEvent) => {
+      if (event.persisted) {
+        setState('checking');
+        void verify();
+      }
+    };
+    window.addEventListener('pageshow', restore);
     window.addEventListener('focus', verify);
     const timer = window.setInterval(verify, 60000);
     return () => {
       current++;
       listener?.data.subscription.unsubscribe();
+      window.removeEventListener('pageshow', restore);
       window.clearInterval(timer);
       window.removeEventListener('focus', verify);
     };
   }, []);
+
+  useEffect(() => {
+    if (state === 'owner') history.replaceState(null, '', destination);
+  }, [state]);
 
   async function login(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -60,10 +81,40 @@ export function AccessPage() {
     finally { setBusy(false); }
   }
 
-  if (state === 'owner' && location.pathname === '/admin/security') {
-    return <Panel title={t('Security Settings','إعدادات الأمان','Güvenlik ayarları')}>
+  async function logout() {
+    if (!client || busy) return;
+    setBusy(true);
+    try {
+      const result = await client.auth.signOut({ scope: 'global' });
+      if (result.error) throw result.error;
+      location.replace('/admin/login');
+    } catch {
+      setError(t('Sign-out failed. Check your connection and retry.', 'تعذر تسجيل الخروج. تحقق من الاتصال وحاول مجددًا.', 'Çıkış yapılamadı. Bağlantınızı kontrol edip tekrar deneyin.'));
+    } finally { setBusy(false); }
+  }
+  const exit = <>
+    <button disabled={busy} onClick={logout}>{t('Sign Out','تسجيل الخروج','Çıkış yap')}</button>
+    {error && <p role="alert">{error}</p>}
+  </>;
+  const settings = t('Security Settings','إعدادات الأمان','Güvenlik ayarları');
+  const workspace = t('Owner workspace','مساحة المالك','Çalışma alanı');
+  if (state === 'owner' && destination === '/admin/security') {
+    return <Panel title={settings}>
       <PasswordForm />
-      <a className="block text-center mt-6" href="/admin">{t('Owner workspace','مساحة المالك','Çalışma alanı')}</a>
+      <div className="grid gap-4 text-center mt-6"><a href="/admin">{workspace}</a>{exit}</div>
+    </Panel>;
+  }
+  if (state === 'owner') {
+    return <Panel title={workspace} landing>
+      <div className="grid gap-5 text-center">
+        <p className="flex justify-center items-center gap-2" role="status">
+          <ShieldCheck aria-hidden="true" className="text-accent" />
+          {t('Two-factor session verified','تم التحقق من الجلسة بعاملين','İki faktörlü oturum doğrulandı')}
+        </p>
+        <a className="primary" href="/">{t('Visit Website','زيارة الموقع','Siteye git')}</a>
+        <a href="/admin/security">{settings}</a>
+        {exit}
+      </div>
     </Panel>;
   }
 
@@ -81,8 +132,7 @@ export function AccessPage() {
       </form> :
       <div className="grid gap-4">
         {state === 'password' && <Factor onVerified={() => setState('owner')} />}
-        {state === 'owner' && <p>{t('Verified','تم التحقق','Doğrulandı')}</p>}
-        <button onClick={() => client?.auth.signOut()}>{t('Sign Out','تسجيل الخروج','Çıkış yap')}</button>
+        {exit}
       </div>}
   </Panel>;
 }

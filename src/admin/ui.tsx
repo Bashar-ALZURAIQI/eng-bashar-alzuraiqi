@@ -8,7 +8,7 @@ import { useTheme, themes } from '../providers/ThemeContext';
 import { languages } from '../content/i18n';
 import './access.css';
 
-export function Panel({ title, children }: { title: string; children: ReactNode }) {
+export function Panel({ title, children, landing = false }: { title: string; children: ReactNode; landing?: boolean }) {
   const t = useCopy();
   const { lang, setLang } = useLanguage();
   const { theme, setTheme } = useTheme();
@@ -30,7 +30,7 @@ export function Panel({ title, children }: { title: string; children: ReactNode 
       <div className="flex justify-center"><Brand /></div>
       <h1 id="access-title">{title}</h1>
       {children}
-      <a className="block mt-6 text-center" href="/">{t('Back to Website','العودة إلى الموقع','Siteye dön')}</a>
+      {!landing && <a className="block mt-6 text-center" href="/">{t('Back to Website','العودة إلى الموقع','Siteye dön')}</a>}
     </section>
   </main>;
 }
