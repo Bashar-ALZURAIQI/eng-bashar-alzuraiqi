@@ -1,28 +1,28 @@
 import portraitUrl from '@/assets/portrait.png';
 import type { Localized } from './i18n';
 
+type SocialName = 'GitHub' | 'LinkedIn' | 'X';
+
 export interface Profile {
   name: string;
   shortName: string;
   brand: string;
   portraitUrl: string;
   email: string;
-  emailVerified?: boolean;
   location: Localized;
   role: Localized;
   tagline: Localized;
   about: Localized;
   aboutExtended: Localized;
-  socials: { label: string; url: string; handle: string; profileUrl?: string }[];
+  socials: { label: SocialName; url: string | null }[];
 }
 
-// Email and social handles are demonstration values.
 export const profile: Profile = {
   name: 'Bashar Alzuraiqi',
   shortName: 'Bashar',
   brand: 'ENG.',
   portraitUrl,
-  email: 'hello@bz-portfolio.dev',
+  email: 'eng.bashar.alzuraiqi@gmail.com',
   location: {
     en: 'Available on request',
     ar: 'الموقع متاح عند الطلب',
@@ -49,8 +49,15 @@ export const profile: Profile = {
     tr: 'Mühendisliğe gidiş yolculuğum basit bir soruyla başladı: etrafımızdaki sistemler gerçekte nasıl çalışıyor? Bu soru beni donanım ile yazılımın buluştuğu Bilgisayar Mühendisliğine yönlendirdi. O günden beri yazılım geliştirme, yapay zeka ve araştırma metodolojisi keşfediyorum — her zaman inşa ederek öğreniyorum.',
   },
   socials: [
-    { label: 'GitHub', profileUrl: 'https://github.com/Bashar-ALZURAIQI', url: 'https://github.com/', handle: '@basharalzuraiqi' },
-    { label: 'LinkedIn', url: 'https://linkedin.com/', handle: 'in/basharalzuraiqi' },
-    { label: 'X', url: 'https://x.com/', handle: '@basharalzuraiqi' },
+    { label: 'GitHub', url: 'https://github.com/Bashar-ALZURAIQI' },
+    { label: 'LinkedIn', url: 'https://www.linkedin.com/in/bashar-alzuraiqi/' },
+    { label: 'X', url: null },
   ],
 };
+
+export const emailUrl = `mailto:${profile.email}`;
+
+export function contactUrl(channel: SocialName | 'Email') {
+  if (channel === 'Email') return emailUrl;
+  return profile.socials.find(({ label }) => label === channel)?.url ?? null;
+}

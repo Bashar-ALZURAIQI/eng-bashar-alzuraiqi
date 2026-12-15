@@ -1,13 +1,14 @@
 import { Link } from 'react-router-dom';
-import { Github, Linkedin, Twitter, Mail, ArrowUpRight } from 'lucide-react';
+import { Github, Linkedin, Mail } from 'lucide-react';
 import { useLanguage } from '@/providers/LanguageContext';
-import { profile } from '@/content/profile';
+import { XMark } from '@/components/XMark';
+import { profile, emailUrl } from '@/content/profile';
 import { Brand } from '@/components/Brand';
 
-const socialIcon: Record<string, typeof Github> = {
+const socialIcon = {
   GitHub: Github,
   LinkedIn: Linkedin,
-  X: Twitter,
+  X: XMark,
 };
 
 export function Footer() {
@@ -27,7 +28,16 @@ export function Footer() {
 
           <div className="flex items-center gap-3">
             {profile.socials.map((s) => {
-              const Icon = socialIcon[s.label] ?? ArrowUpRight;
+              const Icon = socialIcon[s.label];
+              if (!s.url) {
+                const label = t('hero.unavailable').replace('{name}', s.label);
+                return (
+                  <span key={s.label} role="img" title={label} aria-label={label}
+                    className="cursor-not-allowed rounded-full border border-line p-2.5 text-ink-dim">
+                    <Icon className="h-4 w-4" />
+                  </span>
+                );
+              }
               return (
                 <a
                   key={s.label}
@@ -42,7 +52,7 @@ export function Footer() {
               );
             })}
             <a
-              href={`mailto:${profile.email}`}
+              href={emailUrl}
               aria-label={t('contact.email')}
               className="rounded-full border border-line p-2.5 text-ink-soft transition-all hover:-translate-y-0.5 hover:border-accent/50 hover:text-accent"
             >
