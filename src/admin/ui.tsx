@@ -1,3 +1,5 @@
+import type { Validation } from '../forms/validation';
+import { FieldLabel } from '../forms/FieldLabel';
 import { useCopy } from './useCopy';
 import { useState, type ReactNode } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
@@ -24,18 +26,19 @@ export function Panel({ title, children }: { title: string; children: ReactNode 
   </main>;
 }
 
-export function Password({ label, name, current = false }: { label: string; name: string; current?: boolean }) {
+export function Password({ v, label, name, current = false }: { v:Validation; label: string; name: string; current?: boolean }) {
   const [shown, setShown] = useState(false);
   const t = useCopy();
   return <div>
-    <label htmlFor={name}>{label}</label>
+    <label htmlFor={name}><FieldLabel>{label}</FieldLabel></label>
     <div className="relative">
-      <input dir="ltr" id={name} name={name} required autoComplete={current ? 'current-password' : 'new-password'}
+      <input {...v.props(name)} dir="ltr" id={name} name={name} required autoComplete={current ? 'current-password' : 'new-password'}
         type={shown ? 'text' : 'password'} style={{ paddingRight: '3rem' }} />
       <button type="button" className="absolute right-0 top-0 h-full px-3" aria-pressed={shown}
         aria-label={t('Show password','إظهار كلمة المرور','Parolayı göster') + ' · ' + label}
         onClick={() => setShown(!shown)}>{shown ? <EyeOff size={19} /> : <Eye size={19} />}</button>
     </div>
+    {v.note(name)}
   </div>;
 }
 

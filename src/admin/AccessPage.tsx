@@ -1,3 +1,5 @@
+import { useFormFields } from '../forms/useFormFields';
+import { FieldLabel } from '../forms/FieldLabel';
 import { useCopy } from './useCopy';
 import { useEffect, useState, type FormEvent } from 'react';
 import { access, client, type Access } from './session';
@@ -14,6 +16,7 @@ const destination = projectRoute || ['/admin/security', '/admin/profile'].includ
 
 export function AccessPage() {
   const t = useCopy();
+  const v=useFormFields();
   const [state, setState] = useState<Access | 'checking'>('checking');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -64,6 +67,7 @@ export function AccessPage() {
 
   async function login(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if(!v.valid(e.currentTarget))return;
     if (busy || !client) return;
     const form = new FormData(e.currentTarget);
     setError('');
@@ -116,11 +120,11 @@ export function AccessPage() {
   return <Panel title={title}>
     {state === 'checking' ? <p role="status">…</p> : state === 'unavailable' ?
       <button onClick={() => location.reload()}>{unavailable}</button> :
-      state === 'guest' ? <form onSubmit={login} aria-busy={busy}>
+      state === 'guest' ? <form {...v.formProps} onSubmit={login} aria-busy={busy}>
         {location.search === '?changed=1' && <p role="status">{t('Password updated. Sign in again.', 'تم تغيير كلمة المرور. سجّل الدخول مجددًا.', 'Parolanız güncellendi. Tekrar giriş yapın.')}</p>}
-        <div><label htmlFor="email">{t('Email','البريد الإلكتروني','E-posta')}</label>
-          <input id="email" name="email" type="email" dir="ltr" autoComplete="username" required /></div>
-        <Password label={t('Password','كلمة المرور','Parola')} name="password" current />
+        <div><label htmlFor="email"><FieldLabel>{t('Email','البريد الإلكتروني','E-posta')}</FieldLabel></label>
+          <input {...v.props('email')} id="email" name="email" type="email" dir="ltr" autoComplete="username" required />{v.note('email')}</div>
+        <Password v={v} label={t('Password','كلمة المرور','Parola')} name="password" current />
         {error && <p role="alert">{error}</p>}
         <button className="primary" disabled={busy}>{busy ? '…' : t('Sign In','تسجيل الدخول','Giriş yap')}</button>
         <a href="/admin/forgot-password" className="text-center">{t('Forgot Password?', 'نسيت كلمة المرور؟', 'Parolanızı mı unuttunuz?')}</a>

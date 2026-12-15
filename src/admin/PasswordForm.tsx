@@ -1,3 +1,4 @@
+import { useFormFields } from '../forms/useFormFields';
 import { useState, type FormEvent } from 'react';
 import { access, client } from './session';
 import { Password } from './ui';
@@ -5,24 +6,17 @@ import { useCopy } from './useCopy';
 
 export function PasswordForm({ reset = false }: { reset?: boolean }) {
   const t = useCopy();
+  const v=useFormFields();
   const [done, setDone] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
 
   async function save(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if(!v.valid(e.currentTarget))return;
     if (!client || busy) return;
     const fields = new FormData(e.currentTarget);
     const password = String(fields.get('new'));
-    if (password !== fields.get('confirm')) {
-      setError(t('Passwords do not match.', 'كلمتا المرور غير متطابقتين.', 'Parolalar eşleşmiyor.'));
-      return;
-    }
-    if (password.length < 12 || !/[a-z]/.test(password) || !/[A-Z]/.test(password)
-      || !/[0-9]/.test(password) || !/[!-/:-@[-`{-~]/.test(password)) {
-      setError(t('Choose a stronger password.', 'اختر كلمة مرور أقوى.', 'Daha güçlü bir parola seçin.'));
-      return;
-    }
     setError('');
     setBusy(true);
     try {
@@ -49,13 +43,13 @@ export function PasswordForm({ reset = false }: { reset?: boolean }) {
 
   return <>
     {done ? <p role="status">{t('Password updated. Sign in again.', 'تم تغيير كلمة المرور. سجّل الدخول مجددًا.', 'Parolanız güncellendi. Tekrar giriş yapın.')}</p> :
-      <form onSubmit={save} aria-busy={busy}>
-        {!reset && <Password name="current" current label={t('Current password','كلمة المرور الحالية','Mevcut parola')} />}
-        <Password name="new" label={t('New password','كلمة المرور الجديدة','Yeni parola')} />
+      <form {...v.formProps} onSubmit={save} aria-busy={busy}>
+        {!reset && <Password v={v} name="current" current label={t('Current password','كلمة المرور الحالية','Mevcut parola')} />}
+        <Password v={v} name="new" label={t('New password','كلمة المرور الجديدة','Yeni parola')} />
         <p>{t('At least 12 characters with uppercase and lowercase letters, a number and a symbol.',
           '12 محرفًا على الأقل، تشمل أحرفًا لاتينية كبيرة وصغيرة ورقمًا ورمزًا.',
           'En az 12 karakter, büyük ve küçük harf, rakam ve simge kullanın.')}</p>
-        <Password name="confirm" label={t('Confirm new password','تأكيد كلمة المرور','Yeni parolayı doğrula')} />
+        <Password v={v} name="confirm" label={t('Confirm new password','تأكيد كلمة المرور','Yeni parolayı doğrula')} />
         <button className="primary" disabled={busy}>{busy ? '…' : reset ?
           t('Reset Password','تعيين كلمة المرور','Parolayı sıfırla') : t('Change Password','تغيير كلمة المرور','Parolayı değiştir')}</button>
       </form>}

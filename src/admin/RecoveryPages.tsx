@@ -1,3 +1,5 @@
+import { useFormFields } from '../forms/useFormFields';
+import { FieldLabel } from '../forms/FieldLabel';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Panel } from './ui';
 import { useCopy } from './useCopy';
@@ -11,6 +13,7 @@ function Back() {
 }
 
 export function Forgot() {
+  const v=useFormFields();
   const t = useCopy();
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<'sent' | 'failure'>();
@@ -22,6 +25,7 @@ export function Forgot() {
   }, [wait]);
   async function send(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if(!v.valid(e.currentTarget))return;
     if (busy || wait || !recovery) return;
     setBusy(true);
     try {
@@ -37,9 +41,9 @@ export function Forgot() {
     finally { setBusy(false); }
   }
   return <Panel title={t('Forgot Password?', 'نسيت كلمة المرور؟', 'Parolanızı mı unuttunuz?')}>
-    <form onSubmit={send} aria-busy={busy}>
-      <div><label htmlFor="email">{t('Admin email','بريد الإدارة','Yönetici e-postası')}</label>
-        <input id="email" type="email" dir="ltr" name="email" autoComplete="email" required /></div>
+    <form {...v.formProps} onSubmit={send} aria-busy={busy}>
+      <div><label htmlFor="email"><FieldLabel>{t('Admin email','بريد الإدارة','Yönetici e-postası')}</FieldLabel></label>
+        <input {...v.props('email')} id="email" type="email" dir="ltr" name="email" autoComplete="email" required />{v.note('email')}</div>
       {result === 'sent' && <p role="status">{t(
         'If eligible, you will receive a link. Open it in this same browser and profile.',
         'إذا كان البريد مؤهلًا فستصلك رسالة. افتح الرابط في المتصفح وملف المستخدم نفسيهما.',

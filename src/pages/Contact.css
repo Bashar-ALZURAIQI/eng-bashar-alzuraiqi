@@ -11,7 +11,7 @@
 .contact-page :focus-visible { outline: 2px solid rgb(var(--c-accent)); outline-offset: 3px; }
 
 .contact-form label { @apply relative block min-w-0; }
-.contact-form label > svg {
+.contact-form label > span > svg {
   @apply pointer-events-none absolute start-4 top-4 h-[18px] w-[18px] text-ink-soft;
 }
 .contact-form :is(input, select, textarea) {

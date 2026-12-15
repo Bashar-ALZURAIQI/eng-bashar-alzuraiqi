@@ -1,3 +1,5 @@
+import { useFormFields } from '../forms/useFormFields';
+import { FieldLabel } from '../forms/FieldLabel';
 import { useEffect, useState, type FormEvent } from 'react';
 import { access, client } from './session';
 import { useCopy } from './useCopy';
@@ -9,6 +11,7 @@ export function Factor({ recovery = false, onVerified }: {
   onVerified: () => void;
 }) {
   const t = useCopy();
+  const v=useFormFields();
   const [factor, setFactor] = useState<string>();
   const [setup, setSetup] = useState<Enrollment>();
   const [busy, setBusy] = useState(false);
@@ -53,9 +56,10 @@ export function Factor({ recovery = false, onVerified }: {
 
   async function verify(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
+    if(!v.valid(e.currentTarget))return;
     if (!client || !factor || busy) return;
     const code = String(new FormData(e.currentTarget).get('code'));
-    e.currentTarget.reset();
+
     if (!/^[0-9]{6}$/.test(code)) return setError('code');
     setBusy(true);
     setError(undefined);
@@ -83,10 +87,10 @@ export function Factor({ recovery = false, onVerified }: {
       <details><summary>{t('Manual setup key','مفتاح الإعداد اليدوي','Manuel kurulum anahtarı')}</summary>
         <code dir="ltr" className="block select-all">{setup.secret}</code></details>
     </>}
-    {factor && <form onSubmit={verify} aria-busy={busy}>
-      <div><label htmlFor="code">{t('6-digit authenticator code','رمز المصادقة من 6 أرقام','6 haneli doğrulama kodu')}</label>
-        <input id="code" name="code" type="text" inputMode="numeric" dir="ltr" autoComplete="one-time-code"
-          maxLength={6} pattern="[0-9]{6}" required /></div>
+    {factor && <form {...v.formProps} onSubmit={verify} aria-busy={busy}>
+      <div><label htmlFor="code"><FieldLabel>{t('6-digit authenticator code','رمز المصادقة من 6 أرقام','6 haneli doğrulama kodu')}</FieldLabel></label>
+        <input {...v.props('code')} id="code" name="code" type="text" inputMode="numeric" dir="ltr" autoComplete="one-time-code"
+          maxLength={6} pattern="[0-9]{6}" required />{v.note('code')}</div>
       <button className="primary" disabled={busy}>{busy ? '…' : t('Verify','تحقق','Doğrula')}</button>
     </form>}
     {error && <p role="alert">{error === 'code'
