@@ -67,7 +67,7 @@ function LangSwitch() {
             key={l}
             onClick={() => setLang(l)}
             aria-pressed={active}
-            className={`relative rounded-full px-2.5 py-1 text-xs xl:text-base font-semibold tracking-wide transition-colors ${
+            className={`relative rounded-full px-2.5 py-1 text-xs xl:text-sm font-semibold tracking-wide transition-colors ${
               active ? 'text-surface-950' : 'text-ink-soft hover:text-accent'
             }`}
           >
@@ -119,14 +119,14 @@ export function Navbar() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 border-b border-line transition-all duration-500 ${
-        scrolled || open ? 'glass py-2' : 'bg-transparent py-4 xl:py-[min(1.55vw,26px)]'
+        scrolled || open ? 'glass py-2' : 'bg-transparent py-3'
       }`}
     >
       <nav
         className="mx-auto flex max-w-[1672px] items-center justify-between px-5 sm:px-8 xl:ps-[6.7%] xl:pe-[3.8%]"
         aria-label={t('home.navigation')}
       >
-        <Link to="/" className="group flex items-center gap-2.5" aria-label={profile.brand + " " + profile.name}>
+        <Link to="/" className={`nav-brand group flex items-center ${scrolled ? 'is-compact' : ''}`} aria-label={profile.brand + " " + profile.name}>
           <Brand interactive />
         </Link>
 
@@ -136,7 +136,7 @@ export function Navbar() {
               <NavLink
                 to={item.to}
                 className={({ isActive }) =>
-                  `relative rounded-full px-2 xl:px-[1.15vw] 2xl:px-5 py-2.5 text-sm xl:text-[clamp(15px,1.22vw,20px)] transition-colors ${
+                  `relative rounded-full px-2 xl:px-[1.15vw] 2xl:px-5 py-2 text-sm xl:text-base transition-colors ${
                     isActive ? 'text-ink' : 'text-ink hover:text-accent'
                   }`
                 }
@@ -146,7 +146,7 @@ export function Navbar() {
                     {isActive && (
                       <motion.span
                         layoutId="nav-pill"
-                        className="absolute inset-0 rounded-full border border-accent/50 bg-accent/10 shadow-[inset_0_-5px_18px_rgb(var(--c-accent)/0.2),0_3px_18px_rgb(var(--c-accent)/0.12)]"
+                        className="absolute inset-0 rounded-full border border-accent/70 bg-accent/10 shadow-[inset_0_-4px_16px_rgb(var(--c-accent)/0.27),0_2px_18px_rgb(var(--c-accent)/0.19)]"
                         transition={{ type: 'spring', duration: 0.55 }}
                       />
                     )}

@@ -10,7 +10,7 @@ export function Brand({ interactive = false }: { interactive?: boolean }) {
     <span
       lang="en"
       dir="ltr"
-      className="flex w-[min(65vw,256px)] xl:w-[min(23.7vw,398px)] shrink-0 items-center text-[#00e9f5] [.theme-light_&]:text-[#006982]"
+      className="flex w-[min(65vw,256px)] xl:group-[.nav-brand]:w-[270px] xl:group-[.nav-brand.is-compact]:w-[232px] motion-safe:transition-[width] xl:[footer_&]:w-[min(23.7vw,398px)] shrink-0 items-center text-[#00e9f5] [.theme-light_&]:text-[#006982]"
     >
       <motion.img
         src="/brand.svg"
