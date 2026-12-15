@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, X, Globe, Moon, Sun, Star, MonitorSmartphone } from 'lucide-react';
 import { useLanguage } from '@/providers/LanguageContext';
 import { useTheme, themes } from '@/providers/ThemeContext';
-import { profile } from '@/content/profile';
+import { brandName, profile } from '@/content/profile';
 import { languages, languageMeta } from '@/content/i18n';
 import { Brand } from '@/components/Brand';
 import type { Theme } from '@/providers/ThemeContext';
@@ -126,7 +126,7 @@ export function Navbar() {
         className="mx-auto flex max-w-[1672px] items-center justify-between px-5 sm:px-8 xl:ps-[6.7%] xl:pe-[3.8%]"
         aria-label={t('home.navigation')}
       >
-        <Link to="/" className={`nav-brand group flex items-center ${scrolled ? 'is-compact' : ''}`} aria-label={profile.brand + " " + profile.name}>
+        <Link to="/" className={`nav-brand group flex items-center ${scrolled ? 'is-compact' : ''}`} aria-label={profile.brand + " " + brandName}>
           <Brand interactive />
         </Link>
 

@@ -12,8 +12,9 @@ export function Shell({ children, title }: { children: ReactNode; title?: string
   const overview = t('Overview','نظرة عامة','Genel bakış');
   const menu = t('Navigation','التنقل','Gezinme');
   const soon = t('Coming soon','قريبًا','Yakında');
+  const profile = t('Profile','الملف الشخصي','Profil');
   const planned = [
-    [User,t('Profile','الملف الشخصي','Profil')],
+
     [House,t('Home content','محتوى الرئيسية','Ana sayfa')],
     [BookOpen,t('About','من أنا','Hakkımda')],
     [FolderKanban,t('Projects','المشاريع','Projeler')],
@@ -29,6 +30,9 @@ export function Shell({ children, title }: { children: ReactNode; title?: string
       <div className="desk-brand">{small ? <img src="/brand.svg" alt="ENG. Bashar Alzuraiqi" width="42"/> : <Brand />}</div>
       <a href={title ? '/admin' : '#overview'} aria-current={title ? undefined : 'page'} title={overview} aria-label={overview} onClick={()=>drawer.current?.close()}>
         <LayoutDashboard/>{!small && overview}
+      </a>
+      <a href="/admin/profile" title={profile} aria-label={profile} aria-current={title===profile?'page':undefined}>
+        <User/>{!small && profile}
       </a>
       <a href="/admin/security" title={security} aria-label={security}><ShieldCheck/>{!small && security}</a>
       <div className="desk-divider">{!small && soon}</div>

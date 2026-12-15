@@ -31,7 +31,7 @@ export function Overview({ exit }: { exit: ReactNode }) {
     [FolderKanban,t('Add project','إضافة مشروع','Proje ekle')],
     [Award,t('Add achievement','إضافة إنجاز','Başarı ekle')],
     [Images,t('Add photo','إضافة صورة','Fotoğraf ekle')],
-    [User,t('Edit profile','تعديل الملف','Profili düzenle')],
+
     [Mail,t('Edit contact','تعديل التواصل','İletişimi düzenle')],
   ] as const;
   const ready = data && data !== 'error' ? data : null;
@@ -69,8 +69,9 @@ export function Overview({ exit }: { exit: ReactNode }) {
     <div className="desk-columns">
       <section className="desk-box">
         <h2>{t('Quick actions','إجراءات سريعة','Hızlı işlemler')}</h2>
-        <p className="my-3">{t('Editing tools coming soon','أدوات التحرير متاحة قريبًا','Düzenleme araçları yakında')}</p>
+        <p className="my-3">{t('More tools coming soon','المزيد من الأدوات قريبًا','Diğer araçlar yakında')}</p>
         <div className="grid sm:grid-cols-2 gap-2">
+          <a className="action" href="/admin/profile"><User/>{t('Edit profile','تعديل الملف','Profili düzenle')}</a>
           {actions.map(([Icon,label])=><button key={label} disabled className="action"><Icon/>{label}</button>)}
           <a className="action" href="/admin/security"><ShieldCheck/>{security}</a>
         </div>

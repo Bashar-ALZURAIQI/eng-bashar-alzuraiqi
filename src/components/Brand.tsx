@@ -1,6 +1,6 @@
 import { useId } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { profile } from '@/content/profile';
+import { brandName, profile } from '@/content/profile';
 
 export function Brand({ interactive = false }: { interactive?: boolean }) {
   const line = useId();
@@ -25,7 +25,7 @@ export function Brand({ interactive = false }: { interactive?: boolean }) {
         viewBox="459 61 700 208"
         className="w-[73.9%] font-sans"
         role="img"
-        aria-label={`${profile.brand} ${profile.name} COMPUTER ENGINEERING //`}
+        aria-label={`${profile.brand} ${brandName} COMPUTER ENGINEERING //`}
         fill="currentColor"
       >
         <path d="M502 79V237" stroke="currentColor" strokeWidth="2.5" />
@@ -40,7 +40,7 @@ export function Brand({ interactive = false }: { interactive?: boolean }) {
         </defs>
         <rect x="692" y="94" width="293" height="5" fill={`url(#${line})`} />
         <text x="548" y="186" fontSize="78" fontWeight="700" textLength="610" lengthAdjust="spacingAndGlyphs" className="fill-ink">
-          {profile.name}
+          {brandName}
         </text>
         <text x="552" y="234" fontSize="27" textLength="540" lengthAdjust="spacing" className="fill-ink">
           COMPUTER ENGINEERING

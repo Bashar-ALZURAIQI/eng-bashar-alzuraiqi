@@ -55,6 +55,7 @@ const localProfile: Profile = {
     { label: 'X', url: null },
   ],
 };
+export const brandName = localProfile.name;
 export const profile = content('profile', localProfile);
 
 export const emailUrl = `mailto:${profile.email}`;
