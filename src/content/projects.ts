@@ -29,6 +29,9 @@ export interface Project {
   contributions?: ProjectSection;
   /** Gallery of real screenshots when provided. */
   screenshots?: string[];
+  features?: Localized[];
+  /** Only include links approved for public access. */
+  publicDocs?: { title: Localized; url: string }[];
   /**
    * DEMO FLAG: when true this entry is temporary demonstration content,
    * not a verified real project. Set to false for real entries.
