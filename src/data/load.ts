@@ -1,0 +1,100 @@
+import type { SupabaseClient } from '@supabase/supabase-js';
+import type { Profile } from '../content/profile';
+import type { Language, Localized } from '../content/i18n';
+import type { SkillGroup, TimelineEntry } from '../content/experience';
+import type { Project, ProjectCategory } from '../content/projects';
+import type { AchievementCategory, GalleryPhoto } from '../content/achievements';
+import portrait from '@/assets/portrait.png';
+
+interface PageText { page: string; key: string; value: Localized }
+interface ProjectItem {
+  project_id: string;
+  kind: 'technologies' | 'screenshots' | 'features' | 'outcomes' | 'publicDocs';
+  label: Localized;
+  technology: string;
+  link: string;
+}
+interface Tables {
+  profile: Omit<Profile, 'socials'>;
+  social_links: Profile['socials'][number];
+  page_content: PageText;
+  subjects: { id: string; label: Localized };
+  spoken_languages: { label: string; level: Localized };
+  background: TimelineEntry & { section: string };
+  skill_groups: Omit<SkillGroup, 'skills'>;
+  skills: { group_id: string; skill: string };
+  project_categories: { id: ProjectCategory | 'all'; label: Localized };
+  projects: Project & { slug: string };
+  project_items: ProjectItem;
+  achievement_categories: AchievementCategory;
+  achievements: GalleryPhoto & { gallery: boolean };
+  achievement_images: { achievement_id: string; src: string; caption?: Localized };
+}
+
+// Row visibility is enforced by RLS. Keep optional database nulls out of the UI.
+export async function loadPortfolio(client: SupabaseClient, signal: AbortSignal) {
+  async function read<K extends keyof Tables>(table: K) {
+    const { data, error } = await client.from(table).select('*').order('position')
+      .abortSignal(signal).returns<(Tables[K] & { position: number; visible: boolean })[]>();
+    if (error) throw new Error('Could not read ' + table);
+    return data.map(({ visible, position, ...row }) => {
+      if (!visible) throw new Error('Unexpected private row');
+      const fields = Object.entries(row).filter(([, value]) => value !== null || table === 'social_links');
+      return { ...Object.fromEntries(fields) as Tables[K], position };
+    });
+  }
+
+  const [profiles, socials, texts, subjects, spokenLanguages, background, groups, skills,
+    projectCategories, projects, items, categories, records, images] = await Promise.all([
+    read('profile'), read('social_links'), read('page_content'), read('subjects'),
+    read('spoken_languages'), read('background'), read('skill_groups'), read('skills'),
+    read('project_categories'), read('projects'), read('project_items'),
+    read('achievement_categories'), read('achievements'), read('achievement_images'),
+  ]);
+  const owner = profiles[0];
+  if (!owner || !texts.length) throw new Error('Missing portfolio content');
+  const profile: Profile = { ...owner, socials,
+    portraitUrl: owner.portraitUrl === 'bundled:portrait' ? portrait : owner.portraitUrl };
+  const ui: Record<Language, Record<string, string>> = { en: {}, ar: {}, tr: {} };
+  const contactCopy: Record<string, Localized> = {};
+  const achievementCopy: Record<string, Localized> = {};
+  for (const { page, key, value } of texts) {
+    if (page === 'contactCopy') contactCopy[key] = value;
+    else if (page === 'achievementCopy') achievementCopy[key] = value;
+    else for (const language of ['en', 'ar', 'tr'] as const) ui[language][key] = value[language];
+  }
+  const entries = (section: string) => background.filter(row => row.section === section);
+  const credentials = records.map(row => {
+    const photos = images.filter(image => image.achievement_id === row.id);
+    return { ...row, additionalImages: photos.map(image => image.src),
+      captions: Object.fromEntries(photos.filter(image => image.caption).map(image => [image.src, image.caption])) };
+  });
+
+  return {
+    profile, ui, contactCopy, achievementCopy, subjects, spokenLanguages,
+    education: entries('education').map(({ id, period, title, place, description }) =>
+      ({ id, period, degree: title, school: place, detail: description })),
+    leadership: entries('leadership').map(({ id, period, title, place, description }) =>
+      ({ id, period, role: title, org: place, description })),
+    experience: entries('experience'), journey: entries('journey'),
+    skillGroups: groups.map(group => ({
+      ...group, skills: skills.filter(s => s.group_id === group.id).map(s => s.skill),
+    })),
+    achievementCategories: categories.map(category => ({ ...category, order: category.position })),
+    achievements: credentials.filter(row => !row.gallery),
+    galleryPhotos: credentials.filter(row => row.gallery),
+    projectCategories,
+    projects: projects.map(project => {
+      const parts = (kind: ProjectItem['kind']) =>
+        items.filter(item => item.project_id === project.id && item.kind === kind);
+      return {
+        ...project, id: project.slug,
+        technologies: parts('technologies').map(item => item.technology),
+        screenshots: parts('screenshots').map(item => item.link),
+        features: parts('features').map(item => item.label),
+        outcomes: parts('outcomes').map(item => item.label),
+        publicDocs: parts('publicDocs').map(item => ({ title: item.label, url: item.link })),
+      };
+    }),
+  };
+}

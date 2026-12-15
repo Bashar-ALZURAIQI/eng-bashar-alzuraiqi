@@ -20,6 +20,9 @@ logs/
 Thumbs.db
 .env
 .env.*
+!.env.example
+supabase/.temp/
+supabase/.branches/
 *.env
 .npmrc
 *.pem
