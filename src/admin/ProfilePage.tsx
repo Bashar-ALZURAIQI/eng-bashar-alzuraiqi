@@ -1,3 +1,5 @@
+import { FieldLabel } from '../forms/FieldLabel';
+import { useValidation, translations, type Issues } from '../forms/validation';
 import { validPhoto } from './photo';
 import { saveProfile, readProfile, translated, type Editable } from './profileData';
 import portrait from '@/assets/portrait.png';
@@ -16,7 +18,7 @@ export function ProfilePage() {
   const [draft,setDraft] = useState<Editable>();
   const [original,setOriginal] = useState<Editable>();
   const [busy,setBusy] = useState(false);
-  const [message,setMessage] = useState<'photo'|'saved'|'invalid'|'error'>();
+  const [message,setMessage] = useState<'photo'|'saved'|'error'>();
   const picker = useRef<HTMLInputElement>(null);
   const [photo,setPhoto] = useState<File>();
   const [preview,setPreview] = useState('');
@@ -28,7 +30,6 @@ export function ProfilePage() {
   },[photo]);
   async function choose(file: File) {
     setChecking(true);
-    setPhoto(undefined);
     try {
       if (!await validPhoto(file)) {
         setMessage('photo');
@@ -50,16 +51,18 @@ export function ProfilePage() {
     return ()=>window.removeEventListener('beforeunload',warn);
   },[dirty]);
 
-  async function save(event: FormEvent) {
+  const issues:Issues={};
+  if(draft){
+    for(const key of ['name','shortName'] as const)if(!draft[key].trim())issues[key]='required';
+    for(const key of translated)translations(issues,key,draft[key]);
+    draft.interests?.forEach((interest,i)=>translations(issues,'interest'+i,interest));
+  }
+  const v=useValidation(issues);
+
+  async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!original || !draft || !dirty || busy || checking) return;
-    const missing = languages.find(code=>translated.some(key=>!draft[key][code].trim())
-      || draft.interests?.some(item=>!item[code].trim()));
-    if (missing || !draft.name.trim() || !draft.shortName.trim()) {
-      if (missing) setTab(missing);
-      setMessage('invalid');
-      return;
-    }
+    if(!v.check(event.currentTarget,setTab))return;
     setBusy(true);
     setMessage(undefined);
     try {
@@ -67,6 +70,7 @@ export function ProfilePage() {
       setPhoto(undefined);
       setOriginal(saved);
       setDraft(saved);
+      v.reset();
       setMessage('saved');
     } catch {
       setMessage('error');
@@ -105,8 +109,8 @@ export function ProfilePage() {
                   e.target.value='';
                   if(selected) void choose(selected);
                 }}/>
-              <button type="button" className="action" onClick={()=>picker.current?.click()}>
-                {t('Change photo','تغيير الصورة','Fotoğrafı değiştir')}
+              <button type="button" className="action" aria-invalid={message==='photo'||undefined} aria-describedby={message==='photo'?'photo-error':undefined} onClick={()=>picker.current?.click()}>
+                <FieldLabel optional>{t('Change photo','تغيير الصورة','Fotoğrafı değiştir')}</FieldLabel>
               </button>
               <button type="button" className="action" onClick={()=>{
                 setPhoto(undefined);
@@ -116,30 +120,30 @@ export function ProfilePage() {
             </div>
             <p>JPEG · PNG · WebP · AVIF — 5 MiB</p>
             <p>{t('Saving makes the photo public.','عند الحفظ تصبح الصورة متاحة للعامة.','Kaydedilen fotoğraf herkese açık olur.')}</p>
-            {message==='photo' && <p role="alert">{t('Choose a valid image up to 5 MiB.','اختر صورة صالحة بحجم لا يتجاوز 5 MiB.','En fazla 5 MiB geçerli bir görsel seç.')}</p>}
+            {message==='photo' && <p id="photo-error" className="field-error" role="alert">{t('Choose a valid image up to 5 MiB.','اختر صورة صالحة بحجم لا يتجاوز 5 MiB.','En fazla 5 MiB geçerli bir görsel seç.')}</p>}
           </div>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          {(['name','shortName'] as const).map(key=><label key={key}>{labels[key]}
-            <input required name={key} dir="auto" value={draft[key]}
-              onChange={e=>setDraft({...draft,[key]:e.target.value})}/>
+          {(['name','shortName'] as const).map(key=><label key={key}><FieldLabel>{labels[key]}</FieldLabel>
+            <input {...v.props(key)} required name={key} dir="auto" value={draft[key]}
+              onChange={e=>setDraft({...draft,[key]:e.target.value})}/>{v.note(key)}
           </label>)}
         </div>
         <div className="flex gap-2" role="group" aria-label={t('Content language','لغة المحتوى','İçerik dili')}>
           {languages.map(code=><button type="button" className="action" key={code}
-            aria-pressed={code===tab} onClick={()=>setTab(code)}>{code.toUpperCase()}</button>)}
+            aria-pressed={code===tab} onClick={()=>setTab(code)}>{code.toUpperCase()}{v.count(code)}</button>)}
         </div>
-        {translated.map(key=><label key={key}>{labels[key]} · {tab.toUpperCase()}
-          <textarea required name={key} lang={tab} dir={tab==='ar'?'rtl':'ltr'}
+        {translated.map(key=><label key={key}><FieldLabel>{labels[key]} · {tab.toUpperCase()}</FieldLabel>
+          <textarea {...v.props(key+'.'+tab)} required name={key} lang={tab} dir={tab==='ar'?'rtl':'ltr'}
             rows={key==='aboutExtended'?6:key==='about'?4:2} value={draft[key][tab]}
-            onChange={e=>setDraft({...draft,[key]:{...draft[key],[tab]:e.target.value}})}/>
+            onChange={e=>setDraft({...draft,[key]:{...draft[key],[tab]:e.target.value}})}/>{v.note(key+'.'+tab)}
         </label>)}
         <h2>{t('Interests','الاهتمامات','İlgi alanları')}</h2>
         <p>{t('Saved only. Not displayed on the site.','تُحفظ دون عرضها في الموقع.','Kaydedilir, sitede gösterilmez.')}</p>
         {draft.interests?.map((interest,i,items)=><div key={i} className="flex items-end gap-2">
-          <label className="flex-1">{t('Interest','اهتمام','İlgi alanı')} {i+1} · {tab.toUpperCase()}
-            <input required lang={tab} dir={tab==='ar'?'rtl':'ltr'} value={interest[tab]}
-              onChange={e=>setDraft({...draft,interests:items.map((v,j)=>i===j?{...v,[tab]:e.target.value}:v)})}/>
+          <label className="flex-1"><FieldLabel>{t('Interest','اهتمام','İlgi alanı')} {i+1} · {tab.toUpperCase()}</FieldLabel>
+            <input {...v.props('interest'+i+'.'+tab)} required lang={tab} dir={tab==='ar'?'rtl':'ltr'} value={interest[tab]}
+              onChange={e=>setDraft({...draft,interests:items.map((v,j)=>i===j?{...v,[tab]:e.target.value}:v)})}/>{v.note('interest'+i+'.'+tab)}
           </label>
           <button type="button" className="action" onClick={()=>setDraft({...draft,interests:items.filter((_,j)=>i!==j)})}>
             {t('Remove','إزالة','Kaldır')}
@@ -153,6 +157,7 @@ export function ProfilePage() {
             {busy?t('Saving…','جارٍ الحفظ…','Kaydediliyor…'):t('Save changes','حفظ التغييرات','Değişiklikleri kaydet')}
           </button>
           <button type="button" className="action" disabled={!dirty || busy} onClick={()=>{
+            v.reset();
             setDraft(original);
             setPhoto(undefined);
             setMessage(undefined);
@@ -160,7 +165,7 @@ export function ProfilePage() {
         </div>
         <p role="status">{message==='saved' && !dirty?t('Changes saved.','تم حفظ التغييرات.','Değişiklikler kaydedildi.')
           :message==='error'?t('Save not confirmed. Reload to check.','تعذر تأكيد الحفظ. أعد التحميل للتحقق.','Kayıt doğrulanamadı. Sayfayı yenile.')
-          :message==='invalid'?t('Complete all fields in each language.','أكمل جميع الحقول بكل اللغات.','Tüm dillerde alanları doldur.')
+
           :dirty?t('Unsaved changes','تغييرات غير محفوظة','Kaydedilmemiş değişiklikler'):''}</p>
       </fieldset>
     </form>
