@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { EmailComposer } from '@/components/EmailComposer';
 import { CalendarCheck, Info, Mail, type LucideIcon } from 'lucide-react';
 import { CircuitHeader } from '@/components/CircuitHeader';
 import { Reveal } from '@/components/Reveal';
@@ -19,6 +21,7 @@ function PanelTitle({ icon: Icon, title, text }: { icon: LucideIcon; title: stri
 }
 
 export function ContactPage() {
+  const [subject, setSubject] = useState('');
   const { t, L } = useLanguage();
   return (
     <main className="circuit-page contact-page pb-20">
@@ -27,7 +30,7 @@ export function ContactPage() {
         <div className="grid gap-6 lg:grid-cols-[1.45fr_1fr]">
           <Reveal className="contact-panel">
             <PanelTitle icon={Mail} title={L(copy.send)} text={L(copy.draftNote)} />
-            <a href={emailUrl} className="mt-6 inline-flex text-accent">{t('contact.email')}</a>
+            <EmailComposer subject={subject} setSubject={setSubject} />
           </Reveal>
           <div className="grid min-w-0 gap-6">
             <Reveal delay={.1} className="contact-panel">
