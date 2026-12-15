@@ -1,20 +1,20 @@
 import type { Validation } from '../../forms/validation';
 import { FieldLabel } from '../../forms/FieldLabel';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { validPhoto } from '../photo';
 import { useCopy } from '../useCopy';
 import { Order } from './Details';
 import type { Item, Row } from './data';
 
-export function Media({row,change,files,checking,v}:{v:Validation;row:Row;change:(r:Row)=>void;files:Map<string,File>;checking:(v:boolean)=>void}){
+export function Media({row,change,files,checking,v,invalid,setInvalid}:{invalid?:string;setInvalid:(id?:string)=>void;v:Validation;row:Row;change:(r:Row)=>void;files:Map<string,File>;checking:(v:boolean)=>void}){
   const t=useCopy();
-  const [invalid,setInvalid]=useState<string>();
   const shots=row.project_items.filter(it=>it.kind==='screenshots');
   const cover=t('Cover','الغلاف','Kapak');
   const secondary=t('Secondary image','صورة ثانية','İkinci görsel');
   const gallery=t('Screenshots','لقطات الشاشة','Ekran görüntüleri');
   useEffect(()=>()=>files.forEach((_,url)=>URL.revokeObjectURL(url)),[files]);
   function update(next:Item[]){
+    setInvalid();
     change({...row,project_items:[...row.project_items.filter(it=>it.kind!=='screenshots'),...next]});
   }
   async function select(list:File[],target:'image'|'imageAlt'|number|'add'){
@@ -37,10 +37,13 @@ export function Media({row,change,files,checking,v}:{v:Validation;row:Row;change
   return <section className="desk-box profile-editor">
     <h2>{t('Project images','صور المشروع','Proje görselleri')}</h2>
     <p>JPEG · PNG · WebP · AVIF · 5 MiB — {t('Uploaded images are public.','الصور المرفوعة متاحة للعامة.','Yüklenen görseller herkese açıktır.')}</p>
+    {invalid!==undefined&&<button className="action" type="button" onClick={()=>setInvalid()}>
+      {t('Discard rejected selection','تجاهل الملف المرفوض','Reddedilen seçimi kaldır')}
+    </button>}
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {(['image','imageAlt'] as const).map(key=><div key={key} className="grid gap-2">
         <Picker v={v} id={key} invalid={invalid===key} title={key==='image'?cover:secondary} src={row[key]} onFiles={f=>select(f,key)}/>
-        {row[key]&&<button type="button" className="action" onClick={()=>change({...row,[key]:key==='image'?'':null})}>{t('Remove','إزالة','Kaldır')}</button>}
+        {row[key]&&<button type="button" className="action" onClick={()=>{setInvalid();change({...row,[key]:key==='image'?'':null});}}>{t('Remove','إزالة','Kaldır')}</button>}
       </div>)}
       <Picker v={v} id="add" invalid={invalid==='add'} title={gallery+' +'} multiple onFiles={f=>select(f,'add')}/>
       {shots.map((s,i)=><div key={i} className="grid gap-2" data-shot>

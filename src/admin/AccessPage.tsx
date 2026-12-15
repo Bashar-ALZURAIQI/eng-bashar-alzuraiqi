@@ -17,7 +17,8 @@ const destination = projectRoute || ['/admin/security', '/admin/profile'].includ
 export function AccessPage() {
   const t = useCopy();
   const v=useFormFields();
-  const [state, setState] = useState<Access | 'checking'>('checking');
+  const [state, setState] = useState<Access | 'checking' | 'locked'>('checking');
+  const [retry,setRetry]=useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const title = t('Admin Access','دخول المالك','Yönetici girişi');
@@ -33,7 +34,9 @@ export function AccessPage() {
       if ((result === 'guest' || result === 'password') && location.pathname !== '/admin/login') {
         history.replaceState(null, '', '/admin/login');
       }
-      setState(result);
+      // A transient verification failure must lock the UI without losing editor state.
+      setState(previous=>result==='unavailable' && (previous==='owner'||previous==='locked')
+        && (projectRoute||destination==='/admin/profile') ? 'locked' : result);
     }
     void verify();
     const listener = client?.auth.onAuthStateChange(event => {
@@ -51,6 +54,7 @@ export function AccessPage() {
     };
     window.addEventListener('pageshow', restore);
     window.addEventListener('focus', verify);
+    window.addEventListener('online', verify);
     const timer = window.setInterval(verify, 60000);
     return () => {
       current++;
@@ -58,8 +62,9 @@ export function AccessPage() {
       window.removeEventListener('pageshow', restore);
       window.clearInterval(timer);
       window.removeEventListener('focus', verify);
+      window.removeEventListener('online', verify);
     };
-  }, []);
+  }, [retry]);
 
   useEffect(() => {
     if (state === 'owner') history.replaceState(null, '', destination);
@@ -111,11 +116,18 @@ export function AccessPage() {
       <div className="grid gap-4 text-center mt-6"><a href="/admin">{workspace}</a>{exit}</div>
     </Panel>;
   }
-  if (state === 'owner') {
-    if (projectRoute) return <Projects />;
-    if (destination === '/admin/profile') return <ProfilePage />;
-    return <Overview exit={exit} />;
+  if ((state==='owner'||state==='locked') && (projectRoute||destination==='/admin/profile')) {
+    return <>
+      <div hidden={state==='locked'}>{projectRoute?<Projects/>:<ProfilePage/>}</div>
+      {state==='locked'&&<Panel title={title}>
+        <p role="alert">{t('Session verification unavailable. Edits are paused.',
+          'تعذر التحقق من الجلسة. أُوقف التحرير مؤقتًا.','Oturum doğrulanamadı. Düzenleme duraklatıldı.')}</p>
+        <button className="primary" onClick={()=>setRetry(n=>n+1)}>{t('Retry','إعادة المحاولة','Yeniden dene')}</button>
+        {exit}
+      </Panel>}
+    </>;
   }
+  if (state==='owner') return <Overview exit={exit} />;
 
   return <Panel title={title}>
     {state === 'checking' ? <p role="status">…</p> : state === 'unavailable' ?

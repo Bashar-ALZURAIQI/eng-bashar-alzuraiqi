@@ -26,6 +26,7 @@ export function Editor({data,original}:{data:Catalog;original?:Row}) {
   const [start]=useState(()=>original??initial(data));
   const [row,setRow]=useState(start);
   const [files]=useState(()=>new Map<string,File>());
+  const [invalidImage,setInvalidImage]=useState<string>();
   const [checking,setChecking]=useState(false);
   const [busy,setBusy]=useState(false);
   const [saved,setSaved]=useState(false);
@@ -34,6 +35,7 @@ export function Editor({data,original}:{data:Catalog;original?:Row}) {
   const [taken,setTaken]=useState<string>();
   const duplicate=row.slug===taken||data.rows.some(r=>r.id!==row.id&&r.slug===row.slug);
   const issues=validate(row,duplicate,original);
+  if(invalidImage!==undefined)issues[invalidImage]='image';
   const v=useValidation(issues);
   async function submit(event:FormEvent<HTMLFormElement>){
     event.preventDefault();
@@ -88,7 +90,7 @@ export function Editor({data,original}:{data:Catalog;original?:Row}) {
             <input {...locale} required {...v.props('title'+'.'+tab)} name="title" value={row.title[tab]} onChange={e=>setRow({...row,slug:!manual&&tab==='en'?initialSlug(e.target.value):row.slug,title:{...row.title,[tab]:e.target.value}})}/>{v.note('title'+'.'+tab)}
           </label>
           <label><FieldLabel>{t('URL slug','مسار الرابط','URL kısa adı')}</FieldLabel>
-            <input required dir="ltr" {...v.props('slug')} name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" value={row.slug} placeholder="temporary-test-project" onChange={e=>{setManual(true);setRow({...row,slug:e.target.value});}}/>{v.note('slug')}
+            <input required dir="ltr" {...v.props('slug')} name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" value={row.slug} placeholder="temporary-test-project" onChange={e=>{setManual(true);setTaken(undefined);setRow({...row,slug:e.target.value});}}/>{v.note('slug')}
             <small>{t('Short path only, without the full URL.','اكتب مسارًا قصيرًا دون الرابط الكامل.','Yalnızca kısa yolu girin, tam adresi girmeyin.')}</small>
             <bdi dir="ltr" className="text-sm break-all">/projects/{row.slug||'temporary-test-project'}</bdi>
           </label>
@@ -110,7 +112,7 @@ export function Editor({data,original}:{data:Catalog;original?:Row}) {
             <label key={key}><input type="checkbox" name={key} checked={row[key]} onChange={e=>setRow({...row,[key]:e.target.checked})}/>{label}</label>)}
         </div>
       </section>
-      <Media v={v} row={row} files={files} change={setRow} checking={setChecking}/>
+      <Media invalid={invalidImage} setInvalid={setInvalidImage} v={v} row={row} files={files} change={setRow} checking={setChecking}/>
       <section className="desk-box profile-editor sm:grid-cols-2">
         <h2 className="sm:col-span-2">{t('Project details','تفاصيل المشروع','Proje ayrıntıları')}</h2>
         {Object.entries(labels).slice(2).map(([key,label])=>{

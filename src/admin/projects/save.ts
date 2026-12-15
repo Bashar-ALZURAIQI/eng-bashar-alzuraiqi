@@ -37,6 +37,12 @@ export function validate(r:Row, duplicate:boolean, original?:Row) {
 
 export async function write(prior:Row|null,draft:Row|null,files=new Map<string,File>()){
   if(!client)throw Error();
+  // The catalog may have changed since the editor opened. Check before uploading.
+  if(draft && draft.slug!==prior?.slug){
+    const {data,error}=await client.from('projects').select('id').eq('slug',draft.slug).maybeSingle();
+    if(error)throw error;
+    if(data && data.id!==draft.id)throw Object.assign(Error('Duplicate slug'),{code:'23505'});
+  }
   const uploads:Awaited<ReturnType<typeof uploadPhoto>>[]=[];
   let sent=false;
   async function resolve(url:string){
