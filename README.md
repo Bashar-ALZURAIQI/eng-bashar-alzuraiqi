@@ -26,3 +26,9 @@ Edit `email` and the `socials` entries in `src/content/profile.ts`. The hero, fo
 Visit `/about` to review the biography, background, four skill cards and journey. Records and optional milestone images live in `src/content/about.ts`. Keep sample labels until the owner verifies the content. Localized headings and captions live in `src/content/ui.ts`.
 
 The timeline measures each marker after layout changes. Scroll down to check that each card appears as the line reaches its marker, then scroll back to confirm revealed cards stay visible. With reduced motion enabled, all milestones are visible immediately. Check Arabic alignment and the four-, two- and one-column skill layouts when changing content.
+
+## Projects
+
+Edit the records in `src/content/projects.ts`. Keep IDs stable for detail links and supply English, Arabic and Turkish text. The first featured record matching the current category and search is highlighted. Other matches remain in the grid. Keep `isDemo` enabled for unverified examples.
+
+Use HTTPS for `demoUrl` and `repoUrl`, including the owner and repository path for source links. The detail page combines `screenshots` and `imageAlt` into a gallery. Add localized `features` and `publicDocs` only when available. Everything in this client bundle is public to site visitors, so omit restricted documents and private links.
