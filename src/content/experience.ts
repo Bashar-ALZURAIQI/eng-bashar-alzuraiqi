@@ -1,3 +1,4 @@
+import { content } from '../data/content';
 import type { Localized } from './i18n';
 
 export interface SkillGroup {
@@ -37,7 +38,7 @@ export interface EducationEntry {
  * DEMO CONTENT: institutions, dates, and entries below are temporary
  * placeholders. Replace with real education, experience, and activities.
  */
-export const skillGroups: SkillGroup[] = [
+const localSkillGroups: SkillGroup[] = [
   {
     id: 'software',
     label: { en: 'Software', ar: 'برمجيات', tr: 'Yazılım' },
@@ -63,8 +64,9 @@ export const skillGroups: SkillGroup[] = [
     skills: ['Git', 'Linux', 'Docker basics', 'LaTeX', 'Figma'],
   },
 ];
+export const skillGroups = content('skillGroups', localSkillGroups);
 
-export const education: EducationEntry[] = [
+const localEducation: EducationEntry[] = [
   {
     id: 'bsc-ce',
     degree: { en: 'B.Sc. in Computer Engineering', ar: 'بكالوريوس في هندسة الحاسوب', tr: 'Bilgisayar Mühendisliği Lisansı' },
@@ -88,8 +90,9 @@ export const education: EducationEntry[] = [
     },
   },
 ];
+export const education = content('education', localEducation);
 
-export const experience: TimelineEntry[] = [
+const localExperience: TimelineEntry[] = [
   {
     id: 'exp-lab-assistant',
     period: '2025 — present',
@@ -127,8 +130,9 @@ export const experience: TimelineEntry[] = [
     },
   },
 ];
+export const experience = content('experience', localExperience);
 
-export const leadership: LeadershipEntry[] = [
+const localLeadership: LeadershipEntry[] = [
   {
     id: 'lead-club',
     role: { en: 'Technical team member', ar: 'عضو الفريق التقني', tr: 'Teknik ekip üyesi' },
@@ -152,8 +156,9 @@ export const leadership: LeadershipEntry[] = [
     },
   },
 ];
+export const leadership = content('leadership', localLeadership);
 
-export const journey: TimelineEntry[] = [
+const localJourney: TimelineEntry[] = [
   {
     id: 'j-2019',
     period: '2019',
@@ -215,3 +220,4 @@ export const journey: TimelineEntry[] = [
     },
   },
 ];
+export const journey = content('journey', localJourney);

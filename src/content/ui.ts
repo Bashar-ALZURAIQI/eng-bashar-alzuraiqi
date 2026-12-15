@@ -1,8 +1,9 @@
+import { content } from '../data/content';
 import type { Language } from './i18n';
 
 type Dict = Record<string, string>;
 
-export const ui: Record<Language, Dict> = {
+const localUi: Record<Language, Dict> = {
   en: {
     'nav.home': 'Home',
     'nav.about': 'About',
@@ -408,3 +409,4 @@ export const ui: Record<Language, Dict> = {
     'skills.legend': 'Düzenli kullandığım araç ve teknolojilerin bir kesiti.',
   },
 };
+export const ui = content('ui', localUi);

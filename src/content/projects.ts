@@ -1,3 +1,4 @@
+import { content } from '../data/content';
 import type { Localized } from './i18n';
 
 export type ProjectCategory = 'engineering' | 'software' | 'ai' | 'research';
@@ -39,20 +40,21 @@ export interface Project {
   isDemo: boolean;
 }
 
-export const projectCategories: { id: ProjectCategory | 'all'; label: Localized }[] = [
+const localProjectCategories: { id: ProjectCategory | 'all'; label: Localized }[] = [
   { id: 'all', label: { en: 'All', ar: 'الكل', tr: 'Tümü' } },
   { id: 'engineering', label: { en: 'Engineering', ar: 'هندسة', tr: 'Mühendislik' } },
   { id: 'software', label: { en: 'Software', ar: 'برمجيات', tr: 'Yazılım' } },
   { id: 'ai', label: { en: 'AI', ar: 'ذكاء اصطناعي', tr: 'Yapay Zeka' } },
   { id: 'research', label: { en: 'Research', ar: 'بحث', tr: 'Araştırma' } },
 ];
+export const projectCategories = content('projectCategories', localProjectCategories);
 
 /**
  * DEMO CONTENT: these projects are temporary placeholders that illustrate
  * the design and content structure. Each entry is marked with `isDemo: true`
  * and should be replaced with real projects.
  */
-export const projects: Project[] = [
+const localProjects: Project[] = [
   {
     id: 'smart-embedded-monitor',
     title: {
@@ -234,5 +236,6 @@ export const projects: Project[] = [
     isDemo: true,
   },
 ];
+export const projects = content('projects', localProjects);
 
 export const getProject = (id: string) => projects.find((p) => p.id === id);

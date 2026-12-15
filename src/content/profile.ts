@@ -1,3 +1,4 @@
+import { content } from '../data/content';
 import portraitUrl from '@/assets/portrait.png';
 import type { Localized } from './i18n';
 
@@ -17,7 +18,7 @@ export interface Profile {
   socials: { label: SocialName; url: string | null }[];
 }
 
-export const profile: Profile = {
+const localProfile: Profile = {
   name: 'Bashar Alzuraiqi',
   shortName: 'Bashar',
   brand: 'ENG.',
@@ -54,6 +55,7 @@ export const profile: Profile = {
     { label: 'X', url: null },
   ],
 };
+export const profile = content('profile', localProfile);
 
 export const emailUrl = `mailto:${profile.email}`;
 

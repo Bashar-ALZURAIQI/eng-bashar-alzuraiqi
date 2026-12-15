@@ -1,3 +1,4 @@
+import { content } from '../data/content';
 import { education, experience, leadership, skillGroups, journey } from './experience';
 import { profile } from './profile';
 import type { Localized } from './i18n';
@@ -8,11 +9,12 @@ export const biography = {
   location: profile.location,
 };
 
-export const spokenLanguages: { label: string; level: Localized }[] = [
+const localSpokenLanguages: { label: string; level: Localized }[] = [
   { label: 'العربية', level: { en: 'Native', ar: 'اللغة الأم', tr: 'Ana dil' } },
   { label: 'English', level: { en: 'Professional', ar: 'احترافي', tr: 'Profesyonel' } },
   { label: 'Türkçe', level: { en: 'Conversational', ar: 'محادثة', tr: 'Konuşma' } },
 ];
+export const spokenLanguages = content('spokenLanguages', localSpokenLanguages);
 
 export const background = [
   {

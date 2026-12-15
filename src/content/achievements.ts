@@ -1,3 +1,4 @@
+import { content } from '../data/content';
 import type { Localized } from './i18n';
 
 export interface AchievementCategory {
@@ -9,7 +10,7 @@ export interface AchievementCategory {
   order: number;
 }
 
-export const achievementCategories: AchievementCategory[] = [
+const localAchievementCategories: AchievementCategory[] = [
   {
     id: 'certificate', slug: 'certificates', icon: 'certificate', order: 10,
     label: { en: 'Certificates', ar: 'الشهادات', tr: 'Sertifikalar' },
@@ -30,6 +31,7 @@ export const achievementCategories: AchievementCategory[] = [
     label: { en: 'Gallery', ar: 'المعرض', tr: 'Galeri' },
   },
 ];
+export const achievementCategories = content('achievementCategories', localAchievementCategories);
 
 export function validateCategories(categories: AchievementCategory[], records: { kind: string }[]) {
   const ids = new Set<string>(['all']);
@@ -77,7 +79,7 @@ export interface Achievement {
  * `isDemo: true`. Replace them with real certificates, awards, and
  * publications — no invented credentials are presented as real.
  */
-export const achievements: Achievement[] = [
+const localAchievements: Achievement[] = [
   {
     id: 'cert-fullstack-basics',
     kind: 'certificate',
@@ -174,6 +176,7 @@ export const achievements: Achievement[] = [
     isDemo: true,
   },
 ];
+export const achievements = content('achievements', localAchievements);
 
 export interface GalleryPhoto extends Omit<Achievement, 'issuer' | 'year' | 'image'> {
   image: string;
@@ -186,7 +189,7 @@ export interface GalleryPhoto extends Omit<Achievement, 'issuer' | 'year' | 'ima
 
 const pexels = (id: number) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=1200`;
 
-export const galleryPhotos: GalleryPhoto[] = [
+const localGalleryPhotos: GalleryPhoto[] = [
   {
     id: 'demo-meeting', kind: 'gallery', isDemo: true, image: pexels(7688375),
     title: { en: 'Professional Meeting', ar: 'لقاء مهني', tr: 'İş Toplantısı' },
@@ -204,6 +207,7 @@ export const galleryPhotos: GalleryPhoto[] = [
     description: { en: 'A hands-on engineering workshop.', ar: 'ورشة عمل هندسية تطبيقية.', tr: 'Uygulamalı mühendislik atölyesi.' },
   },
 ];
+export const galleryPhotos = content('galleryPhotos', localGalleryPhotos);
 
 validateCategories(achievementCategories, [...achievements, ...galleryPhotos]);
 

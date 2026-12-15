@@ -1,6 +1,7 @@
+import { content } from '../data/content';
 import type { Localized } from './i18n';
 
-export const achievementCopy = {
+const localAchievementCopy = {
   heading: { en: 'My Achievements', ar: 'إنجازاتي', tr: 'Başarılarım' },
   intro: {
     en: 'Certificates, awards, research, and memorable moments from my academic and professional journey.',
@@ -14,8 +15,9 @@ export const achievementCopy = {
     tr: 'Toplantılar, konferanslar ve ekip etkinlikleri.',
   },
 } satisfies Record<string, Localized>;
+export const achievementCopy = content('achievementCopy', localAchievementCopy);
 
-export const contactCopy = {
+const localContactCopy = {
   heading: { en: 'Let’s Get in Touch', ar: 'لنتواصل معًا', tr: 'İletişime Geçelim' },
   intro: {
     en: 'I’m always open to discussing projects, research ideas, collaborations, or new opportunities. Feel free to reach out!',
@@ -42,11 +44,13 @@ export const contactCopy = {
   online: { en: 'Find Me Online', ar: 'حساباتي على الإنترنت', tr: 'Çevrimiçi Hesaplarım' },
   connect: { en: 'Connect and follow my work.', ar: 'تواصل معي وتابع أعمالي.', tr: 'Bağlantı kurun ve çalışmalarımı takip edin.' },
 } satisfies Record<string, Localized>;
+export const contactCopy = content('contactCopy', localContactCopy);
 
-export const subjects = [
+const localSubjects = [
   { id: 'project', label: { en: 'Project Collaboration', ar: 'تعاون في مشروع', tr: 'Proje İş Birliği' } },
   { id: 'research', label: { en: 'Research Collaboration', ar: 'تعاون بحثي', tr: 'Araştırma İş Birliği' } },
   { id: 'academic', label: { en: 'Academic Inquiry', ar: 'استفسار أكاديمي', tr: 'Akademik Soru' } },
   { id: 'job', label: { en: 'Job Opportunity', ar: 'فرصة عمل', tr: 'İş Fırsatı' } },
   { id: 'other', label: { en: 'Other Request', ar: 'طلب آخر', tr: 'Diğer Talepler' } },
 ] as const;
+export const subjects = content('subjects', localSubjects);
