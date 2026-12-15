@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Mail } from 'lucide-react';
+import { ArrowUpRight, Mail } from 'lucide-react';
 import { XMark } from './XMark';
 import { contactUrl } from '@/content/profile';
 import { useLanguage } from '@/providers/LanguageContext';
@@ -12,7 +12,8 @@ const marks = {
   LinkedIn: 'M22.23 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.46c.98 0 1.77-.77 1.77-1.73V1.73C24 .77 23.21 0 22.23 0ZM7.12 20.45H3.56V9h3.56ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 1 1 0 4.12ZM20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05a3.74 3.74 0 0 1 3.37-1.85c3.61 0 4.27 2.38 4.27 5.47Z',
 };
 
-export function HeroSocials() {
+export function HeroSocials({ labeled = false }: { labeled?: boolean }) {
+  const order: readonly Channel[] = labeled ? ['GitHub', 'LinkedIn', 'X', 'Email'] : channels;
   const { t } = useLanguage();
   const [active, setActive] = useState<Channel>();
 
@@ -33,7 +34,7 @@ export function HeroSocials() {
 
   return (
     <div className="hero-socials" role="group" aria-label={t('hero.social')}>
-      {channels.map(channel => {
+      {order.map(channel => {
         const href = contactUrl(channel);
         const name = channel === 'Email' ? t('contact.email') : channel;
         const label = t(href ? 'hero.open' : 'hero.unavailable').replace('{name}', name);
@@ -42,6 +43,9 @@ export function HeroSocials() {
             <path fillRule="evenodd" d={marks[channel]} />
           </svg>
         );
+        const content = labeled ? (
+          <>{icon}<span>{name}</span>{href && <ArrowUpRight aria-hidden="true" />}</>
+        ) : icon;
         return (
           <span key={channel} className="hero-channel"
             onPointerEnter={event => {
@@ -57,9 +61,9 @@ export function HeroSocials() {
           >
             {href ? (
               <a href={href} aria-label={label} target={channel === 'Email' ? undefined : '_blank'}
-                rel={channel === 'Email' ? undefined : 'noopener noreferrer'}>{icon}</a>
+                rel={channel === 'Email' ? undefined : 'noopener noreferrer'}>{content}</a>
             ) : (
-              <button type="button" aria-disabled="true" aria-label={label}>{icon}</button>
+              <button type="button" aria-disabled="true" aria-label={label}>{content}</button>
             )}
             {active === channel && <span aria-hidden="true" className="hero-tip">{label}</span>}
           </span>
