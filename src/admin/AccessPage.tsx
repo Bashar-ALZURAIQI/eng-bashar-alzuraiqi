@@ -67,6 +67,7 @@ export function AccessPage() {
         <Password label={t('Password','كلمة المرور','Parola')} name="password" current />
         {error && <p role="alert">{error}</p>}
         <button className="primary" disabled={busy}>{busy ? '…' : t('Sign In','تسجيل الدخول','Giriş yap')}</button>
+        <a href="/admin/forgot-password" className="text-center">{t('Forgot Password?', 'نسيت كلمة المرور؟', 'Parolanızı mı unuttunuz?')}</a>
       </form> :
       <div className="grid gap-4">
         <p>{t('Verification required','التحقق مطلوب','Doğrulama gerekli')}</p>

@@ -30,6 +30,12 @@ function status(failed: boolean) {
 
 const timer = window.setTimeout(() => status(false), 250);
 const admin = /^\/admin(?:\/|$)/.test(location.pathname);
+if (admin) {
+  const policy = document.createElement('meta');
+  policy.name = 'referrer';
+  policy.content = 'no-referrer';
+  document.head.append(policy);
+}
 const start = admin ? import('./admin/mount') : initializeContent().then(() => import('./mount'));
 start
   .catch(() => status(true))
