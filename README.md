@@ -16,3 +16,11 @@ React 18, TypeScript, Vite, React Router, Tailwind CSS, Framer Motion and Lucide
 - `npm run lint` runs ESLint.
 - `npm run build` generates the production bundle in `dist/`.
 - `npm run preview` serves the built bundle locally.
+
+## Hero contact links
+
+Configure public destinations in `src/content/profile.ts`. The hero reads each social entry's `profileUrl` first, then its `url`. Use the full HTTPS profile address for GitHub, LinkedIn or X. Platform homepages and missing destinations show a minus badge and a localized unavailable label.
+
+GitHub uses the verified repository owner's profile. LinkedIn and X are pending. To enable email, replace the demo `email` with an owner-approved public address and set `emailVerified` to `true`. The hero uses a mailto link only for a verified, valid address.
+
+Check the controls with Tab, dismiss tooltips with Escape, and verify the layout in English, Arabic and Turkish before publishing contact changes.
