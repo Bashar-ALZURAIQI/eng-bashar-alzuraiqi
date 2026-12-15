@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Mail } from 'lucide-react';
 import { XMark } from './XMark';
 import { contactUrl } from '@/content/profile';
@@ -14,7 +14,23 @@ const marks = {
 
 export function HeroSocials() {
   const { t } = useLanguage();
-  const [dismissed, setDismissed] = useState<Channel>();
+  const [active, setActive] = useState<Channel>();
+
+  useEffect(() => {
+    const hide = () => setActive(undefined);
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') hide();
+    };
+    window.addEventListener('blur', hide);
+    document.addEventListener('visibilitychange', hide);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('blur', hide);
+      document.removeEventListener('visibilitychange', hide);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, []);
+
   return (
     <div className="hero-socials" role="group" aria-label={t('hero.social')}>
       {channels.map(channel => {
@@ -28,16 +44,24 @@ export function HeroSocials() {
         );
         return (
           <span key={channel} className="hero-channel"
-            onPointerEnter={() => setDismissed(undefined)}
-            onFocus={() => setDismissed(undefined)}
-            onKeyDown={event => { if (event.key === 'Escape') setDismissed(channel); }}>
+            onPointerEnter={event => {
+              if (event.pointerType === 'mouse' && !event.buttons && document.hasFocus()) setActive(channel);
+            }}
+            onPointerLeave={() => setActive(undefined)}
+            onPointerDown={() => setActive(undefined)}
+            onClick={() => setActive(undefined)}
+            onFocus={event => {
+              if (event.target.matches(':focus-visible') && document.hasFocus()) setActive(channel);
+            }}
+            onBlur={() => setActive(undefined)}
+          >
             {href ? (
               <a href={href} aria-label={label} target={channel === 'Email' ? undefined : '_blank'}
                 rel={channel === 'Email' ? undefined : 'noopener noreferrer'}>{icon}</a>
             ) : (
               <button type="button" aria-disabled="true" aria-label={label}>{icon}</button>
             )}
-            {dismissed !== channel && <span aria-hidden="true" className="hero-tip">{label}</span>}
+            {active === channel && <span aria-hidden="true" className="hero-tip">{label}</span>}
           </span>
         );
       })}

@@ -317,7 +317,6 @@
   .hero-channel a:hover { transform: translateY(-3px); }
 }
 .hero-tip {
-  display: none;
   position: absolute;
   bottom: calc(100% + 8px);
   left: 50%;
@@ -332,7 +331,6 @@
   pointer-events: none;
   z-index: 2;
 }
-.hero-channel:is(:hover, :focus-within) .hero-tip { display: block; }
 @container (max-width: 475px) {
   .hero-actions { gap: 10px; }
   .hero-actions .hero-primary { padding-inline: .8em; gap: .35em; }
