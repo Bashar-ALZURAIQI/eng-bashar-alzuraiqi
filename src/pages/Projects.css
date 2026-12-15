@@ -1,0 +1,21 @@
+.projects-page {
+  background: radial-gradient(ellipse 46% 300px at 75% 180px, rgb(var(--c-accent) / .13), transparent);
+  overflow-wrap: anywhere;
+}
+.projects-page:dir(rtl) {
+  background-image: radial-gradient(ellipse 46% 300px at 25% 180px, rgb(var(--c-accent) / .13), transparent);
+}
+.projects-page h1 { text-shadow: 0 0 32px rgb(var(--c-accent) / .2); }
+.project-traces { mask-image: radial-gradient(ellipse 65% 55% at 63% 50%, black 52%, transparent); }
+.project-pulse {
+  stroke: currentColor;
+  color: rgb(var(--c-accent));
+  stroke-dashoffset: -42;
+  filter: drop-shadow(0 0 5px currentColor);
+}
+.project-traces g:first-child .project-pulse { color: #efb455; stroke-dashoffset: -20; }
+@keyframes project-current { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
+@media (prefers-reduced-motion: no-preference) {
+  .project-pulse { animation: project-current 12s linear -6s infinite; }
+  .project-traces g:last-child .project-pulse { animation-duration: 16s; animation-delay: -4s; }
+}

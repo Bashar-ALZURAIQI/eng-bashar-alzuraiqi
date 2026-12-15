@@ -4,7 +4,8 @@ import { Search, SearchX, ArrowRight, FlaskConical, Star } from 'lucide-react';
 import { useLanguage } from '@/providers/LanguageContext';
 import { projects, projectCategories, type Project } from '@/content/projects';
 import { ProjectCard } from '@/components/ProjectCard';
-import { PageHeader } from '@/sections/Hero';
+import { ProjectReveal } from '@/components/ProjectReveal';
+import './Projects.css';
 import { Reveal, StaggerGroup } from '@/components/Reveal';
 
 function FeaturedShowcase({ project }: { project: Project }) {
@@ -80,17 +81,32 @@ export function ProjectsPage() {
   }, [category, query]);
 
   const featured = projects.find((p) => p.featured);
+  const heading = t('projects.heading').split(' ');
+  const accent = heading.length > 1 ? heading.pop() : null;
   const rest = filtered.filter((p) => p.id !== featured?.id);
 
   return (
-    <>
-      <PageHeader
-        badge={t('nav.projects')}
-        title={t('projects.title')}
-        subtitle={t('projects.subtitle')}
-      />
-      <main className="pb-24">
-        <div className="public-container">
+    <main className="projects-page pb-24">
+      <header className="relative pb-8 pt-32 sm:pt-36">
+        <svg aria-hidden="true" viewBox="0 0 280 156" fill="none" stroke="currentColor"
+          className="project-traces pointer-events-none absolute end-0 top-20 w-[42%] max-w-xl text-accent/50 rtl:-scale-x-100">
+          {['M280 25H182L150 57H69L28 90', 'M280 48H215L183 80H110L75 115'].map(d => (
+            <g key={d}>
+              <path d={d} />
+              <path className="project-pulse" d={d} pathLength="100" strokeDasharray=".1 99.9"
+                strokeLinecap="round" strokeWidth="5" />
+            </g>
+          ))}
+        </svg>
+        <ProjectReveal className="public-container relative">
+          <p className="mb-2 text-sm font-semibold uppercase tracking-[.24em] text-accent rtl:tracking-normal">{t('nav.projects')}</p>
+          <h1 className="text-[clamp(2.75rem,6vw,5rem)] font-bold leading-tight tracking-tight rtl:tracking-normal">
+            {heading.join(' ')}<span className="text-accent">{accent && ' ' + accent}.</span>
+          </h1>
+          <p className="mt-2 max-w-2xl text-ink-soft sm:text-lg">{t('projects.subtitle')}</p>
+        </ProjectReveal>
+      </header>
+      <div className="public-container">
           {featured && category === 'all' && !query && <FeaturedShowcase project={featured} />}
 
           <div className="mt-8 flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
@@ -144,7 +160,6 @@ export function ProjectsPage() {
             </div>
           )}
         </div>
-      </main>
-    </>
+    </main>
   );
 }
