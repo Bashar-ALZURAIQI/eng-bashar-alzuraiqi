@@ -18,10 +18,11 @@ export function ProfilePage() {
   const [draft,setDraft] = useState<Editable>();
   const [original,setOriginal] = useState<Editable>();
   const [busy,setBusy] = useState(false);
-  const [message,setMessage] = useState<'photo'|'saved'|'error'>();
+  const [message,setMessage] = useState<'saved'|'error'>();
   const picker = useRef<HTMLInputElement>(null);
   const [photo,setPhoto] = useState<File>();
   const [preview,setPreview] = useState('');
+  const [rejected,setRejected]=useState(false);
   const [checking,setChecking] = useState(false);
   useEffect(()=>{
     const url=photo ? URL.createObjectURL(photo) : '';
@@ -32,12 +33,13 @@ export function ProfilePage() {
     setChecking(true);
     try {
       if (!await validPhoto(file)) {
-        setMessage('photo');
+        setRejected(true);
         return;
       }
+      setRejected(false);
       setPhoto(file);
       setMessage(undefined);
-    } catch { setMessage('photo'); }
+    } catch { setRejected(true); }
     finally { setChecking(false); }
   }
   const dirty = !!photo || JSON.stringify(original)!==JSON.stringify(draft);
@@ -62,12 +64,12 @@ export function ProfilePage() {
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!original || !draft || !dirty || busy || checking) return;
-    if(!v.check(event.currentTarget,setTab))return;
+    if(!v.check(event.currentTarget,setTab,rejected?{photo:'image'}:{}))return;
     setBusy(true);
     setMessage(undefined);
     try {
       const saved = await saveProfile(original,draft,photo);
-      setPhoto(undefined);
+      setPhoto(undefined);setRejected(false);
       setOriginal(saved);
       setDraft(saved);
       v.reset();
@@ -109,18 +111,18 @@ export function ProfilePage() {
                   e.target.value='';
                   if(selected) void choose(selected);
                 }}/>
-              <button type="button" className="action" aria-invalid={message==='photo'||undefined} aria-describedby={message==='photo'?'photo-error':undefined} onClick={()=>picker.current?.click()}>
+              <button type="button" className="action" aria-invalid={rejected||undefined} aria-describedby={rejected?'photo-error':undefined} onClick={()=>picker.current?.click()}>
                 <FieldLabel optional>{t('Change photo','تغيير الصورة','Fotoğrafı değiştir')}</FieldLabel>
               </button>
               <button type="button" className="action" onClick={()=>{
-                setPhoto(undefined);
+                setPhoto(undefined);setRejected(false);
                 setDraft({...draft,portraitUrl:'bundled:portrait'});
                 setMessage(undefined);
               }}>{t('Restore original','استعادة الأصل','Orijinali geri yükle')}</button>
             </div>
             <p>JPEG · PNG · WebP · AVIF — 5 MiB</p>
             <p>{t('Saving makes the photo public.','عند الحفظ تصبح الصورة متاحة للعامة.','Kaydedilen fotoğraf herkese açık olur.')}</p>
-            {message==='photo' && <p id="photo-error" className="field-error" role="alert">{t('Choose a valid image up to 5 MiB.','اختر صورة صالحة بحجم لا يتجاوز 5 MiB.','En fazla 5 MiB geçerli bir görsel seç.')}</p>}
+            {rejected && <p id="photo-error" className="field-error" role="alert">{t('Choose a valid image up to 5 MiB.','اختر صورة صالحة بحجم لا يتجاوز 5 MiB.','En fazla 5 MiB geçerli bir görsel seç.')} <button className="underline" type="button" onClick={()=>setRejected(false)}>{t('Dismiss','تجاهل','Kapat')}</button></p>}
           </div>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
@@ -156,10 +158,10 @@ export function ProfilePage() {
           <button type="submit" className="action visit" disabled={!dirty || busy}>
             {busy?t('Saving…','جارٍ الحفظ…','Kaydediliyor…'):t('Save changes','حفظ التغييرات','Değişiklikleri kaydet')}
           </button>
-          <button type="button" className="action" disabled={!dirty || busy} onClick={()=>{
+          <button type="button" className="action" disabled={(!dirty&&!rejected) || busy} onClick={()=>{
             v.reset();
             setDraft(original);
-            setPhoto(undefined);
+            setPhoto(undefined);setRejected(false);
             setMessage(undefined);
           }}>{t('Cancel','إلغاء','İptal')}</button>
         </div>

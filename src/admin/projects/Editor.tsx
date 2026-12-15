@@ -51,7 +51,15 @@ export function Editor({data,original}:{data:Catalog;original?:Row}) {
       setSaved(true);
     }catch(e){
       const code=(e as {code?:string}).code;
-      if(code==='23505'){setTaken(row.slug);requestAnimationFrame(()=>form.querySelector<HTMLInputElement>('[name=slug]')?.focus());return;}
+      if(code==='23505'){
+        setTaken(row.slug);
+        requestAnimationFrame(()=>{
+          const slug=form.querySelector<HTMLInputElement>('[name=slug]');
+          slug?.focus({preventScroll:true});
+          slug?.scrollIntoView({block:'center',behavior:'instant'});
+        });
+        return;
+      }
       setError(code==='40001'?t('Changed elsewhere. Reload before editing.','تغيّر المشروع. أعد تحميل الصفحة.','Proje değişti. Sayfayı yenileyin.'):
         t('Save unconfirmed. Check the list before retrying.','لم يتأكد الحفظ. تحقق من القائمة قبل إعادة المحاولة.','Kayıt doğrulanamadı. Listeyi kontrol edin.'));
     }finally{setBusy(false);}
@@ -87,7 +95,7 @@ export function Editor({data,original}:{data:Catalog;original?:Row}) {
         <h2>{t('Basic information','المعلومات الأساسية','Temel bilgiler')}</h2>
         <div className="grid sm:grid-cols-2 gap-4">
           <label><FieldLabel>{labels.title}</FieldLabel>
-            <input {...locale} required {...v.props('title'+'.'+tab)} name="title" value={row.title[tab]} onChange={e=>setRow({...row,slug:!manual&&tab==='en'?initialSlug(e.target.value):row.slug,title:{...row.title,[tab]:e.target.value}})}/>{v.note('title'+'.'+tab)}
+            <input {...locale} required {...v.props('title.'+tab)} name="title" value={row.title[tab]} onChange={e=>setRow({...row,slug:!manual&&tab==='en'?initialSlug(e.target.value):row.slug,title:{...row.title,[tab]:e.target.value}})}/>{v.note('title.'+tab)}
           </label>
           <label><FieldLabel>{t('URL slug','مسار الرابط','URL kısa adı')}</FieldLabel>
             <input required dir="ltr" {...v.props('slug')} name="slug" pattern="[a-z0-9]+(-[a-z0-9]+)*" value={row.slug} placeholder="temporary-test-project" onChange={e=>{setManual(true);setTaken(undefined);setRow({...row,slug:e.target.value});}}/>{v.note('slug')}
@@ -95,7 +103,7 @@ export function Editor({data,original}:{data:Catalog;original?:Row}) {
             <bdi dir="ltr" className="text-sm break-all">/projects/{row.slug||'temporary-test-project'}</bdi>
           </label>
           <label className="sm:col-span-2"><FieldLabel>{labels.summary}</FieldLabel>
-            <textarea required {...locale} rows={2} {...v.props('summary'+'.'+tab)} name="summary" value={row.summary[tab]} onChange={e=>setRow({...row,summary:{...row.summary,[tab]:e.target.value}})}/>{v.note('summary'+'.'+tab)}
+            <textarea required {...locale} rows={2} {...v.props('summary.'+tab)} name="summary" value={row.summary[tab]} onChange={e=>setRow({...row,summary:{...row.summary,[tab]:e.target.value}})}/>{v.note('summary.'+tab)}
           </label>
           <label><FieldLabel>{t('Category','التصنيف','Kategori')}</FieldLabel>
             <select required {...v.props('category')} name="category" value={row.category} onChange={e=>setRow({...row,category:e.target.value})}>

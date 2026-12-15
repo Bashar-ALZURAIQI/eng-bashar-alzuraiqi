@@ -11,3 +11,10 @@
 - Phase 08 permits only owner authentication, recovery, MFA and security settings. Never log or capture passwords, recovery links, tokens, TOTP secrets or codes. Require server-verified owner identity and aal2 before privileged operations. No dashboard, content management, inline editing or deployment.
 - Use npm ci with the lockfile. Run typecheck, lint and build via npm scripts and verify local startup. Report failures accurately.
 - Keep commits small and focused. Keep secrets and local files out of Git.
+
+## Form validation (Phase 09.2.1 onward)
+
+- Use src/forms/FieldLabel and useValidation for controlled editors, or useFormFields for native forms. Set noValidate and check before any request, upload or confirmation. Use required plus a red marker only for mandatory fields and identify optional fields.
+- Pair each control with props(key) and note(key). Validate all fields together, localize errors in EN/AR/TR, focus and scroll the first visible error clear of sticky headers, and update errors as values change. Use translations(), language-specific keys and count() for tabbed fields. Empty optional groups may stay empty.
+- Retain draft values and file previews on errors. Never persist, log or capture credentials or contact values. Keep generic authentication responses and server authorization. Confirm success only after a verified write.
+- Use linkIssue for public project URLs. Keep stable IDs independent of slugs. Preserve intentional slug edits. Enforce uniqueness before media upload and at the database boundary.

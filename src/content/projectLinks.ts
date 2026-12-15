@@ -1,6 +1,6 @@
 export function linkIssue(value:string, repository=false) {
   if (!value) return;
-  if (!/^https:\/\/[^/]/i.test(value) || /[\s\\]/.test(value)) return 'https';
+  if (!/^https:\/\/[^/]/.test(value) || /[\s\\]/.test(value)) return 'https';
   try {
     const url = new URL(value);
     if (url.username || url.password || /^https:\/\/[^/]*@/i.test(value)) return 'credentials';
