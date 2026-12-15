@@ -69,4 +69,14 @@ Contact shortcuts select a subject and focus the message. Open Email Draft valid
 
 After owner verification and MFA, use the sidebar or mobile menu to switch between Overview, Security and the public site. Escape closes the menu. Language and theme preferences follow the public site.
 
-Refresh reads visible rows from Supabase. Gallery entries are counted separately from achievements. The preview follows display order because these tables have no creation timestamp. Demo entries retain their labels. Connection status reflects the last read. Recovery availability describes the existing recovery flow, not a live email delivery test. Editing controls are intentionally disabled.
+Refresh reads visible rows from Supabase. Gallery entries are counted separately from achievements. The preview follows display order because these tables have no creation timestamp. Demo entries retain their labels. Connection status reflects the last read. Recovery availability describes the existing recovery flow, not a live email delivery test. Profile editing is available from the sidebar and Quick actions. Other editing controls remain disabled.
+
+### Profile management (Phase 09.1)
+
+Open `/admin/profile` after owner sign-in and MFA. Names are shared across languages. Edit each translation manually using the EN, AR and TR buttons. Interests and the short name are stored without adding a public section. The official logo keeps its original name.
+
+Save changes updates only edited fields on the existing owner row. Cancel discards local edits. Visit website opens a fresh document that reads the saved profile. Reload already-open public tabs to refresh them.
+
+Use JPEG, PNG, WebP or AVIF up to 5 MiB. Preview stays local until Save changes. The uploaded file is public, including embedded metadata. Remove sensitive metadata before uploading. Restore original selects the bundled portrait and takes effect on save. Replacement does not revoke old public URLs. Failed updates attempt cleanup only after explicit rejection and a fresh reference check. If the network fails mid-save, reload to verify the outcome before retrying.
+
+Local QA uses the isolated Supabase stack at 127.0.0.1 port 26321 in development only. Production public reads remain sessionless over HTTPS.
