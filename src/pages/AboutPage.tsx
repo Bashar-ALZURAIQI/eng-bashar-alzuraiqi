@@ -236,13 +236,15 @@ function Timeline() {
 export function AboutPage() {
   const { t, L } = useLanguage();
 
+  const title = t('about.title').split(' ');
+  const accent = title.length > 1 ? title.pop() : null;
+
   return (
     <main className="about-page pb-16">
-      <header className="about-intro relative pb-6 pt-28 sm:pb-8 sm:pt-32">
-        <svg aria-hidden="true" viewBox="0 0 500 150" fill="none" stroke="currentColor"
-          className="about-traces absolute bottom-0 end-0 w-[62%] max-w-3xl text-accent/60 rtl:-scale-x-100">
-          <path d="M500 18H320L270 68H130L64 134M500 88H390L328 150M500 45H352L296 101H165L116 150M500 72H376L326 122H220L192 150" opacity=".5" />
-          {['M500 34H338L282 90H130L74 146', 'M500 58H366L314 110H202L162 150'].map((d, i) => (
+      <header className="about-intro relative pb-8 pt-28 sm:pb-12 sm:pt-36">
+        <svg aria-hidden="true" viewBox="0 0 280 156" fill="none" stroke="currentColor"
+          className="about-traces absolute bottom-0 end-0 w-[42%] max-w-xl text-accent/50 rtl:-scale-x-100">
+          {['M280 21H200L165 56H120L80 96H20', 'M280 44H220L180 84H140L100 124'].map((d, i) => (
             <g key={d}>
               <path d={d} />
               <path className="about-pulse" d={d} pathLength="100" strokeDasharray=".1 99.9"
@@ -251,7 +253,11 @@ export function AboutPage() {
           ))}
         </svg>
         <AboutReveal className="relative mx-auto max-w-6xl px-5 sm:px-8">
-          <h1 className="flex items-center gap-4 font-bold tracking-tight rtl:tracking-normal">{t('about.title')}</h1>
+          <p className="about-kicker flex items-center gap-3 text-xs font-medium text-accent rtl:tracking-normal">{t('about.kicker')}</p>
+          <h1 className="mt-2 font-bold tracking-tight rtl:tracking-normal">
+            {title.join(' ')}<span className="text-accent">{accent && ' ' + accent}.</span>
+          </h1>
+          <p className="mt-2 text-sm text-ink-soft sm:text-lg">{t('about.focus')}</p>
         </AboutReveal>
       </header>
       <div className="mx-auto max-w-6xl px-5 sm:px-8">

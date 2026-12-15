@@ -1,22 +1,26 @@
 .about-page {
-  background: radial-gradient(ellipse 42% 185px at 25% 175px, rgb(var(--c-accent) / .12), transparent),
-    radial-gradient(ellipse 58% 270px at 78% 140px, rgb(var(--c-accent) / .14), transparent);
+  background: radial-gradient(ellipse 43% 290px at 76% 195px, rgb(var(--c-accent) / .13), transparent);
 }
+[dir="rtl"] .about-page {
+  background-position: 100% 0;
+  background-image: radial-gradient(ellipse 43% 290px at 24% 195px, rgb(var(--c-accent) / .13), transparent);
+}
+.about-kicker:dir(ltr) { letter-spacing: .22em; }
 .about-intro h1 {
-  font-size: clamp(2.25rem, 4.5vw, 4rem);
+  font-size: clamp(2.75rem, 6vw, 5rem);
   line-height: 1.18;
   text-shadow: 0 0 32px rgb(var(--c-accent) / .21);
 }
-.about-intro h1::before {
+.about-kicker::before {
   content: '';
-  width: .72em;
-  height: 4px;
+  width: 2.5rem;
+  height: 2px;
   border-radius: 5px;
   background: linear-gradient(90deg, rgb(var(--c-accent) / .25), rgb(var(--c-accent)));
   box-shadow: 0 0 12px rgb(var(--c-accent) / .45);
 }
 .about-traces {
-  mask-image: radial-gradient(ellipse 62% 49% at 59% 55%, black 22%, transparent 100%);
+  mask-image: radial-gradient(ellipse 65% 55% at 63% 50%, black 52%, transparent 100%);
   pointer-events: none;
 }
 .about-pulse {
@@ -31,7 +35,7 @@
   .about-traces g:last-child .about-pulse { animation-duration: 16s; animation-delay: -4s; }
 }
 @media (max-width: 639px) {
-  .about-traces { width: 36%; bottom: 1.5rem; }
+  .about-traces { width: 40%; bottom: 4rem; opacity: .65; }
 }
 
 .about-page { overflow-wrap: anywhere; }

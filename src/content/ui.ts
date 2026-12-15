@@ -40,6 +40,8 @@ export const ui: Record<Language, Dict> = {
     'home.demoNote':
       'Demo notice: some content on this site is placeholder material for demonstration and will be replaced with verified information.',
     'about.title': 'About Me',
+    'about.kicker': 'BEHIND THE ENGINEERING',
+    'about.focus': 'Engineering · Software · Research · Innovation',
     'about.who': 'Who I Am',
     'about.languages': 'Languages',
     'about.demo': 'Sample content',
@@ -136,6 +138,8 @@ export const ui: Record<Language, Dict> = {
     'home.demoNote':
       'تنبيه تجريبي: بعض المحتوى في هذا الموقع هو مواد مؤقتة للعرض التوضيحي وسيُستبدل بمعلومات موثقة.',
     'about.title': 'نبذة عني',
+    'about.kicker': 'خلف الكواليس الهندسية',
+    'about.focus': 'الهندسة · البرمجيات · البحث · الابتكار',
     'about.who': 'من أنا',
     'about.languages': 'اللغات',
     'about.demo': 'محتوى تجريبي',
@@ -231,6 +235,8 @@ export const ui: Record<Language, Dict> = {
     'home.demoNote':
       'Demo notu: Bu sitedeki bazı içerikler gösterim amaçlı yer tutucudur ve doğrulanmış bilgilerle değiştirilecektir.',
     'about.title': 'Hakkımda',
+    'about.kicker': 'MÜHENDİSLİĞİN PERDE ARKASI',
+    'about.focus': 'Mühendislik · Yazılım · Araştırma · İnovasyon',
     'about.who': 'Ben Kimim',
     'about.languages': 'Diller',
     'about.demo': 'Örnek içerik',
