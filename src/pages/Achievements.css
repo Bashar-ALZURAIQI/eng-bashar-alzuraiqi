@@ -64,3 +64,25 @@
   box-shadow: 0 0 36px rgb(var(--c-accent) / .12);
 }
 .credential-dialog::backdrop { background: rgb(0 5 12 / .76); backdrop-filter: blur(7px); }
+
+.credential-expanded { width: 96vw; }
+.credential-reveal:focus-within { opacity: 1 !important; }
+.achievements-page :focus-visible, .credential-dialog :focus-visible {
+  outline: 2px solid rgb(var(--c-accent));
+  outline-offset: 3px;
+}
+.theme-light :is(.achievements-page, .credential-dialog) .text-accent {
+  color: color-mix(in srgb, rgb(var(--c-accent)) 75%, rgb(var(--c-text)));
+}
+@media (max-width: 479px) {
+  .achievement-categories { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .achievement-category:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: .75rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .achievements-page *, .credential-dialog * { transition: none; }
+}

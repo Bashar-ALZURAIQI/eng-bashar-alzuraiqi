@@ -26,13 +26,13 @@ function CredentialActions({ item }: { item: Achievement }) {
     { url: publicLink(item.credentialUrl), label: 'view', Icon: ExternalLink },
     { url: publicLink(item.verifyUrl), label: 'verify', Icon: ShieldCheck },
     { url: publicLink(item.url), label: 'document', Icon: FileText },
-    { url: item.allowDownload && publicLink(item.fileUrl, true), label: 'pdf', Icon: Download },
+    { url: item.allowDownload ? publicLink(item.fileUrl, true) : undefined, label: 'pdf', Icon: Download },
   ].filter(action => action.url);
   if (!actions.length) return null;
   return (
     <div className="mt-6 grid gap-3">
       {actions.map(({ label, url, Icon }) => (
-        <a key={label} href={url || undefined} download={label === 'pdf'}
+        <a key={label} href={url} download={label === 'pdf'}
           target="_blank" rel="noopener noreferrer"
           className="flex items-center justify-center gap-2 rounded-full border border-accent/40 px-4 py-3 text-sm font-semibold first:bg-accent first:text-surface-950 hover:border-accent">
           {t('achievements.' + label)}<Icon size={16} aria-hidden="true" />
@@ -66,14 +66,14 @@ export function CredentialModal({ item, onClose }: { item: Achievement; onClose:
   }, []);
 
   return (
-    <motion.dialog ref={dialog} aria-label={title} className="credential-dialog"
+    <motion.dialog ref={dialog} aria-label={title} className={large ? 'credential-dialog credential-expanded' : 'credential-dialog'}
       initial={reduce ? false : { opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduce ? 0 : 8 }}
       transition={{ duration: reduce ? 0 : .2 }}
       onCancel={event => { event.preventDefault(); onClose(); }}
       onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
       <div className="relative p-4 sm:p-7">
-        <button type="button" className="credential-close absolute end-3 top-3 z-10 rounded-full border border-line bg-surface-900 p-2 hover:text-accent"
+        <button type="button" className="credential-close sticky top-2 z-10 -mb-9 ms-auto block rounded-full border border-line bg-surface-900 p-2 hover:text-accent"
           aria-label={t('achievements.close')} onClick={onClose}>
           <X size={19} aria-hidden="true" />
         </button>
@@ -84,7 +84,7 @@ export function CredentialModal({ item, onClose }: { item: Achievement; onClose:
                 aria-label={t(large ? 'achievements.restore' : 'achievements.zoom')} aria-pressed={large}
                 onClick={() => setLarge(!large)}>
                 <img src={images[index]} alt={title} className={large
-                  ? 'h-[76dvh] w-full object-contain'
+                  ? 'h-[80dvh] w-full object-contain'
                   : 'h-[32dvh] w-full rounded-xl object-contain md:h-[min(49dvh,28rem)]'} />
                 <span className="absolute bottom-3 end-3 rounded-full bg-black/75 p-2 text-white">
                   {large ? <Minimize2 size={17} /> : <Maximize2 size={17} />}

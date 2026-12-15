@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import {
   ChevronLeft, ChevronRight, Landmark,
   Award, GraduationCap, Trophy, BookOpen, Users, Flag, Search,
@@ -7,7 +7,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { CredentialModal } from '@/components/CredentialModal';
-import { AnimatePresence } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useLanguage } from '@/providers/LanguageContext';
 import {
   achievements,
@@ -15,7 +15,6 @@ import {
   type Achievement,
   type AchievementKind,
 } from '@/content/achievements';
-import { Reveal } from '@/components/Reveal';
 import './Achievements.css';
 
 const kindIcon: Record<AchievementKind, LucideIcon> = {
@@ -36,6 +35,22 @@ const categories = (Object.keys(kindIcon) as AchievementKind[]).map(kind => ({
   count: achievements.filter(item => item.kind === kind).length,
 })).filter(category => category.count > 0);
 
+function Reveal({ children, className, delay = 0 }: {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+}) {
+  const reduce = useReducedMotion();
+  if (reduce) return <div className={className}>{children}</div>;
+  return (
+    <motion.div className={className}
+      initial={{ opacity: 0, y: 22 }} whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }} transition={{ duration: .8, ease: [0.22, 1, 0.36, 1], delay }}>
+      {children}
+    </motion.div>
+  );
+}
+
 export function AchievementsPage() {
   const { t, L } = useLanguage();
   const heading = t('achievements.heading').split(' ');
@@ -50,6 +65,14 @@ export function AchievementsPage() {
     setKind(value);
     setPage(0);
   }
+
+  function goToPage(next: number) {
+    setPage(next);
+    const gallery = document.getElementById('achievement-gallery');
+    gallery?.focus({ preventScroll: true });
+    gallery?.scrollIntoView();
+  }
+
   const filtered = achievements.filter(item =>
     (kind === 'all' || item.kind === kind) &&
     [item.title, item.issuer, item.description].some(field =>
@@ -112,13 +135,14 @@ export function AchievementsPage() {
               </div>
             </div>
           </Reveal>
+          <span className="sr-only" role="status">{filtered.length} {t('nav.achievements')}</span>
           {!filtered.length && <p role="status" className="py-16 text-center text-ink-soft">{t('achievements.empty')}</p>}
 
           <div id="achievement-gallery" tabIndex={-1} className="mt-8 grid scroll-mt-28 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {visible.map((item, i) => {
               const Icon = kindIcon[item.kind];
               return (
-                <Reveal key={item.id} delay={(i % 3) * 0.1} className="min-w-0">
+                <Reveal key={kind + item.id} delay={(i % 3) * 0.1} className="credential-reveal min-w-0">
                   <button type="button" className="credential-card group flex h-full w-full flex-col rounded-3xl p-2 text-start"
                     aria-haspopup="dialog" onClick={() => setSelected(item)}>
                     <span className="relative flex aspect-[2/1] w-full items-center justify-center overflow-hidden rounded-2xl bg-surface-800">
@@ -152,21 +176,14 @@ export function AchievementsPage() {
             })}
           </div>
           {pages > 1 && (
-            <nav aria-label={t('achievements.pages')} className="achievement-pages mt-8 flex flex-wrap justify-center gap-2"
-              onClick={event => {
-                if ((event.target as Element).closest('button:enabled')) {
-                  const gallery = document.getElementById('achievement-gallery');
-                  gallery?.focus({ preventScroll: true });
-                  gallery?.scrollIntoView();
-                }
-              }}>
-              <button disabled={!page} onClick={() => setPage(page - 1)} aria-label={t('achievements.previous')}>
+            <nav aria-label={t('achievements.pages')} className="achievement-pages mt-8 flex flex-wrap justify-center gap-2">
+              <button disabled={!page} onClick={() => goToPage(page - 1)} aria-label={t('achievements.previous')}>
                 <ChevronLeft size={18} className="rtl:rotate-180" />
               </button>
               {Array.from({ length: pages }, (_, i) => (
-                <button key={i} aria-current={i === page ? 'page' : undefined} onClick={() => setPage(i)}>{i + 1}</button>
+                <button key={i} aria-current={i === page ? 'page' : undefined} onClick={() => goToPage(i)}>{i + 1}</button>
               ))}
-              <button disabled={page === pages - 1} onClick={() => setPage(page + 1)} aria-label={t('achievements.next')}>
+              <button disabled={page === pages - 1} onClick={() => goToPage(page + 1)} aria-label={t('achievements.next')}>
                 <ChevronRight size={18} className="rtl:rotate-180" />
               </button>
             </nav>
