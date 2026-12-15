@@ -27,6 +27,8 @@ const kindIcon: Record<AchievementKind, LucideIcon> = {
   leadership: Flag,
 };
 
+// Lowercasing a Turkish capital İ can add a combining dot.
+const searchText = (text: string) => text.toLowerCase().replace(/\u0307/g, '');
 const pageSize = 6;
 const categories = (Object.keys(kindIcon) as AchievementKind[]).map(kind => ({
   kind,
@@ -59,7 +61,7 @@ export function AchievementsPage() {
   const [selected, setSelected] = useState<Achievement | null>(null);
 
   const [query, setQuery] = useState('');
-  const term = query.trim().toLowerCase();
+  const term = searchText(query.trim());
   const [page, setPage] = useState(0);
   function selectKind(value: AchievementKind | 'all') {
     setKind(value);
@@ -76,7 +78,7 @@ export function AchievementsPage() {
   const filtered = achievements.filter(item =>
     (kind === 'all' || item.kind === kind) &&
     [item.title, item.issuer, item.description].some(field =>
-      Object.values(field).some(value => value.toLowerCase().includes(term))
+      Object.values(field).some(value => searchText(value).includes(term))
     )
   );
 
@@ -114,7 +116,7 @@ export function AchievementsPage() {
                   className="achievement-category flex flex-col items-center justify-center gap-2 rounded-2xl px-3 py-5">
                   <Icon size={32} strokeWidth={1.6} className="text-accent" aria-hidden="true" />
                   <span className="font-semibold">{t(label)}</span>
-                  <span className="text-sm text-accent">{count} {t(count === 1 ? 'achievements.item' : 'achievements.items')}</span>
+                  <span className="text-sm text-accent">{t(count === 1 ? 'achievements.item' : 'achievements.items').replace('{count}', String(count))}</span>
                 </button>
               ))}
             </div>

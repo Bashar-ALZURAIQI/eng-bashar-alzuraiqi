@@ -12,6 +12,7 @@ function publicLink(value?: string, pdf = false) {
   try {
     const url = new URL(value, window.location.origin);
     const local = url.origin === window.location.origin;
+    if (value.startsWith('/') && !local) return;
     if ((!local && url.protocol !== 'https:') || url.username || url.password || url.pathname === '/') return;
     if (pdf && !url.pathname.toLowerCase().endsWith('.pdf')) return;
     return url.href;
