@@ -1,0 +1,38 @@
+.desk-box {background:var(--panel);border:var(--edge);border-radius:1.2rem;padding:clamp(1rem,2vw,1.65rem);overflow-wrap:anywhere}
+.desk .welcome {
+  position:relative;isolation:isolate;overflow:hidden;padding:clamp(1.25rem,3vw,2.5rem);
+  background:radial-gradient(ellipse at top right,rgb(var(--c-accent)/.14),transparent 60%),linear-gradient(110deg,var(--panel) 40%,rgb(var(--c-violet)/.09));
+  border-color:rgb(var(--c-accent)/.25);
+}
+.desk .welcome::before {
+  content:'';position:absolute;inset:0;z-index:-1;opacity:.12;
+  background:linear-gradient(var(--tone) 1px,transparent 1px),linear-gradient(90deg,var(--tone) 1px,transparent 1px);
+  background-size:32px 32px;mask-image:linear-gradient(90deg,transparent 45%,black);
+}
+[dir=rtl] .desk .welcome::before {transform:scaleX(-1)}
+.desk h1 {font-size:clamp(1.8rem,3vw,2.65rem);margin:.7rem 0;font-weight:700}
+.desk h2 {font-size:1.18rem;font-weight:600;line-height:1.4}
+.desk p,.desk-row,.desk dt,.desk li.eyebrow {color:var(--soft)}
+.desk .action,.desk-exit button {border:var(--edge);background:rgb(var(--c-raised)/.6)}
+.desk .action.visit {background:var(--tone);color:rgb(var(--c-bg));font-weight:700}
+.desk .action.visit:hover {box-shadow:0 0 24px rgb(var(--c-accent)/.27)}
+.desk .action:disabled {color:var(--soft);cursor:not-allowed}
+.desk .eyebrow {display:flex;align-items:center;gap:.55rem;font-size:.92rem;color:var(--tone);font-weight:500}
+.desk li svg,.desk dt svg,.desk .desk-box a:not(.visit) svg,.desk-row strong {color:var(--tone)}
+.desk-stats,.desk-columns {display:grid;gap:1rem;grid-template-columns:repeat(2,minmax(0,1fr))}
+.desk-stats .desk-box {display:flex;flex-direction:column;justify-content:space-between;padding:1rem}
+.desk dt {font-size:.9rem;font-weight:500}
+.desk dt svg {margin-bottom:.8rem}
+.desk dd {font-size:2rem;font-weight:700}
+.desk-exit button {padding:.65rem 1rem;border-radius:.75rem;width:100%}
+.desk-row {display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;border-top:var(--edge);padding-top:.7rem;margin-top:.7rem;font-size:.93rem}
+.desk-row small {color:var(--tone)}
+@media(min-width:800px){
+  .desk-stats {grid-template-columns:repeat(5,minmax(0,1fr))}
+  .desk-columns {grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);align-items:start}
+}
+@media(max-width:799px){
+  .desk-columns {grid-template-columns:minmax(0,1fr)}
+  .desk-stats>:last-child {grid-column:1/-1}
+  .desk .action {font-size:.86rem;padding:.6rem}
+}

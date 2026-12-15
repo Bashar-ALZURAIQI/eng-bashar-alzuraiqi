@@ -4,7 +4,7 @@ import { access, client, type Access } from './session';
 import { Panel, Password } from './ui';
 import { Factor } from './Factor';
 import { PasswordForm } from './PasswordForm';
-import { ShieldCheck } from 'lucide-react';
+import { Overview } from './Overview';
 
 // Only these two destinations are valid after authentication.
 const destination = location.pathname === '/admin/security' ? '/admin/security' : '/admin';
@@ -105,17 +105,7 @@ export function AccessPage() {
     </Panel>;
   }
   if (state === 'owner') {
-    return <Panel title={workspace} landing>
-      <div className="grid gap-5 text-center">
-        <p className="flex justify-center items-center gap-2" role="status">
-          <ShieldCheck aria-hidden="true" className="text-accent" />
-          {t('Two-factor session verified','تم التحقق من الجلسة بعاملين','İki faktörlü oturum doğrulandı')}
-        </p>
-        <a className="primary" href="/">{t('Visit Website','زيارة الموقع','Siteye git')}</a>
-        <a href="/admin/security">{settings}</a>
-        {exit}
-      </div>
-    </Panel>;
+    return <Overview exit={exit} />;
   }
 
   return <Panel title={title}>
