@@ -7,12 +7,13 @@ export interface Profile {
   brand: string;
   portraitUrl: string;
   email: string;
+  emailVerified?: boolean;
   location: Localized;
   role: Localized;
   tagline: Localized;
   about: Localized;
   aboutExtended: Localized;
-  socials: { label: string; url: string; handle: string }[];
+  socials: { label: string; url: string; handle: string; profileUrl?: string }[];
 }
 
 // Email and social handles are demonstration values.
@@ -48,7 +49,7 @@ export const profile: Profile = {
     tr: 'Mühendisliğe gidiş yolculuğum basit bir soruyla başladı: etrafımızdaki sistemler gerçekte nasıl çalışıyor? Bu soru beni donanım ile yazılımın buluştuğu Bilgisayar Mühendisliğine yönlendirdi. O günden beri yazılım geliştirme, yapay zeka ve araştırma metodolojisi keşfediyorum — her zaman inşa ederek öğreniyorum.',
   },
   socials: [
-    { label: 'GitHub', url: 'https://github.com/', handle: '@basharalzuraiqi' },
+    { label: 'GitHub', profileUrl: 'https://github.com/Bashar-ALZURAIQI', url: 'https://github.com/', handle: '@basharalzuraiqi' },
     { label: 'LinkedIn', url: 'https://linkedin.com/', handle: 'in/basharalzuraiqi' },
     { label: 'X', url: 'https://x.com/', handle: '@basharalzuraiqi' },
   ],

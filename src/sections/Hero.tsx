@@ -1,6 +1,6 @@
 import { motion, useReducedMotion } from 'framer-motion';
-import { ArrowRight, Rocket, Mail } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { ArrowRight, Rocket } from 'lucide-react';
+import { HeroSocials } from '@/components/HeroSocials';
 import { useLanguage } from '@/providers/LanguageContext';
 import { profile } from '@/content/profile';
 import { Portrait } from '@/components/Portrait';
@@ -34,12 +34,12 @@ export function Hero() {
           <motion.ul {...enter(0.22)} className="hero-areas flex flex-wrap items-center">
             {t('hero.areas').split('|').map((area) => <li key={area}>{area}</li>)}
           </motion.ul>
-          <motion.div {...enter(0.3)} className="hero-actions flex flex-wrap">
+          <motion.div {...enter(0.3)} className="hero-actions">
             <a href="#featured" className="hero-primary">
               <Rocket aria-hidden="true" />{t('hero.cta.projects')}
               <ArrowRight className="rtl:rotate-180" aria-hidden="true" />
             </a>
-            <Link to="/contact"><Mail aria-hidden="true" />{t('hero.contact')}</Link>
+            <HeroSocials />
           </motion.div>
         </div>
         <motion.div {...enter(0.12)} className="hero-photo">
