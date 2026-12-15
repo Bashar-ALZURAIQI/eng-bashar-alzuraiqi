@@ -8,6 +8,7 @@ export interface SkillGroup {
 }
 
 export interface TimelineEntry {
+  image?: { src: string; alt: Localized };
   id: string;
   period: string;
   title: Localized;

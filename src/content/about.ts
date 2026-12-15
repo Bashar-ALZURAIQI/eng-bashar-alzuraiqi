@@ -1,4 +1,4 @@
-import { education, experience, leadership, skillGroups } from './experience';
+import { education, experience, leadership, skillGroups, journey } from './experience';
 import { profile } from './profile';
 import type { Localized } from './i18n';
 
@@ -43,3 +43,6 @@ export const technicalSkills = skillGroups.map(group => ({
   ...group,
   skills: group.skills.map(name => ({ name, translation: skillTranslations[name] })),
 }));
+
+// Existing entries use a leading year. Keep records in their original source order.
+export const milestones = [...journey].sort((a, b) => a.period.localeCompare(b.period, 'en', { numeric: true }));
