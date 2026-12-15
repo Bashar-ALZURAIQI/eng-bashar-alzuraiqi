@@ -30,7 +30,7 @@ export function ContactPage() {
     <>
       <PageHeader badge={t('nav.contact')} title={t('contact.title')} subtitle={t('contact.subtitle')} />
       <main className="pb-24">
-        <div className="mx-auto max-w-4xl px-5 sm:px-8">
+        <div className="public-container">
           <Reveal>
             <div className="card-glow flex flex-col items-start gap-6 rounded-3xl border border-line bg-surface-900 p-7 sm:p-9 md:flex-row md:items-center md:justify-between">
               <div className="flex min-w-0 max-w-full items-center gap-5">

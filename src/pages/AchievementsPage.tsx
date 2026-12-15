@@ -170,7 +170,7 @@ export function AchievementsPage() {
         subtitle={t('achievements.subtitle')}
       />
       <main className="pb-24">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        <div className="public-container">
           <Reveal>
             <div role="tablist" aria-label={t('nav.achievements')} className="flex flex-wrap gap-2">
               <button

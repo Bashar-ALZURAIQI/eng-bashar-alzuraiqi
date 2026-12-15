@@ -58,7 +58,7 @@ export function PageHeader({ badge, title, subtitle }: { badge: string; title: s
         className="pointer-events-none absolute -top-32 left-1/2 h-96 w-[46rem] -translate-x-1/2 rounded-full blur-[130px]"
         style={{ background: 'radial-gradient(circle, rgb(var(--c-accent) / 0.28), transparent 70%)' }}
       />
-      <div className="relative mx-auto max-w-6xl px-5 sm:px-8">
+      <div className="relative public-container">
         <Reveal>
           <p className="text-sm font-medium uppercase tracking-[0.25em] text-accent">{badge}</p>
           <h1 className="mt-3 text-4xl font-bold sm:text-5xl lg:text-6xl">{title}</h1>

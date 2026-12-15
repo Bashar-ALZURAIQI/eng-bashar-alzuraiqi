@@ -127,7 +127,7 @@ export function ProjectDetailPage() {
       <>
         <PageHeader badge="404" title={t('notfound.title')} subtitle={t('notfound.body')} />
         <main className="pb-24">
-          <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <div className="public-container">
             <Link
               to="/projects"
               className="inline-flex items-center gap-2 text-sm font-semibold text-accent"
@@ -152,7 +152,7 @@ export function ProjectDetailPage() {
       />
 
       <main className="pb-24">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        <div className="public-container">
           <Reveal>
             <Link
               to="/projects"

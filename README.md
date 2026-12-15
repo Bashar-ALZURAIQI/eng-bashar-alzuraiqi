@@ -23,6 +23,6 @@ Edit `email` and the `socials` entries in `src/content/profile.ts`. The hero, fo
 
 ## About page
 
-Visit `/about` to review the biography, background, four open skill groups and journey. Records and optional milestone images live in `src/content/about.ts`. Keep sample labels until the owner verifies the content. Localized headings and captions live in `src/content/ui.ts`.
+Visit `/about` to review the biography, background, four skill cards and journey. Records and optional milestone images live in `src/content/about.ts`. Keep sample labels until the owner verifies the content. Localized headings and captions live in `src/content/ui.ts`.
 
 The timeline measures each marker after layout changes. Scroll down to check that each card appears as the line reaches its marker, then scroll back to confirm revealed cards stay visible. With reduced motion enabled, all milestones are visible immediately. Check Arabic alignment and the four-, two- and one-column skill layouts when changing content.

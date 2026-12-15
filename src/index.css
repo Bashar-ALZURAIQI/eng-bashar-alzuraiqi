@@ -2,6 +2,13 @@
 @tailwind components;
 @tailwind utilities;
 
+@layer components {
+  .public-container {
+    @apply mx-auto w-full px-5 sm:px-8;
+    max-width: 83rem;
+  }
+}
+
 @layer base {
   :root {
     /* Light theme */

@@ -90,7 +90,7 @@ export function ProjectsPage() {
         subtitle={t('projects.subtitle')}
       />
       <main className="pb-24">
-        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+        <div className="public-container">
           {featured && category === 'all' && !query && <FeaturedShowcase project={featured} />}
 
           <div className="mt-8 flex flex-col gap-5 md:flex-row md:items-center md:justify-between">

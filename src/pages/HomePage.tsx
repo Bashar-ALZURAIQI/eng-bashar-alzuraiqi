@@ -32,10 +32,10 @@ function AboutPreview() {
   const { t, L } = useLanguage();
   return (
     <section id="about-preview" className="relative scroll-mt-20 py-8 sm:py-10">
-      <Reveal className="mx-auto grid max-w-6xl gap-4 px-5 sm:px-8 md:grid-cols-[1fr_2fr] md:gap-10">
+      <Reveal className="public-container grid gap-4 md:grid-cols-[1fr_2fr] md:gap-10">
         <h2><SectionBadge>{t('about.preview.badge')}</SectionBadge></h2>
         <div>
-          <p className="text-base leading-relaxed text-ink-soft sm:text-lg">{L(profile.about)}</p>
+          <p className="max-w-[76ch] text-base leading-relaxed text-ink-soft sm:text-lg">{L(profile.about)}</p>
           <Link
             to="/about"
             className="group mt-6 inline-flex items-center gap-2 text-sm font-semibold text-accent"
@@ -56,7 +56,7 @@ function FeaturedProjects() {
 
   return (
     <section id="featured" className="relative scroll-mt-20 py-8 sm:py-10">
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+      <div className="public-container">
         <Reveal>
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
@@ -104,7 +104,7 @@ function SkillsStrip() {
   const { t, L } = useLanguage();
   return (
     <section className="relative scroll-mt-20 py-8 sm:py-10">
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+      <div className="public-container">
         <Reveal>
           <SectionBadge>{t('home.skills.badge')}</SectionBadge>
           <h2 className="mt-4 text-3xl font-bold sm:text-4xl">{t('home.skills.title')}</h2>
@@ -176,7 +176,7 @@ function JourneyHighlights() {
 
   return (
     <section className="relative scroll-mt-20 py-8 sm:py-10">
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+      <div className="public-container">
         <Reveal>
           <SectionBadge>{t('home.journey.badge')}</SectionBadge>
           <h2 className="mt-4 text-3xl font-bold sm:text-4xl">{t('home.journey.title')}</h2>
@@ -217,7 +217,7 @@ function AchievementsHighlights() {
   );
   return (
     <section className="relative scroll-mt-20 py-8 sm:py-10">
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
+      <div className="public-container">
         <Reveal>
           <SectionBadge>{t('home.achievements.badge')}</SectionBadge>
           <h2 className="mt-4 text-3xl font-bold sm:text-4xl">{t('home.achievements.title')}</h2>
@@ -276,7 +276,7 @@ export function HomePage() {
         <SkillsStrip />
         <JourneyHighlights />
         <AchievementsHighlights />
-        <section className="mx-auto max-w-6xl px-5 pb-12 pt-6 sm:px-8">
+        <section className="public-container pb-12 pt-6">
           <Reveal className="flex flex-wrap items-center justify-between gap-5 rounded-3xl border border-line bg-gradient-to-br from-accent/10 to-violet2/10 p-6 sm:p-8">
             <div className="max-w-xl">
               <h2 className="text-2xl font-bold">{t('contact.title')}</h2>

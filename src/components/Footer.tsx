@@ -17,7 +17,7 @@ export function Footer() {
 
   return (
     <footer className="relative border-t border-line">
-      <div className="mx-auto max-w-6xl px-5 py-12 sm:px-8">
+      <div className="public-container py-12">
         <div className="flex flex-col items-center justify-between gap-8 md:flex-row md:items-start">
           <div className="text-center md:text-start">
             <Link to="/" className="inline-flex">
