@@ -1,6 +1,6 @@
-import { readProfile, translated, type Editable } from './profileData';
+import { saveProfile, readProfile, translated, type Editable } from './profileData';
 import portrait from '@/assets/portrait.png';
-import { useEffect, useState } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
 import { languages, type Language } from '../content/i18n';
 import { useLanguage } from '../providers/LanguageContext';
 import { Shell } from './Shell';
@@ -13,10 +13,45 @@ export function ProfilePage() {
   const [tab,setTab] = useState<Language>(lang);
   const title = t('Profile','الملف الشخصي','Profil');
   const [draft,setDraft] = useState<Editable>();
+  const [original,setOriginal] = useState<Editable>();
+  const [busy,setBusy] = useState(false);
+  const [message,setMessage] = useState<'saved'|'invalid'|'error'>();
+  const dirty = JSON.stringify(original)!==JSON.stringify(draft);
+  useEffect(()=>{
+    if (!dirty) return;
+    function warn(event: BeforeUnloadEvent) {
+      event.preventDefault();
+      event.returnValue = true;
+    }
+    window.addEventListener('beforeunload',warn);
+    return ()=>window.removeEventListener('beforeunload',warn);
+  },[dirty]);
+
+  async function save(event: FormEvent) {
+    event.preventDefault();
+    if (!original || !draft || !dirty || busy) return;
+    const missing = languages.find(code=>translated.some(key=>!draft[key][code].trim())
+      || draft.interests?.some(item=>!item[code].trim()));
+    if (missing || !draft.name.trim() || !draft.shortName.trim()) {
+      if (missing) setTab(missing);
+      setMessage('invalid');
+      return;
+    }
+    setBusy(true);
+    setMessage(undefined);
+    try {
+      const saved = await saveProfile(original,draft);
+      setOriginal(saved);
+      setDraft(saved);
+      setMessage('saved');
+    } catch {
+      setMessage('error');
+    } finally { setBusy(false); }
+  }
   const [failed,setFailed] = useState(false);
   useEffect(()=>{
     let active=true;
-    readProfile().then(row=>{if(active) setDraft(row);}).catch(()=>{if(active) setFailed(true);});
+    readProfile().then(row=>{if(active) {setOriginal(row); setDraft(row);}}).catch(()=>{if(active) setFailed(true);});
     return ()=>{active=false;};
   },[]);
   const labels = {
@@ -32,7 +67,8 @@ export function ProfilePage() {
     : t('Loading…','جارٍ التحميل…','Yükleniyor…')}</p></Shell>;
   return <Shell title={title}>
     <h1>{title}</h1>
-    <section className="desk-box profile-editor">
+    <form className="desk-box" noValidate onSubmit={save} onChange={()=>setMessage(undefined)}>
+      <fieldset disabled={busy} className="profile-editor">
       <h2>{t('Personal details','البيانات الشخصية','Kişisel bilgiler')}</h2>
       <img className="w-32 h-32 object-contain rounded-xl" src={draft.portraitUrl==='bundled:portrait'?portrait:draft.portraitUrl} alt={draft.name}/>
       <div className="grid gap-4 sm:grid-cols-2">
@@ -64,6 +100,20 @@ export function ProfilePage() {
       <button type="button" className="action justify-self-start" onClick={()=>setDraft({...draft,interests:[...draft.interests??[],{en:'',ar:'',tr:''}]})}>
         {t('Add interest','إضافة اهتمام','İlgi alanı ekle')}
       </button>
-    </section>
+      <div className="flex flex-wrap gap-3">
+        <button type="submit" className="action visit" disabled={!dirty || busy}>
+          {busy?t('Saving…','جارٍ الحفظ…','Kaydediliyor…'):t('Save changes','حفظ التغييرات','Değişiklikleri kaydet')}
+        </button>
+        <button type="button" className="action" disabled={!dirty || busy} onClick={()=>{
+          setDraft(original);
+          setMessage(undefined);
+        }}>{t('Cancel','إلغاء','İptal')}</button>
+      </div>
+      <p role="status">{message==='saved'?t('Changes saved.','تم حفظ التغييرات.','Değişiklikler kaydedildi.')
+        :message==='error'?t('Save not confirmed. Reload to check.','تعذر تأكيد الحفظ. أعد التحميل للتحقق.','Kayıt doğrulanamadı. Sayfayı yenile.')
+        :message==='invalid'?t('Complete all fields in each language.','أكمل جميع الحقول بكل اللغات.','Tüm dillerde alanları doldur.')
+        :dirty?t('Unsaved changes','تغييرات غير محفوظة','Kaydedilmemiş değişiklikler'):''}</p>
+      </fieldset>
+    </form>
   </Shell>;
 }

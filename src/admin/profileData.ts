@@ -13,3 +13,17 @@ export async function readProfile() {
   if (error) throw error;
   return data;
 }
+
+export async function saveProfile(original: Editable, draft: Editable) {
+  if (!client) throw Error('Unavailable');
+  const changes: Partial<Editable> = {};
+  for (const key of Object.keys(draft) as (keyof Editable)[]) {
+    if (JSON.stringify(draft[key]) !== JSON.stringify(original[key])) {
+      Object.assign(changes,{[key]:draft[key]});
+    }
+  }
+  const {data,error} = await client.from('profile').update(changes)
+    .eq('id','owner').eq('portraitUrl',original.portraitUrl).select(columns).single<Editable>();
+  if (error) throw error;
+  return data;
+}
