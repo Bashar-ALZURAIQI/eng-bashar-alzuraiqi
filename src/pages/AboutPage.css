@@ -42,12 +42,16 @@
   border: 1px solid rgb(var(--c-line) / .22);
   border-radius: 999px;
 }
+.about-surface {
+  background: linear-gradient(145deg, rgb(var(--c-accent) / .055), transparent 72%), rgb(var(--c-surface) / .72);
+  border: 1px solid rgb(var(--c-line) / .075);
+}
 .about-panel {
   transition: box-shadow .3s, border-color .3s;
 }
 @media (hover: hover) {
   .about-panel:hover {
-    border-color: rgb(var(--c-accent) / .36);
+    border-color: rgb(var(--c-accent) / .24);
     box-shadow: inset 0 0 36px rgb(var(--c-accent) / .055), 0 8px 28px rgb(var(--c-accent) / .045);
   }
 }

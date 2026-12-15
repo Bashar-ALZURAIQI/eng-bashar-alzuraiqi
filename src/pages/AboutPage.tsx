@@ -53,25 +53,25 @@ function BackgroundGrid() {
   ];
 
   return (
-    <div className="about-background grid gap-5 md:grid-cols-2">
+    <div className="about-background grid items-start gap-5 md:grid-cols-2">
       {cards.map(({ id, icon: Icon, rows }, index) => (
         <Reveal key={id} delay={(index % 2) * 0.06} className="min-w-0">
-          <section className="about-panel card-glow h-full rounded-3xl border border-line bg-surface-900 p-5 sm:p-7">
+          <section className="about-panel about-surface rounded-2xl p-5 sm:p-6">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="rounded-xl bg-accent/10 p-2.5 text-accent">
+              <span className="rounded-xl bg-accent/10 p-2 text-accent">
                 <Icon className="h-5 w-5" aria-hidden="true" />
               </span>
               <h2 className="text-lg font-semibold">{t('about.' + id)}</h2>
               <SampleLabel />
             </div>
-            <ul className="mt-4 divide-y divide-line">
+            <ul className="mt-5 space-y-4">
               {rows.map(row => (
-                <li key={row.id} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-3 last:pb-0">
+                <li key={row.id} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                   <div className="min-w-0 flex-1 basis-40">
-                    <p className="font-medium"><bdi>{row.title}</bdi></p>
+                    <p className="font-semibold leading-snug"><bdi>{row.title}</bdi></p>
                     {row.period && <p className="mt-1 text-sm text-ink-soft">{row.detail}</p>}
                   </div>
-                  <span className="text-sm text-ink-soft">{row.period || row.detail}</span>
+                  <span className="text-[13px] font-medium tabular-nums text-ink-soft">{row.period || row.detail}</span>
                 </li>
               ))}
             </ul>
