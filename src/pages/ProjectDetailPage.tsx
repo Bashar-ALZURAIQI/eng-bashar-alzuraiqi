@@ -9,7 +9,8 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '@/providers/LanguageContext';
 import { getProject, projects, type Project } from '@/content/projects';
-import { ProjectCard } from '@/components/ProjectCard';
+import { ProjectGrid } from '@/components/ProjectGrid';
+import { ProjectImage } from '@/components/ProjectImage';
 import { ProjectReveal as Reveal } from '@/components/ProjectReveal';
 import { projectLink } from '@/content/projectLinks';
 import { useEffect, useState } from 'react';
@@ -136,7 +137,9 @@ function CaseStudy({ project }: { project: Project }) {
           <h2 className="text-xl font-bold">{t('projects.images')}</h2>
           <div className="mt-4 grid gap-5 sm:grid-cols-2">
             {images.map((src, i) => (
-              <img key={src} src={src} alt={L(project.title) + ' — ' + (i + 1)} className="aspect-video w-full rounded-2xl object-cover" />
+              <Reveal key={src} delay={(i % 2) * 0.12} className="aspect-video">
+                <ProjectImage src={src} alt={L(project.title) + ' — ' + (i + 1)} />
+              </Reveal>
             ))}
           </div>
         </section>
@@ -181,7 +184,12 @@ export function ProjectDetailPage() {
     );
   }
 
-  const others = projects.filter((p) => p.id !== project.id).slice(0, 3);
+  const relevance = (item: Project) =>
+    Number(item.category === project.category) * 10 +
+    item.technologies.filter(tech => project.technologies.includes(tech)).length;
+  const others = projects.filter(p => p.id !== project.id)
+    .sort((a, b) => relevance(b) - relevance(a))
+    .slice(0, 3);
 
   return (
     <>
@@ -202,16 +210,14 @@ export function ProjectDetailPage() {
           </div>
           <CaseStudy project={project} />
 
-          <section className="mt-14">
-            <Reveal>
-              <h2 className="text-2xl font-semibold">{t('projects.related')}</h2>
-            </Reveal>
-            <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {others.map((p, i) => (
-                <ProjectCard key={p.id} project={p} index={i} />
-              ))}
-            </div>
-          </section>
+          {!!others.length && (
+            <section className="mt-14">
+              <Reveal>
+                <h2 className="text-2xl font-bold">{t('projects.related')}</h2>
+              </Reveal>
+              <ProjectGrid items={others} />
+            </section>
+          )}
         </div>
       </main>
     </>
