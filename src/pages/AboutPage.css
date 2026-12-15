@@ -81,13 +81,9 @@
   }
 }
 
-.about-skill-group li::before {
-  content: '';
-  flex: 0 0 .7rem;
-  height: 1px;
-  transform: translateY(-.3em);
-  background: rgb(var(--c-accent) / .6);
-  box-shadow: 0 0 6px rgb(var(--c-accent) / .3);
+.about-skill-group li + li::before {
+  content: ' · ';
+  color: rgb(var(--c-accent) / .8);
 }
 
 .about-track { --axis: 7px; }
