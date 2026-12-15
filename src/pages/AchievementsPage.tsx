@@ -15,6 +15,7 @@ import {
   achievementCategories,
   type AchievementCategory,
 } from '@/content/achievements';
+import { achievementCopy as copy } from '@/content/publicPages';
 import './Achievements.css';
 
 const kindIcon: Record<NonNullable<AchievementCategory['icon']>, LucideIcon> = {
@@ -49,7 +50,7 @@ function Reveal({ children, className, delay = 0 }: {
 
 export function AchievementsPage() {
   const { t, L } = useLanguage();
-  const heading = t('achievements.heading').split(' ');
+  const heading = L(copy.heading).split(' ');
   const accent = heading.length > 1 ? heading.pop() : null;
   const [kind, setKind] = useState<string>('all');
   const [selected, setSelected] = useState<Achievement | GalleryPhoto | null>(null);
@@ -77,7 +78,7 @@ export function AchievementsPage() {
     );
   const filtered = achievements.filter(matches);
   const photos = galleryPhotos.filter(matches);
-  const photoHeading = t('achievements.photos').split(' ');
+  const photoHeading = L(copy.photos).split(' ');
   const photoAccent = photoHeading.pop();
 
   const pages = Math.ceil(filtered.length / pageSize);
@@ -102,7 +103,7 @@ export function AchievementsPage() {
             <h1 className="mt-2 text-[clamp(2rem,6vw,5rem)] font-bold leading-tight tracking-tight rtl:tracking-normal">
               {heading.join(' ')}<span className="text-accent">{accent && ' ' + accent}.</span>
             </h1>
-            <p className="mt-3 text-ink-soft sm:text-lg">{t('achievements.subtitle')}</p>
+            <p className="mt-3 text-ink-soft sm:text-lg">{L(copy.intro)}</p>
           </Reveal>
         </header>
         <div className="public-container">
@@ -186,7 +187,7 @@ export function AchievementsPage() {
                   <Images className="h-14 w-14 shrink-0 rounded-2xl bg-accent/10 p-3 text-accent" aria-hidden="true" />
                   <div>
                     <h2 className="text-2xl font-bold sm:text-3xl">{photoHeading.join(' ')} <span className="text-accent">{photoAccent}.</span></h2>
-                    <p className="mt-1 text-sm text-ink-soft">{t('achievements.photoIntro')}</p>
+                    <p className="mt-1 text-sm text-ink-soft">{L(copy.photoIntro)}</p>
                   </div>
                 </div>
                 {kind === 'all' && (
