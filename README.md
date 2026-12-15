@@ -10,7 +10,13 @@ Use Node.js and npm (verified with Node 24 and npm 11). From the project root ru
 
 With both Vite settings empty, the site uses the original local content described below. For database mode copy `.env.example` to `.env.local`, fill both fields using the dedicated project's URL and publishable key, and restart Vite. The client reads public records at startup. A failed request shows a retry action. Local edits do not update the database.
 
-See [database setup and security tests](supabase/README.md). Never place privileged credentials in Vite. No login, upload or write interface is included.
+See [database setup and security tests](supabase/README.md). Never place privileged credentials in Vite. Public reads remain sessionless. The dedicated owner client is loaded only under `/admin`.
+
+## Owner sign-in and recovery
+
+Use `/admin/login` directly. There is no public registration link. The public site never queries data through an owner session. Use `/admin/forgot-password` for recovery and open the newest email link in the same browser profile. If the verifier is missing, request a fresh link there. Do not share or capture the URL. A normal login cannot activate the reset form.
+
+The approved local origin is `http://127.0.0.1:5173`. Start with `npm run dev -- --host 127.0.0.1 --port 5173 --strictPort`. Do not substitute localhost or a different port during recovery.
 
 ## Stack
 

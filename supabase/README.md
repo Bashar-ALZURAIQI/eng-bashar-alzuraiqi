@@ -7,7 +7,7 @@ again before remote work. There is no GitHub branching integration.
 ## Reproduction and tests
 
 1. Start a dedicated local Supabase instance with unused ports. Confirm the local database host before running SQL.
-2. On an empty local database apply migrations by filename, each in a transaction. The hosted Phase 07 baseline was applied through SQL Editor and reconciled in Phase 08. Never replay the baseline on that project or blindly push pending migrations.
+2. On an empty local database apply migrations by filename, each in a transaction. The hosted Phase 07 baseline was applied through SQL Editor and reconciled in Phase 08. Never replay the baseline on that project or blindly push pending migrations. The Phase 08 owner migration intentionally leaves the owner unbound on new installations.
 3. Run seed.sql in a transaction twice. It uses stable keys with ON CONFLICT DO NOTHING. Repeating it preserves edits, but can restore deleted baseline rows. Never use it as ongoing synchronization. Expected counts are 147 page strings, 6 projects, 5 credentials, 3 photos, 4 skill groups and 20 skills.
 4. Run each tests/*.sql inside BEGIN and ROLLBACK with stop-on-error enabled. The tests create temporary fixture rows in that transaction.
 5. Test the Data API with the local anonymous key and separately with a signed-in non-owner test account on the **local** instance. Read each table. Verify INSERT, UPDATE and DELETE fail with 42501. Check that clients cannot upload, replace or delete known fixtures in any bucket. Verify the private fixture cannot be downloaded and the two public fixtures can. Keep all elevated fixture setup outside Vite.
@@ -42,6 +42,34 @@ are enabled. Public signup, anonymous sign-in, manual linking, magic-link login,
 email OTP login and social providers are disabled. The Free plan does not
 include leaked-password checking. An Auth user alone has no admin permission.
 Do not enable writes until the protected UUID and aal2 checks are in place.
+
+## Owner session and recovery
+
+Bind only the Auth UUID confirmed in the project Users view, through a separate
+trusted SQL transaction. Check that exactly one non-anonymous confirmed user
+matches before inserting into portfolio_private.site_owner. Never put an owner
+identifier in a Vite variable or migration. The singleton cannot be edited
+through the Data API. The invoker RPC owner_session returns no identity data.
+It checks the live session, account, sign-in method, JWT assurance and verified
+factor through a private function. A recovery method always takes precedence
+over password authentication. Public and recovery clients are separate.
+
+The hosted redirect allowlist contains the exact local path
+`http://127.0.0.1:5173/admin/reset-password`. Auth uses PKCE. The installed SDK
+reports PASSWORD_RECOVERY as the redirect type on explicit code exchange.
+The server must also confirm the recovery session. Reset requests use the
+generic confirmation even for ineligible recipients. Check the inbox separately.
+The password update requests global sign-out and clears the normal browser session.
+Already issued access JWTs can outlive refresh-token revocation until expiry.
+Owner authorization additionally checks the session row on each request.
+
+The default SMTP service is restricted to team addresses and the dashboard
+shows two emails per hour. Customizing the default reset template requires
+custom SMTP. Before deployment configure a verified sender and SMTP credentials
+only in Supabase Auth, test delivery, and review the reset template. Once Render
+assigns an HTTPS origin, set Site URL to that origin and add only that origin
+plus `/admin/reset-password`. Repeat with the verified custom domain, then remove
+obsolete redirects. Do not use wildcards. Never forward an email link to support.
 
 ## Data boundaries
 
