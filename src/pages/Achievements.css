@@ -1,0 +1,22 @@
+.achievements-page {
+  --light-x: 76%;
+  overflow-wrap: anywhere;
+  background: radial-gradient(ellipse 46% 300px at var(--light-x) 195px, rgb(var(--c-accent) / .13), transparent);
+}
+.achievements-page:dir(rtl) { --light-x: 24%; }
+.achievements-page h1 { text-shadow: 0 0 32px rgb(var(--c-accent) / .2); }
+.achievement-traces { mask-image: linear-gradient(to right, transparent, black 18%, black 78%, transparent); }
+.achievement-pulse {
+  color: rgb(var(--c-accent));
+  stroke-dashoffset: -99;
+  filter: drop-shadow(0 0 6px currentColor);
+}
+.achievement-traces g:first-child .achievement-pulse { color: #efb455; }
+@keyframes achievement-current { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
+@media (prefers-reduced-motion: no-preference) {
+  .achievement-pulse { animation: achievement-current 13s linear -10s infinite; }
+  .achievement-traces g:first-child .achievement-pulse { animation-duration: 17s; animation-delay: -14s; }
+}
+@media (max-width: 639px) {
+  .achievement-traces { width: 31%; opacity: .65; }
+}

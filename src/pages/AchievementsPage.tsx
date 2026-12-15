@@ -18,7 +18,7 @@ import {
   type AchievementKind,
 } from '@/content/achievements';
 import { Reveal } from '@/components/Reveal';
-import { PageHeader } from '@/sections/Hero';
+import './Achievements.css';
 
 const kindIcon: Record<AchievementKind, LucideIcon> = {
   certificate: ShieldCheck,
@@ -152,6 +152,8 @@ function CredentialModal({
 
 export function AchievementsPage() {
   const { t, L } = useLanguage();
+  const heading = t('achievements.heading').split(' ');
+  const accent = heading.length > 1 ? heading.pop() : null;
   const [kind, setKind] = useState<AchievementKind | 'all'>('all');
   const [selected, setSelected] = useState<Achievement | null>(null);
 
@@ -164,12 +166,26 @@ export function AchievementsPage() {
 
   return (
     <>
-      <PageHeader
-        badge={t('nav.achievements')}
-        title={t('achievements.title')}
-        subtitle={t('achievements.subtitle')}
-      />
-      <main className="pb-24">
+      <main className="achievements-page pb-24">
+        <header className="relative pb-9 pt-32 sm:pt-36">
+          <svg viewBox="0 0 300 150" fill="none" stroke="currentColor" aria-hidden="true"
+            className="achievement-traces pointer-events-none absolute end-0 top-20 w-[38%] max-w-xl text-accent/70 rtl:-scale-x-100">
+            {['M300 24H194L158 60H94L51 103', 'M300 54H236L201 89H151L113 127'].map(path => (
+              <g key={path}>
+                <path d={path} />
+                <path className="achievement-pulse" d={path} stroke="currentColor" pathLength="100"
+                  strokeDasharray=".1 99.9" strokeLinecap="round" strokeWidth="5" />
+              </g>
+            ))}
+          </svg>
+          <Reveal className="public-container relative text-center sm:text-start">
+            <p className="text-sm font-semibold uppercase tracking-[.2em] text-accent rtl:tracking-normal">{t('nav.achievements')}</p>
+            <h1 className="mt-2 text-[clamp(2rem,6vw,5rem)] font-bold leading-tight tracking-tight rtl:tracking-normal">
+              {heading.join(' ')}<span className="text-accent">{accent && ' ' + accent}.</span>
+            </h1>
+            <p className="mt-3 text-ink-soft sm:text-lg">{t('achievements.subtitle')}</p>
+          </Reveal>
+        </header>
         <div className="public-container">
           <Reveal>
             <div role="tablist" aria-label={t('nav.achievements')} className="flex flex-wrap gap-2">
