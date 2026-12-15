@@ -77,15 +77,15 @@ function BackgroundGrid() {
   ];
 
   return (
-    <div className="about-background grid items-start gap-5 md:grid-cols-2">
+    <div className="about-background grid items-start gap-6 md:grid-cols-2 lg:gap-x-10">
       {cards.map(({ id, icon: Icon, rows }, index) => (
         <AboutReveal key={id} delay={(index % 2) * 0.12} className="min-w-0">
           <section className="about-panel about-surface rounded-2xl p-5 sm:p-6">
             <div className="flex flex-wrap items-center gap-3">
-              <span className="text-accent">
-                <Icon className="h-7 w-7" aria-hidden="true" />
+              <span className="rounded-xl bg-accent/10 p-2.5 text-accent">
+                <Icon className="h-6 w-6" aria-hidden="true" />
               </span>
-              <h2 className="text-xl font-bold">{t('about.' + id)}</h2>
+              <h2 className="text-xl font-bold sm:text-2xl">{t('about.' + id)}</h2>
               <SampleLabel />
             </div>
             <ul className="mt-5 space-y-4">
