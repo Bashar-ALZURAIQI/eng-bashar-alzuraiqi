@@ -28,6 +28,21 @@ replayed. The statement-array digests matched for versions 20261215000100,
 20261215000200, 20261215000300 and 20261215000400 (53, 28, 2 and 2 statements).
 Check the target and migration list before applying any subsequent migration.
 
+## Owner account provisioning
+
+Only the project administrator may create the single website account in
+Authentication > Users. Choose a private administrative address independently
+of the public contact email. Default SMTP only delivers to team addresses.
+Verify access to that mailbox before confirming the address. Never record its
+password, OTP, recovery URL or authenticator secret in this repository.
+
+The hosted email provider requires 12 or more characters including lowercase,
+uppercase, digits and symbols. Secure password change and secure email change
+are enabled. Public signup, anonymous sign-in, manual linking, magic-link login,
+email OTP login and social providers are disabled. The Free plan does not
+include leaked-password checking. An Auth user alone has no admin permission.
+Do not enable writes until the protected UUID and aal2 checks are in place.
+
 ## Data boundaries
 
 ```mermaid
