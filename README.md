@@ -6,6 +6,12 @@ Independent engineering portfolio with English, Arabic (RTL), Turkish and three 
 
 Use Node.js and npm (verified with Node 24 and npm 11). From the project root run `npm ci`, then `npm run dev`. Open the local URL printed by Vite. No database setup is required.
 
+## Supabase read mode
+
+With both Vite settings empty, the site uses the original local content described below. For database mode copy `.env.example` to `.env.local`, fill both fields using the dedicated project's URL and publishable key, and restart Vite. The client reads public records at startup. A failed request shows a retry action. Local edits do not update the database.
+
+See [database setup and security tests](supabase/README.md). Never place privileged credentials in Vite. No login, upload or write interface is included.
+
 ## Stack
 
 React 18, TypeScript, Vite, React Router, Tailwind CSS, Framer Motion and Lucide. Routes live in `src/App.tsx`, content in `src/content`, and language and theme state in `src/providers`.
@@ -19,7 +25,7 @@ React 18, TypeScript, Vite, React Router, Tailwind CSS, Framer Motion and Lucide
 
 ## Public contact links
 
-Edit `email` and the `socials` entries in `src/content/profile.ts`. The hero, footer and contact page share these values. Use a full HTTPS profile URL or `null` for an unavailable account. Email links and the copy button use the same address.
+In local mode edit `email` and `socials` in `src/content/profile.ts`. In database mode the hero, footer and contact page read `profile` and `social_links`. Use a full HTTPS profile URL or `null` for an unavailable account. Email links and the copy button use the same address.
 
 ## About page
 

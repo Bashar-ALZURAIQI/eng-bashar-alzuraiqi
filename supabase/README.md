@@ -1,0 +1,51 @@
+# Portfolio database
+
+The only hosted target is Bashar-ALZURAIQI / eng-bashar-alzuraiqi, project
+`gtoehzylwcnarxfrozfp`, Frankfurt (eu-central-1), Free. Verify the owner and reference
+again before remote work. There is no GitHub branching integration.
+
+## Reproduction and tests
+
+1. Start a dedicated local Supabase instance with unused ports. Confirm the local database host before running SQL.
+2. On an empty local database apply the four files in migrations by filename, each in a transaction. The hosted baseline was applied through SQL Editor, not CLI migration tracking. Do not replay DDL on that project or blindly push pending migrations.
+3. Run seed.sql in a transaction twice. It uses stable keys with ON CONFLICT DO NOTHING. Repeating it preserves edits, but can restore deleted baseline rows. Never use it as ongoing synchronization. Expected counts are 147 page strings, 6 projects, 5 credentials, 3 photos, 4 skill groups and 20 skills.
+4. Run each tests/*.sql inside BEGIN and ROLLBACK with stop-on-error enabled. The tests create temporary fixture rows in that transaction.
+5. Test the Data API with the local anonymous key and separately with a signed-in non-owner test account on the **local** instance. Read each table. Verify INSERT, UPDATE and DELETE fail with 42501. Check that clients cannot upload, replace or delete known fixtures in any bucket. Verify the private fixture cannot be downloaded and the two public fixtures can. Keep all elevated fixture setup outside Vite.
+6. For hosted reads configure the root .env.local from .env.example and restart Vite. Only the project URL and publishable key belong there. Confirm the project reference in network requests. Block a read and reload to check the error view. Unblock it and retry.
+
+## Data boundaries
+
+```mermaid
+erDiagram
+  skill_groups ||--o{ skills : groups
+  project_categories ||--o{ projects : classifies
+  projects ||--o{ project_items : orders
+  achievement_categories ||--o{ achievements : classifies
+  achievements ||--o{ achievement_images : illustrates
+  achievements ||--o{ documents : restricts
+```
+
+The single profile and social_links provide contact details. The bundled portrait stays in Vite.
+page_content uses a page and key with an EN/AR/TR translation. subjects and spoken_languages
+are ordered lists. background groups education, experience, activities, leadership and journey.
+project_items stores ordered technologies, features, outcomes, screenshots and public documentation.
+Photo records share achievements and set gallery. Keep isDemo true for placeholders.
+The UI uses project slugs for routes. Keep stable database IDs for relationships.
+Use position for ordering. Reassign children before deleting categories.
+
+All 14 public tables require visible=true and SELECT access. Children also require
+visible parents. There is no browser write policy. The non-exposed portfolio_private
+schema holds document references only. Do not put restricted links in public fields.
+The automatic RLS event trigger, when present, is not callable by either API role.
+
+## Storage
+
+- portfolio-images is public, up to 5 MiB per JPEG, PNG, WebP or AVIF.
+- portfolio-downloads is public, up to 10 MiB per explicitly approved PDF.
+- portfolio-private is private, up to 10 MiB per PDF, JPEG or PNG.
+
+Use opaque lowercase IDs and generated filenames, for example projects/<id>/<file>.webp.
+Private PDF references use credentials/<id>/<file>.pdf. Keep personal names and original
+filenames out of object keys. Public objects remain directly accessible even when a row
+is hidden. Never upload a restricted file to a public bucket. No original photos or
+documents were uploaded. The original approved image references are unchanged.
