@@ -1,10 +1,9 @@
-import { access, createAuthClient } from './session';
+import { access, client, recovering } from './session';
 
 // Keep password recovery separate from the password-authenticated browser session.
 // The SDK manages its own PKCE verifier. Never use URL flags to grant access.
 export const resetPath = '/admin/reset-password';
-export const recovery = location.pathname === resetPath || location.pathname === '/admin/forgot-password'
-  ? createAuthClient('portfolio-reset') : null;
+export const recovery = recovering ? client : null;
 
 async function exchange() {
   if (location.pathname !== resetPath) return false;

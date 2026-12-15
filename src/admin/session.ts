@@ -6,7 +6,7 @@ const local = import.meta.env.DEV && url === 'http://127.0.0.1:26321';
 const configured = (local || url === 'https://gtoehzylwcnarxfrozfp.supabase.co')
   && /^sb_publishable_[\w-]+$/.test(key);
 
-export function createAuthClient(storageKey: string) {
+function createAuthClient(storageKey: string) {
   if (!configured) return null;
   return createClient(url, key, { auth: {
     storageKey, flowType: 'pkce', detectSessionInUrl: false,
@@ -14,7 +14,9 @@ export function createAuthClient(storageKey: string) {
   } });
 }
 
-export const client = createAuthClient('portfolio-owner');
+// Full-page links isolate the SDK's PKCE verifier and session per flow.
+export const recovering = ['/admin/reset-password', '/admin/forgot-password'].includes(location.pathname);
+export const client = createAuthClient(recovering ? 'portfolio-reset' : 'portfolio-owner');
 export type Access = 'guest' | 'password' | 'owner' | 'recovery' | 'unavailable';
 
 export async function access(api = client): Promise<Access> {

@@ -2,6 +2,7 @@ import { useCopy } from './useCopy';
 import { useEffect, useState, type FormEvent } from 'react';
 import { access, client, type Access } from './session';
 import { Panel, Password } from './ui';
+import { Factor } from './Factor';
 
 export function AccessPage() {
   const t = useCopy();
@@ -70,7 +71,8 @@ export function AccessPage() {
         <a href="/admin/forgot-password" className="text-center">{t('Forgot Password?', 'نسيت كلمة المرور؟', 'Parolanızı mı unuttunuz?')}</a>
       </form> :
       <div className="grid gap-4">
-        <p>{t('Verification required','التحقق مطلوب','Doğrulama gerekli')}</p>
+        {state === 'password' && <Factor onVerified={() => setState('owner')} />}
+        {state === 'owner' && <p>{t('Verified','تم التحقق','Doğrulandı')}</p>}
         <button onClick={() => client?.auth.signOut()}>{t('Sign Out','تسجيل الخروج','Çıkış yap')}</button>
       </div>}
   </Panel>;
