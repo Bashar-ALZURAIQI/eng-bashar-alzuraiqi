@@ -1,3 +1,4 @@
+import { Media } from './Media';
 import { Details } from './Details';
 import { useEffect, useState } from 'react';
 import { languages, type Language } from '../../content/i18n';
@@ -21,6 +22,8 @@ export function Editor({data,original}:{data:Catalog;original?:Row}) {
   const [tab,setTab]=useState<Language>(lang);
   const [start]=useState(()=>original??initial(data));
   const [row,setRow]=useState(start);
+  const [files]=useState(()=>new Map<string,File>());
+  const [checking,setChecking]=useState(false);
   const dirty=JSON.stringify(row)!==JSON.stringify(start);
   useEffect(()=>{
     if(!dirty)return;
@@ -40,7 +43,7 @@ export function Editor({data,original}:{data:Catalog;original?:Row}) {
       <h1 className="flex-1">{original?t('Edit project','تعديل المشروع','Projeyi düzenle'):t('Add project','إضافة مشروع','Proje ekle')}</h1>
       <a className="action" href={root}>{t('Cancel','إلغاء','İptal')}</a>
     </div>
-    <fieldset className="profile-editor">
+    <fieldset disabled={checking} className="profile-editor">
       <section className="desk-box profile-editor">
         <h2>{t('Basic information','المعلومات الأساسية','Temel bilgiler')}</h2>
         <div className="grid sm:grid-cols-2 gap-4">
@@ -75,6 +78,7 @@ export function Editor({data,original}:{data:Catalog;original?:Row}) {
           </label>;
         })}
       </section>
+      <Media row={row} files={files} change={setRow} checking={setChecking}/>
       <Details row={row} change={setRow} tab={tab}/>
     </fieldset>
   </form>;
