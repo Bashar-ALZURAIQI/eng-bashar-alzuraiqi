@@ -50,3 +50,17 @@
 .theme-light .credential-sample { @apply text-amber-800; }
 .achievement-pages button { @apply grid h-10 w-10 place-items-center rounded-full border border-accent/30 disabled:opacity-40; }
 .achievement-pages button[aria-current] { @apply bg-accent text-surface-950; }
+
+.credential-dialog {
+  width: min(65rem, 94vw);
+  max-height: 92dvh;
+  margin: auto;
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+  border-radius: 1.5rem;
+  color: rgb(var(--c-text));
+  background: linear-gradient(130deg, rgb(var(--c-accent) / .065), transparent), rgb(var(--c-surface));
+  border: 1px solid rgb(var(--c-accent) / .65);
+  box-shadow: 0 0 36px rgb(var(--c-accent) / .12);
+}
+.credential-dialog::backdrop { background: rgb(0 5 12 / .76); backdrop-filter: blur(7px); }

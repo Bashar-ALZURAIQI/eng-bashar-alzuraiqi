@@ -9,17 +9,20 @@ export interface Achievement {
   issuer: Localized;
   year: string;
   description: Localized;
-  /** Credential or document link, when available. */
+  issueDate?: Localized;
+  duration?: Localized;
+  credentialId?: string;
+  additionalImages?: string[];
+  credentialUrl?: string;
+  /** Approved public document link. */
   url?: string;
   /** Link to verify the credential with the issuer, when available. */
   verifyUrl?: string;
   /** Preview image for the visual gallery (real documents when available). */
   image?: string;
-  /**
-   * Explicitly approved public file: when set the UI shows a download
-   * button. Never set this for credentials without permission to share.
-   */
+  /** Supply only public PDFs. Downloads require explicit approval. */
   fileUrl?: string;
+  allowDownload?: boolean;
   /**
    * DEMO FLAG: when true this entry is temporary demonstration content,
    * not a verified credential. Set to false for real entries.

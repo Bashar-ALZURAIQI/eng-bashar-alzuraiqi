@@ -1,17 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import {
   ChevronLeft, ChevronRight, Landmark,
   Award, GraduationCap, Trophy, BookOpen, Users, Flag, Search,
-  ExternalLink,
-  ShieldCheck,
   FlaskConical,
-  Download,
   Maximize2,
-  X,
-  ImageOff,
   type LucideIcon,
 } from 'lucide-react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { CredentialModal } from '@/components/CredentialModal';
+import { AnimatePresence } from 'framer-motion';
 import { useLanguage } from '@/providers/LanguageContext';
 import {
   achievements,
@@ -39,127 +35,6 @@ const categories = (Object.keys(kindIcon) as AchievementKind[]).map(kind => ({
   label: 'achievements.' + (kind === 'research' ? 'researchCategory' : kind),
   count: achievements.filter(item => item.kind === kind).length,
 })).filter(category => category.count > 0);
-
-function CredentialModal({
-  item,
-  onClose,
-}: {
-  item: Achievement;
-  onClose: () => void;
-}) {
-  const { t, L } = useLanguage();
-  const Icon = kindIcon[item.kind];
-
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
-    };
-    window.addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      window.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
-    };
-  }, [onClose]);
-
-  return (
-    <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
-      onClick={onClose}
-      role="dialog"
-      aria-modal="true"
-      aria-label={L(item.title)}
-    >
-      <motion.div
-        initial={{ opacity: 0, scale: 0.94, y: 20 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: 0.94, y: 20 }}
-        transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-        className="relative max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-3xl border border-line bg-surface-900 p-6 sm:p-8"
-        onClick={(e) => e.stopPropagation()}
-      >
-        <button
-          onClick={onClose}
-          aria-label={t('achievements.close')}
-          className="absolute end-4 top-4 rounded-full border border-line p-2 text-ink-soft transition-colors hover:text-accent"
-        >
-          <X className="h-4 w-4" />
-        </button>
-
-        {item.image ? (
-          <img
-            src={item.image}
-            alt={L(item.title)}
-            className="max-h-[50vh] w-full rounded-2xl border border-line object-contain"
-          />
-        ) : (
-          <div className="flex aspect-[16/9] w-full flex-col items-center justify-center gap-3 rounded-2xl border border-dashed border-line bg-surface-800/50 text-ink-dim">
-            <ImageOff className="h-8 w-8" aria-hidden="true" />
-            <p className="px-6 text-center text-xs">{t('achievements.noPreview')}</p>
-          </div>
-        )}
-
-        <div className="mt-6 flex items-start justify-between gap-4">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-accent/10 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-accent">
-              <Icon className="h-3 w-3" aria-hidden="true" />
-              {L(achievementKindLabels[item.kind])}
-            </span>
-            <h3 className="mt-3 font-display text-xl font-semibold leading-snug">{L(item.title)}</h3>
-            <p className="mt-1 text-sm text-accent">{L(item.issuer)}</p>
-            <p className="mt-3 text-sm leading-relaxed text-ink-soft">{L(item.description)}</p>
-            <p className="mt-2 text-xs text-ink-dim">{item.year}</p>
-          </div>
-        </div>
-
-        {item.isDemo && (
-          <p className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-amber-400/10 px-3 py-1.5 text-[11px] font-medium text-amber-300">
-            <FlaskConical className="h-3 w-3" aria-hidden="true" />
-            {t('achievements.demo')}
-          </p>
-        )}
-
-        <div className="mt-6 flex flex-wrap gap-3 border-t border-line pt-5">
-          {item.verifyUrl && (
-            <a
-              href={item.verifyUrl}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-xs font-semibold text-secondary transition-colors hover:border-secondary/60"
-            >
-              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-              Verify
-            </a>
-          )}
-          {item.url && (
-            <a
-              href={item.url}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2 text-xs font-semibold text-ink-soft transition-colors hover:border-accent/60 hover:text-accent"
-            >
-              <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-              Document
-            </a>
-          )}
-          {item.fileUrl && (
-            <a
-              href={item.fileUrl}
-              download
-              className="inline-flex items-center gap-2 rounded-full bg-accent px-4 py-2 text-xs font-semibold text-surface-950"
-            >
-              <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              {t('achievements.download')}
-            </a>
-          )}
-        </div>
-      </motion.div>
-    </motion.div>
-  );
-}
 
 export function AchievementsPage() {
   const { t, L } = useLanguage();
