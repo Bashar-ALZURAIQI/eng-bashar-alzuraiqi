@@ -112,7 +112,7 @@ function TechnicalSkills() {
     <section className="about-skills mt-14">
       <AboutReveal>
         <div className="flex flex-wrap items-center gap-3">
-          <h2 className="text-2xl font-bold sm:text-3xl">{t('about.skills')}</h2>
+          <h2 className="text-3xl font-bold sm:text-4xl">{t('about.skills')}</h2>
           <SampleLabel />
         </div>
       </AboutReveal>
@@ -121,8 +121,8 @@ function TechnicalSkills() {
           const Icon = groupIcon[group.icon] ?? Code2;
           return (
             <AboutReveal key={group.id} delay={index * 0.12} className="about-skill-group min-w-0">
-              <h3 className="flex items-center gap-2 text-lg font-semibold">
-                <Icon className="h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
+              <h3 className="flex items-center gap-2 text-lg font-bold text-accent sm:text-xl">
+                <Icon className="h-5 w-5 shrink-0" aria-hidden="true" />
                 {L(group.label)}
               </h3>
               <ul className="mt-3 space-y-1.5">

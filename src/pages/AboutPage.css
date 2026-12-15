@@ -135,3 +135,7 @@
   .about-journey li[data-reached="true"]::before { opacity: 1; }
   .about-journey li:nth-child(even)::before { inset-inline-start: 50%; inset-inline-end: auto; }
 }
+
+.theme-light .about-page :is(.about-kicker, .about-skill-group h3, h1 span) {
+  color: color-mix(in srgb, rgb(var(--c-accent)) 75%, rgb(var(--c-text)));
+}
