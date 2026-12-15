@@ -14,3 +14,9 @@
   .project-list td:first-child {width:100%}
   .project-list td:last-child {margin-inline-start:auto}
 }
+.project-form {min-width:0;display:grid;gap:1rem}
+.project-form select {max-width:100%;min-width:0}
+.project-form .project-tools label {display:flex;align-items:center;gap:.6rem}
+.project-form input[type=checkbox] {width:1.15rem;accent-color:var(--tone)}
+.project-tabs {position:sticky;top:0;z-index:2;background:rgb(var(--c-bg));padding:.5rem 0}
+.project-form [role=alert] {color:var(--tone)}

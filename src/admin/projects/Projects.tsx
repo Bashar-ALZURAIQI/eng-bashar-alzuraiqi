@@ -1,3 +1,4 @@
+import { Editor } from './Editor';
 import { useEffect, useState } from 'react';
 import { ExternalLink, Pencil, Plus, RefreshCw } from 'lucide-react';
 import { useLanguage } from '../../providers/LanguageContext';
@@ -31,6 +32,11 @@ export function Projects() {
   const edit=t('Edit','تعديل','Düzenle');
   const view=t('View public project','عرض المشروع العام','Projeyi görüntüle');
   const add=t('Add project','إضافة مشروع','Proje ekle');
+  if(data&&location.pathname!==root){
+    const creating=location.pathname===root+'/new';
+    const original=data.rows.find(r=>root+'/'+encodeURIComponent(r.id)+'/edit'===location.pathname);
+    return <Shell title={title}>{original||creating?<Editor data={data} original={original}/>:<a href={root}>{t('Project not found','المشروع غير موجود','Proje bulunamadı')}</a>}</Shell>;
+  }
   return <Shell title={title}>
     <div className="project-tools">
       <h1 className="flex-1">{title}</h1>
