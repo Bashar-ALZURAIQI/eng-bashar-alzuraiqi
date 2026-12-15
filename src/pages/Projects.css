@@ -19,3 +19,23 @@
   .project-pulse { animation: project-current 12s linear -6s infinite; }
   .project-traces g:last-child .project-pulse { animation-duration: 16s; animation-delay: -4s; }
 }
+
+.project-glass {
+  background: linear-gradient(145deg, rgb(var(--c-accent) / .075), transparent 65%), rgb(var(--c-surface) / .7);
+  border: 1px solid rgb(var(--c-accent) / .21);
+  transition: border-color .3s, box-shadow .3s;
+}
+.project-spotlight {
+  border-color: rgb(var(--c-accent) / .55);
+  box-shadow: inset 0 0 42px rgb(var(--c-accent) / .06);
+}
+.project-glass:hover, .project-glass:focus-within {
+  border-color: rgb(var(--c-accent) / .78);
+  box-shadow: inset 0 0 36px rgb(var(--c-accent) / .08), 0 8px 32px rgb(var(--c-accent) / .08);
+}
+.project-tech { @apply flex flex-wrap gap-2; }
+.project-tech li { @apply rounded-full bg-surface-800 px-3 py-1 text-xs font-medium text-ink-soft; }
+.project-action {
+  @apply inline-flex items-center justify-center gap-3 rounded-full border border-accent/50 px-5 py-2.5 text-sm font-semibold transition-shadow;
+}
+.project-action:hover { box-shadow: 0 0 18px rgb(var(--c-accent) / .24); }

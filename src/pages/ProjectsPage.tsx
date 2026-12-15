@@ -1,69 +1,14 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { Cpu, Monitor, BrainCircuit, Microscope, Search, SearchX, ArrowRight, FlaskConical, Star } from 'lucide-react';
+import { ProjectShowcase } from '@/components/ProjectShowcase';
+import { Cpu, Monitor, BrainCircuit, Microscope, Search, SearchX } from 'lucide-react';
 import { useLanguage } from '@/providers/LanguageContext';
-import { projects, projectCategories, type Project } from '@/content/projects';
+import { projects, projectCategories } from '@/content/projects';
 import { ProjectCard } from '@/components/ProjectCard';
 import { ProjectReveal } from '@/components/ProjectReveal';
 import './Projects.css';
-import { Reveal, StaggerGroup } from '@/components/Reveal';
+import { StaggerGroup } from '@/components/Reveal';
 
 const icons = { engineering: Cpu, software: Monitor, ai: BrainCircuit, research: Microscope };
-
-function FeaturedShowcase({ project }: { project: Project }) {
-  const { t, L } = useLanguage();
-  return (
-    <Reveal>
-      <Link
-        to={`/projects/${project.id}`}
-        className="card-glow group relative block overflow-hidden rounded-3xl border border-line bg-surface-900"
-        aria-label={L(project.title)}
-      >
-        <div className="grid md:grid-cols-2">
-          <div className="relative aspect-[16/10] overflow-hidden md:aspect-auto md:min-h-[20rem]">
-            <img
-              src={project.image}
-              alt=""
-              loading="eager"
-              className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-surface-900/70 to-transparent md:bg-gradient-to-r md:from-transparent md:to-surface-900/60 rtl:md:bg-gradient-to-l" />
-            {project.isDemo && (
-              <span className="absolute start-5 top-5 inline-flex items-center gap-1.5 rounded-full bg-surface-950/80 px-3 py-1 text-[11px] font-medium text-amber-300 backdrop-blur">
-                <FlaskConical className="h-3 w-3" aria-hidden="true" />
-                {t('projects.demo')}
-              </span>
-            )}
-          </div>
-          <div className="flex flex-col justify-center p-7 sm:p-10">
-            <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-accent/15 px-3 py-1 text-[11px] font-bold uppercase tracking-widest text-accent">
-              <Star className="h-3 w-3" aria-hidden="true" />
-              Featured
-            </span>
-            <h2 className="mt-4 font-display text-2xl font-bold leading-tight sm:text-3xl">
-              {L(project.title)}
-            </h2>
-            <p className="mt-3 text-sm leading-relaxed text-ink-soft sm:text-base">{L(project.summary)}</p>
-            <div className="mt-5 flex flex-wrap gap-1.5">
-              {project.technologies.slice(0, 4).map((tech) => (
-                <span
-                  key={tech}
-                  className="rounded-full bg-surface-800 px-2.5 py-1 text-[11px] font-medium text-ink-soft"
-                >
-                  {tech}
-                </span>
-              ))}
-            </div>
-            <span className="group mt-6 inline-flex w-fit items-center gap-2 text-sm font-semibold text-accent">
-              {t('projects.title')}
-              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1 rtl:rotate-180 rtl:group-hover:-translate-x-1" />
-            </span>
-          </div>
-        </div>
-      </Link>
-    </Reveal>
-  );
-}
 
 export function ProjectsPage() {
   const { t, L } = useLanguage();
@@ -149,7 +94,7 @@ export function ProjectsPage() {
             </div>
           </div>
 
-          {featured && <FeaturedShowcase project={featured} />}
+          {featured && <ProjectShowcase project={featured} />}
           {rest.length > 0 && (
             <StaggerGroup className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {rest.map((p, i) => (
