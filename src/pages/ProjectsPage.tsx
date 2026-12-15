@@ -3,10 +3,9 @@ import { ProjectShowcase } from '@/components/ProjectShowcase';
 import { Cpu, Monitor, BrainCircuit, Microscope, Search, SearchX } from 'lucide-react';
 import { useLanguage } from '@/providers/LanguageContext';
 import { projects, projectCategories } from '@/content/projects';
-import { ProjectCard } from '@/components/ProjectCard';
+import { ProjectGrid } from '@/components/ProjectGrid';
 import { ProjectReveal } from '@/components/ProjectReveal';
 import './Projects.css';
-import { StaggerGroup } from '@/components/Reveal';
 
 const icons = { engineering: Cpu, software: Monitor, ai: BrainCircuit, research: Microscope };
 
@@ -54,61 +53,55 @@ export function ProjectsPage() {
         </ProjectReveal>
       </header>
       <div className="public-container">
-          <div className="relative mb-7 flex flex-wrap items-center justify-between gap-4 border-t border-accent/10 pt-7">
-            <div role="group" aria-label={t('nav.projects')} className="flex flex-wrap gap-2">
-              {projectCategories.map((c) => {
-                const Icon = c.id === 'all' ? null : icons[c.id];
-                const active = category === c.id;
-                return (
-                  <button
-                    key={c.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setCategory(c.id)}
-                    className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
-                      active
-                        ? 'border-accent bg-accent text-surface-950 shadow-[0_0_18px_rgb(var(--c-accent)/.22)]'
-                        : 'border-accent/20 text-ink-soft hover:border-accent/60 hover:text-accent'
-                    }`}
-                  >
-                    {Icon && <Icon size={16} aria-hidden="true" />}
-                    {c.id === 'ai' ? t('projects.ai') : L(c.label)}
-                  </button>
-                );
-              })}
-            </div>
-
-            <div className="relative w-full sm:w-72">
-              <Search
-                className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim"
-                aria-hidden="true"
-              />
-              <input
-                type="search"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={t('projects.search')}
-                aria-label={t('projects.search')}
-                className="w-full rounded-full border border-line bg-surface-900 py-2.5 pe-4 ps-10 text-sm text-ink placeholder:text-ink-dim focus:border-accent/60 focus:outline-none"
-              />
-            </div>
+        <div className="relative mb-7 flex flex-wrap items-center justify-between gap-4 border-t border-accent/10 pt-7">
+          <div role="group" aria-label={t('nav.projects')} className="flex flex-wrap gap-2">
+            {projectCategories.map((c) => {
+              const Icon = c.id === 'all' ? null : icons[c.id];
+              const active = category === c.id;
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setCategory(c.id)}
+                  className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
+                    active
+                      ? 'border-accent bg-accent text-surface-950 shadow-[0_0_18px_rgb(var(--c-accent)/.22)]'
+                      : 'border-accent/20 text-ink-soft hover:border-accent/60 hover:text-accent'
+                  }`}
+                >
+                  {Icon && <Icon size={16} aria-hidden="true" />}
+                  {c.id === 'ai' ? t('projects.ai') : L(c.label)}
+                </button>
+              );
+            })}
           </div>
 
-          {featured && <ProjectShowcase project={featured} />}
-          {rest.length > 0 && (
-            <StaggerGroup className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {rest.map((p, i) => (
-                <ProjectCard key={p.id} project={p} index={i} />
-              ))}
-            </StaggerGroup>
-          )}
-          {!filtered.length && (
-            <div className="mt-16 flex flex-col items-center gap-4 py-20 text-center">
-              <SearchX className="h-10 w-10 text-ink-dim" aria-hidden="true" />
-              <p className="text-ink-soft">{t('projects.empty')}</p>
-            </div>
-          )}
+          <div className="relative w-full sm:w-72">
+            <Search
+              className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t('projects.search')}
+              aria-label={t('projects.search')}
+              className="w-full rounded-full border border-line bg-surface-900 py-2.5 pe-4 ps-10 text-sm text-ink placeholder:text-ink-dim focus:border-accent/60 focus:outline-none"
+            />
+          </div>
         </div>
+
+        {featured && <ProjectShowcase project={featured} />}
+        {rest.length > 0 && <ProjectGrid items={rest} />}
+        {!filtered.length && (
+          <div className="mt-16 flex flex-col items-center gap-4 py-20 text-center">
+            <SearchX className="h-10 w-10 text-ink-dim" aria-hidden="true" />
+            <p className="text-ink-soft">{t('projects.empty')}</p>
+          </div>
+        )}
+      </div>
     </main>
   );
 }
