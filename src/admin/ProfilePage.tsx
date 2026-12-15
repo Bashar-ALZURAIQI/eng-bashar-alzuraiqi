@@ -1,6 +1,7 @@
+import { validPhoto } from './photo';
 import { saveProfile, readProfile, translated, type Editable } from './profileData';
 import portrait from '@/assets/portrait.png';
-import { type FormEvent, useEffect, useState } from 'react';
+import { useRef, type FormEvent, useEffect, useState } from 'react';
 import { languages, type Language } from '../content/i18n';
 import { useLanguage } from '../providers/LanguageContext';
 import { Shell } from './Shell';
@@ -15,8 +16,29 @@ export function ProfilePage() {
   const [draft,setDraft] = useState<Editable>();
   const [original,setOriginal] = useState<Editable>();
   const [busy,setBusy] = useState(false);
-  const [message,setMessage] = useState<'saved'|'invalid'|'error'>();
-  const dirty = JSON.stringify(original)!==JSON.stringify(draft);
+  const [message,setMessage] = useState<'photo'|'saved'|'invalid'|'error'>();
+  const picker = useRef<HTMLInputElement>(null);
+  const [photo,setPhoto] = useState<File>();
+  const [preview,setPreview] = useState('');
+  const [checking,setChecking] = useState(false);
+  useEffect(()=>{
+    const url=photo ? URL.createObjectURL(photo) : '';
+    setPreview(url);
+    return ()=>{if(url) URL.revokeObjectURL(url);};
+  },[photo]);
+  async function choose(file: File) {
+    setChecking(true);
+    try {
+      if (!await validPhoto(file)) {
+        setMessage('photo');
+        return;
+      }
+      setPhoto(file);
+      setMessage(undefined);
+    } catch { setMessage('photo'); }
+    finally { setChecking(false); }
+  }
+  const dirty = !!photo || JSON.stringify(original)!==JSON.stringify(draft);
   useEffect(()=>{
     if (!dirty) return;
     function warn(event: BeforeUnloadEvent) {
@@ -29,7 +51,7 @@ export function ProfilePage() {
 
   async function save(event: FormEvent) {
     event.preventDefault();
-    if (!original || !draft || !dirty || busy) return;
+    if (!original || !draft || !dirty || busy || checking) return;
     const missing = languages.find(code=>translated.some(key=>!draft[key][code].trim())
       || draft.interests?.some(item=>!item[code].trim()));
     if (missing || !draft.name.trim() || !draft.shortName.trim()) {
@@ -40,7 +62,8 @@ export function ProfilePage() {
     setBusy(true);
     setMessage(undefined);
     try {
-      const saved = await saveProfile(original,draft);
+      const saved = await saveProfile(original,draft,photo);
+      setPhoto(undefined);
       setOriginal(saved);
       setDraft(saved);
       setMessage('saved');
@@ -68,9 +91,33 @@ export function ProfilePage() {
   return <Shell title={title}>
     <h1>{title}</h1>
     <form className="desk-box" noValidate onSubmit={save} onChange={()=>setMessage(undefined)}>
-      <fieldset disabled={busy} className="profile-editor">
+      <fieldset disabled={busy || checking} className="profile-editor">
+      {checking && <p role="status">…</p>}
       <h2>{t('Personal details','البيانات الشخصية','Kişisel bilgiler')}</h2>
-      <img className="w-32 h-32 object-contain rounded-xl" src={draft.portraitUrl==='bundled:portrait'?portrait:draft.portraitUrl} alt={draft.name}/>
+      <div className="flex flex-wrap items-center gap-4">
+        <img className="w-32 h-32 object-contain rounded-xl" src={preview || (draft.portraitUrl==='bundled:portrait'?portrait:draft.portraitUrl)} alt={draft.name}/>
+        <div className="grid gap-2 flex-1 min-w-[min(100%,14rem)]">
+          <div className="flex gap-2 flex-wrap">
+            <input hidden type="file" ref={picker} accept="image/jpeg,image/png,image/webp,image/avif"
+              onChange={e=>{
+                const selected=e.target.files?.[0];
+                e.target.value='';
+                if(selected) void choose(selected);
+              }}/>
+            <button type="button" className="action" onClick={()=>picker.current?.click()}>
+              {t('Change photo','تغيير الصورة','Fotoğrafı değiştir')}
+            </button>
+            <button type="button" className="action" onClick={()=>{
+              setPhoto(undefined);
+              setDraft({...draft,portraitUrl:'bundled:portrait'});
+              setMessage(undefined);
+            }}>{t('Restore original','استعادة الأصل','Orijinali geri yükle')}</button>
+          </div>
+          <p>JPEG · PNG · WebP · AVIF — 5 MiB</p>
+          <p>{t('Saving makes the photo public.','عند الحفظ تصبح الصورة متاحة للعامة.','Kaydedilen fotoğraf herkese açık olur.')}</p>
+          {message==='photo' && <p role="alert">{t('Choose a valid image up to 5 MiB.','اختر صورة صالحة بحجم لا يتجاوز 5 MiB.','En fazla 5 MiB geçerli bir görsel seç.')}</p>}
+        </div>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         {(['name','shortName'] as const).map(key=><label key={key}>{labels[key]}
           <input required name={key} dir="auto" value={draft[key]}
@@ -106,6 +153,7 @@ export function ProfilePage() {
         </button>
         <button type="button" className="action" disabled={!dirty || busy} onClick={()=>{
           setDraft(original);
+          setPhoto(undefined);
           setMessage(undefined);
         }}>{t('Cancel','إلغاء','İptal')}</button>
       </div>

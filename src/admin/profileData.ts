@@ -1,3 +1,4 @@
+import { uploadPhoto } from './photo';
 import type { Profile } from '../content/profile';
 import type { Localized } from '../content/i18n';
 import { client } from './session';
@@ -14,7 +15,7 @@ export async function readProfile() {
   return data;
 }
 
-export async function saveProfile(original: Editable, draft: Editable) {
+export async function saveProfile(original: Editable, draft: Editable, photo?: File) {
   if (!client) throw Error('Unavailable');
   const changes: Partial<Editable> = {};
   for (const key of Object.keys(draft) as (keyof Editable)[]) {
@@ -22,8 +23,17 @@ export async function saveProfile(original: Editable, draft: Editable) {
       Object.assign(changes,{[key]:draft[key]});
     }
   }
-  const {data,error} = await client.from('profile').update(changes)
+  const upload = photo ? await uploadPhoto(photo) : undefined;
+  if (upload) changes.portraitUrl=upload.url;
+  const {data,error,status} = await client.from('profile').update(changes)
     .eq('id','owner').eq('portraitUrl',original.portraitUrl).select(columns).single<Editable>();
-  if (error) throw error;
+  if (error) {
+    // Never delete after ambiguous transport failures or a possibly committed write.
+    if (upload && status>=400 && status<500) {
+      const current = await readProfile();
+      if (current.portraitUrl!==upload.url) await upload.discard();
+    }
+    throw error;
+  }
   return data;
 }
