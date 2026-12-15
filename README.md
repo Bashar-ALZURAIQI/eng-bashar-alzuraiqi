@@ -18,6 +18,10 @@ Use `/admin/login` directly. There is no public registration link. The public si
 
 The approved local origin is `http://127.0.0.1:5173`. Start with `npm run dev -- --host 127.0.0.1 --port 5173 --strictPort`. Do not substitute localhost or a different port during recovery.
 
+After password sign-in, choose **Set up authenticator** and scan the QR in your authenticator app or enter the manual key privately. Enter the six-digit code. On later visits supply a fresh code. Never capture the setup screen. The minimal workspace at `/admin` links to `/admin/security`, where the current password is required. Password changes sign you out and retain TOTP. If a session is too old, sign out and authenticate again before changing the password.
+
+If the authenticator is lost, follow the [manual owner recovery procedure](supabase/README.md#lost-authenticator). Password recovery does not remove MFA.
+
 ## Stack
 
 React 18, TypeScript, Vite, React Router, Tailwind CSS, Framer Motion and Lucide. Routes live in `src/App.tsx`, content in `src/content`, and language and theme state in `src/providers`.
