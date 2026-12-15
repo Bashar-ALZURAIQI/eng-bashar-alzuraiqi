@@ -29,7 +29,8 @@ function status(failed: boolean) {
 }
 
 const timer = window.setTimeout(() => status(false), 250);
-initializeContent()
-  .then(() => import('./mount'))
+const admin = /^\/admin(?:\/|$)/.test(location.pathname);
+const start = admin ? import('./admin/mount') : initializeContent().then(() => import('./mount'));
+start
   .catch(() => status(true))
   .finally(() => window.clearTimeout(timer));

@@ -1,0 +1,51 @@
+.access-page {
+  --hero-cyan: rgb(var(--c-accent));
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+  padding: 2rem 1rem;
+  background: radial-gradient(ellipse at 50% 32%, rgb(var(--c-accent) / .095), transparent 65%), rgb(var(--c-bg));
+}
+.access-panel {
+  position: relative;
+  width: min(100%, 28rem);
+  min-width: 0;
+  padding: clamp(1.25rem, 5vw, 2.4rem);
+  border-radius: 1.6rem;
+  border: 1px solid rgb(var(--c-accent) / .27);
+  background: linear-gradient(150deg, rgb(var(--c-accent) / .045), transparent 45%), rgb(var(--c-surface) / .97);
+  box-shadow: 0 20px 75px rgb(var(--c-accent) / .08);
+  color: rgb(var(--c-text));
+  font-size: .93rem;
+  overflow-wrap: anywhere;
+}
+.access-panel h1 { font-size: 1.65rem; font-weight: 700; margin: 1.6rem 0; text-align: center; }
+.access-panel form { display: grid; gap: 1.15rem; }
+.access-panel input, .access-panel select {
+  border-radius: .8rem;
+  border: 1px solid rgb(var(--c-line) / .3);
+  background: rgb(var(--c-bg));
+  color: inherit;
+}
+.access-panel label { display: block; margin-bottom: .4rem; }
+.access-panel input { width: 100%; padding: .78rem; font-size: 1rem; }
+.access-panel select { padding: .35rem .65rem; font-size: .85rem; max-width: 62%; }
+.access-panel :focus-visible { outline: 2px solid rgb(var(--c-accent)); outline-offset: 3px; }
+.access-panel a, .access-panel button { color: rgb(var(--c-accent)); font-weight: 600; }
+.theme-light .access-panel :is(a,button) { color: #03647b; }
+.access-panel .primary {
+  display: block;
+  text-align: center;
+  width: 100%;
+  padding: .86rem;
+  background: linear-gradient(110deg, #55edff, #5eafff);
+  color: #041625;
+  border-radius: .9rem;
+  box-shadow: 0 5px 26px #00d9ff1c;
+}
+.access-panel :disabled { opacity: .62; cursor: wait; }
+@media (prefers-reduced-motion: no-preference) {
+  .access-panel .primary { transition: box-shadow .25s, transform .25s; }
+  .access-panel .primary:hover { transform: translateY(-2px); box-shadow: 0 6px 24px #00d9ff36; }
+}
