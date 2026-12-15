@@ -12,6 +12,8 @@ const messages = {
   slug: ['Use lowercase a–z, numbers and single hyphens only.', 'استخدم أحرف a–z صغيرة وأرقامًا وشرطة واحدة بين الكلمات.', 'Küçük a–z harfleri, rakamlar ve tek tire kullanın.'],
   duplicate: ['This path is already used. Choose another.', 'المسار مستخدم. اختر مسارًا آخر.', 'Bu adres kullanımda. Başka bir adres seçin.'],
   cover: ['Choose a cover image.', 'اختر صورة الغلاف.', 'Kapak görseli seçin.'],
+  pdf: ['Choose a valid PDF up to 10 MiB.', 'اختر ملف PDF صالحًا حتى 10 MiB.', 'En fazla 10 MiB geçerli PDF seçin.'],
+  pdfLink: ['Use a public HTTPS link ending in .pdf.', 'استخدم رابط HTTPS عامًا ينتهي بـ .pdf.', '.pdf ile biten genel HTTPS bağlantısı girin.'],
   image: ['Choose a valid JPEG, PNG, WebP or AVIF up to 5 MiB.', 'اختر صورة JPEG أو PNG أو WebP أو AVIF صالحة حتى 5 MiB.', 'En fazla 5 MiB geçerli JPEG, PNG, WebP veya AVIF seçin.'],
   https: ['Enter a complete public HTTPS URL.', 'أدخل رابط HTTPS عامًا كاملًا.', 'Tam bir herkese açık HTTPS adresi girin.'],
   nested: ['Enter one URL without a second address inside it.', 'أدخل رابطًا واحدًا دون رابط آخر بداخله.', 'İç içe adresler yerine tek bir bağlantı girin.'],

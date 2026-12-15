@@ -8,6 +8,7 @@ export type Row = {
   title:Localized; issuer:Localized; description:Localized; year:string;
   issueDate:Localized|null; duration:Localized|null; image:string|null;
   credentialId:string|null; credentialUrl:string|null; verifyUrl:string|null;
+  documents:string[]; url:string|null;
   fileUrl:string|null; allowDownload:boolean; achievement_images:Picture[];
 };
 export type Catalog = { rows:Row[]; categories:Category[] };
@@ -20,6 +21,12 @@ export async function catalog():Promise<Catalog> {
     client.from('achievement_categories').select('*').neq('id','all').order('position').order('id').returns<Category[]>(),
   ]);
   if (achievements.error || categories.error) throw Error();
-  for (const row of achievements.data) row.achievement_images.sort((a,b)=>a.position-b.position);
+  const api=client;
+  await Promise.all(achievements.data.map(async row=>{
+    row.achievement_images.sort((a,b)=>a.position-b.position);
+    const result=await api.rpc('achievement_documents',{record_id:row.id});
+    if(result.error||!Array.isArray(result.data))throw Error();
+    row.documents=result.data;
+  }));
   return {rows:achievements.data,categories:categories.data};
 }
