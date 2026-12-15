@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '@/providers/LanguageContext';
 import { background, biography, milestones, spokenLanguages, technicalSkills } from '@/content/about';
-import { Reveal } from '@/components/Reveal';
+import type { ReactNode } from 'react';
 import './AboutPage.css';
 
 const groupIcon: Record<string, LucideIcon> = {
@@ -24,6 +24,30 @@ const groupIcon: Record<string, LucideIcon> = {
 };
 
 const backgroundIcons = { education: GraduationCap, experience: Briefcase, leadership: HeartHandshake };
+
+const entrance = { duration: 0.9, ease: [0.22, 1, 0.36, 1] as const };
+const hidden = { opacity: 0, y: 30 };
+const shown = { opacity: 1, y: 0 };
+
+function AboutReveal({ children, className, delay = 0 }: {
+  children: ReactNode;
+  className?: string;
+  delay?: number;
+}) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.div
+      className={className}
+      initial={reduce ? false : hidden}
+      animate={reduce ? shown : undefined}
+      whileInView={shown}
+      viewport={{ once: true }}
+      transition={reduce ? { duration: 0 } : { ...entrance, delay }}
+    >
+      {children}
+    </motion.div>
+  );
+}
 
 function SampleLabel() {
   const { t } = useLanguage();
@@ -55,7 +79,7 @@ function BackgroundGrid() {
   return (
     <div className="about-background grid items-start gap-5 md:grid-cols-2">
       {cards.map(({ id, icon: Icon, rows }, index) => (
-        <Reveal key={id} delay={(index % 2) * 0.06} className="min-w-0">
+        <AboutReveal key={id} delay={(index % 2) * 0.12} className="min-w-0">
           <section className="about-panel about-surface rounded-2xl p-5 sm:p-6">
             <div className="flex flex-wrap items-center gap-3">
               <span className="rounded-xl bg-accent/10 p-2 text-accent">
@@ -76,7 +100,7 @@ function BackgroundGrid() {
               ))}
             </ul>
           </section>
-        </Reveal>
+        </AboutReveal>
       ))}
     </div>
   );
@@ -86,17 +110,17 @@ function TechnicalSkills() {
   const { t, L } = useLanguage();
   return (
     <section className="about-skills mt-14">
-      <Reveal>
+      <AboutReveal>
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="text-2xl font-bold sm:text-3xl">{t('about.skills')}</h2>
           <SampleLabel />
         </div>
-      </Reveal>
+      </AboutReveal>
       <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {technicalSkills.map((group, index) => {
           const Icon = groupIcon[group.icon] ?? Code2;
           return (
-            <Reveal key={group.id} delay={index * 0.12} className="about-panel about-surface min-w-0 rounded-2xl p-5">
+            <AboutReveal key={group.id} delay={index * 0.12} className="about-panel about-surface min-w-0 rounded-2xl p-5">
               <h3 className="flex items-center gap-2 font-semibold">
                 <Icon className="h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
                 {L(group.label)}
@@ -108,7 +132,7 @@ function TechnicalSkills() {
                   </li>
                 ))}
               </ul>
-            </Reveal>
+            </AboutReveal>
           );
         })}
       </div>
@@ -121,9 +145,9 @@ function Timeline() {
   const reduce = useReducedMotion();
   return (
     <section className="about-journey mt-14">
-      <Reveal>
+      <AboutReveal>
         <h2 className="text-2xl font-bold sm:text-3xl">{t('about.timeline')}</h2>
-      </Reveal>
+      </AboutReveal>
       <ol className="relative mt-7 space-y-5 lg:space-y-2">
         {milestones.map((entry, index) => (
           <li key={entry.id} className="relative ps-8 lg:grid lg:grid-cols-2 lg:gap-20 lg:ps-0">
@@ -135,7 +159,7 @@ function Timeline() {
               transition={{ duration: 0.45 }}
               viewport={{ once: true }}
             />
-            <Reveal className={index % 2 ? 'lg:col-start-2' : 'lg:col-start-1 lg:text-end'} y={16}>
+            <AboutReveal className={index % 2 ? 'lg:col-start-2' : 'lg:col-start-1 lg:text-end'}>
               <article className="about-panel card-glow rounded-2xl border border-line bg-surface-900 p-5 sm:p-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-display font-bold text-accent">{entry.period}</span>
@@ -149,7 +173,7 @@ function Timeline() {
                     src={entry.image.src} alt={L(entry.image.alt)} loading="lazy" />
                 )}
               </article>
-            </Reveal>
+            </AboutReveal>
           </li>
         ))}
       </ol>
@@ -174,13 +198,13 @@ export function AboutPage() {
             </g>
           ))}
         </svg>
-        <Reveal className="relative mx-auto max-w-6xl px-5 sm:px-8">
+        <AboutReveal className="relative mx-auto max-w-6xl px-5 sm:px-8">
           <h1 className="flex items-center gap-4 text-4xl font-bold tracking-tight sm:text-5xl rtl:tracking-normal">{t('about.title')}</h1>
-        </Reveal>
+        </AboutReveal>
       </header>
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <section className="about-bio mb-7 sm:mb-9">
-          <Reveal className="rounded-3xl px-5 py-6 sm:px-9 sm:py-8 lg:px-12">
+          <AboutReveal className="rounded-3xl px-5 py-6 sm:px-9 sm:py-8 lg:px-12">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-2xl font-bold sm:text-3xl">{t('about.who')}</h2>
               <p className="flex items-center gap-2 text-sm text-ink-soft">
@@ -192,7 +216,7 @@ export function AboutPage() {
               <p className="text-lg leading-relaxed sm:text-xl sm:leading-relaxed">{L(biography.summary)}</p>
               {biography.extended && <p className="text-base leading-[1.8] text-ink-soft">{L(biography.extended)}</p>}
             </div>
-          </Reveal>
+          </AboutReveal>
         </section>
         <BackgroundGrid />
         <TechnicalSkills />
