@@ -16,7 +16,7 @@ import { useLanguage } from '@/providers/LanguageContext';
 import { profile } from '@/content/profile';
 import { projects } from '@/content/projects';
 import { skillGroups, education, experience, leadership } from '@/content/experience';
-import { achievements, achievementKindLabels } from '@/content/achievements';
+import { achievements, achievementCategories, achievementKindLabels } from '@/content/achievements';
 import { Reveal, StaggerGroup, StaggerItem, SectionBadge } from '@/components/Reveal';
 import { ProjectCard } from '@/components/ProjectCard';
 import { Hero } from '@/sections/Hero';
@@ -212,9 +212,10 @@ function JourneyHighlights() {
 
 function AchievementsHighlights() {
   const { t, L } = useLanguage();
-  const items = ['certificate', 'award', 'research'].flatMap((kind) =>
-    achievements.filter((item) => item.kind === kind).slice(0, 1)
-  );
+  const items = [...achievementCategories]
+    .sort((a, b) => a.order - b.order)
+    .flatMap(({ id }) => achievements.filter(item => item.kind === id).slice(0, 1))
+    .slice(0, 3);
   return (
     <section className="relative scroll-mt-20 py-8 sm:py-10">
       <div className="public-container">

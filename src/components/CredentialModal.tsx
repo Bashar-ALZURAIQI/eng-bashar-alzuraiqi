@@ -4,7 +4,7 @@ import {
   Calendar, ChevronLeft, ChevronRight, Clock, Download, ExternalLink, FileText,
   ImageOff, Landmark, Maximize2, Minimize2, ShieldCheck, X,
 } from 'lucide-react';
-import { achievementCategories, type GalleryPhoto, type Achievement } from '@/content/achievements';
+import { achievementCategories, galleryPhotos, type GalleryPhoto, type Achievement } from '@/content/achievements';
 import { useLanguage } from '@/providers/LanguageContext';
 
 function publicLink(value?: string, pdf = false) {
@@ -137,7 +137,7 @@ export function CredentialModal({ item, onClose }: { item: Achievement | Gallery
               </div>}
               {item.credentialId && <p className="mt-3 text-sm">{t('achievements.id')} <bdi>{item.credentialId}</bdi></p>}
               <p className="mt-4 leading-relaxed text-ink-soft">{L(item.description)}</p>
-              {item.isDemo && <p className="credential-sample mt-4">{t(item.kind === 'gallery' ? 'achievements.photoDemo' : 'achievements.demo')}</p>}
+              {item.isDemo && <p className="credential-sample mt-4">{t(galleryPhotos.some(photo => photo.id === item.id) ? 'achievements.photoDemo' : 'achievements.demo')}</p>}
               <CredentialActions item={item} />
             </div>
           )}

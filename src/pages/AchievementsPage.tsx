@@ -37,14 +37,15 @@ const pageSize = 6;
 
 export function AchievementsPage() {
   const { t, L } = useLanguage();
-  const [kind, setKind] = useState<string>('all');
+  // null selects photographs across several categories.
+  const [kind, setKind] = useState<string | null>('all');
   const [selected, setSelected] = useState<Achievement | GalleryPhoto | null>(null);
 
   const [query, setQuery] = useState('');
   const categories = [...achievementCategories].sort((a, b) => a.order - b.order);
   const term = searchText(query.trim());
   const [page, setPage] = useState(0);
-  function selectKind(value: string) {
+  function selectKind(value: string | null) {
     setKind(value);
     setPage(0);
   }
@@ -57,11 +58,11 @@ export function AchievementsPage() {
   }
 
   const matches = (item: Achievement | GalleryPhoto) =>
-    (kind === 'all' || item.kind === kind) &&
+    (kind === null || kind === 'all' || item.kind === kind) &&
     [item.title, item.issuer, item.description].some(field =>
       Object.values(field ?? {}).some(value => searchText(value).includes(term))
     );
-  const filtered = achievements.filter(matches);
+  const filtered = kind === null ? [] : achievements.filter(matches);
   const photos = galleryPhotos.filter(matches);
   const photoHeading = L(copy.photos).split(' ');
   const photoAccent = photoHeading.pop();
@@ -77,10 +78,10 @@ export function AchievementsPage() {
           <Reveal>
             <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
               <div role="group" aria-label={t('nav.achievements')} className="flex flex-wrap gap-1 rounded-3xl border border-accent/20">
-                {[{ id: 'all', label: null }, ...categories].map(({ id: key, label }) => (
+                {[{ id: 'all', label: null, icon: undefined }, ...categories].map(({ id: key, label, icon }) => (
                   <button key={key} type="button" className="achievement-filter rounded-full border border-transparent px-4 py-2 text-sm font-medium transition-colors hover:border-accent"
                     aria-pressed={kind === key} onClick={() => selectKind(key)}>
-                    {key === 'gallery' && <Images className="me-2 inline" size={16} aria-hidden="true" />}
+                    {icon === 'images' && <Images className="me-2 inline" size={16} aria-hidden="true" />}
                     {label ? L(label) : t('achievements.all')}
                   </button>
                 ))}
@@ -158,7 +159,9 @@ export function AchievementsPage() {
                 {kind === 'all' && (
                   <button className="photo-all flex items-center gap-2 rounded-full border border-accent/50 px-5 py-2 text-sm hover:bg-accent/10"
                     onClick={() => {
-                      selectKind('gallery');
+                      const ids = new Set(galleryPhotos.map(photo => photo.kind));
+                      selectKind(ids.size === 1 && !achievements.some(a => ids.has(a.kind))
+                        ? galleryPhotos[0].kind : null);
                       setQuery('');
                       requestAnimationFrame(() => {
                         const section = document.getElementById('photos');

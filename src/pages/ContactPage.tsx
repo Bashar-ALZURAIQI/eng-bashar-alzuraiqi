@@ -92,7 +92,7 @@ export function ContactPage() {
           <PanelTitle icon={Zap} title={L(copy.quick)} text={L(copy.choose)} />
           <div className="contact-shortcuts mt-5 grid grid-cols-2 gap-3 md:grid-cols-5">
             {subjects.map(item => {
-              const Icon = icons[item.id];
+              const Icon = icons[item.id] ?? Ellipsis;
               return (
                 <button type="button" key={item.id} aria-pressed={subject === item.id}
                   onClick={() => {
