@@ -256,7 +256,7 @@ export function AboutPage() {
       </header>
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
         <section className="about-bio mb-7 sm:mb-9">
-          <AboutReveal className="rounded-3xl px-5 py-6 sm:px-9 sm:py-8 lg:px-12">
+          <AboutReveal className="rounded-3xl px-5 py-6 sm:px-8 sm:py-7">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-2xl font-bold sm:text-3xl">{t('about.who')}</h2>
               <p className="flex items-center gap-2 text-sm text-ink-soft">
@@ -264,9 +264,9 @@ export function AboutPage() {
                 {L(biography.location)}
               </p>
             </div>
-            <div className="mt-5 max-w-[86ch] space-y-4">
-              <p className="text-lg leading-relaxed sm:text-xl sm:leading-relaxed">{L(biography.summary)}</p>
-              {biography.extended && <p className="text-base leading-[1.8] text-ink-soft">{L(biography.extended)}</p>}
+            <div className="mt-4 space-y-3 text-pretty">
+              <p className="text-lg leading-relaxed sm:text-[1.1875rem] sm:leading-relaxed">{L(biography.summary)}</p>
+              {biography.extended && <p className="text-base leading-7 text-ink-soft">{L(biography.extended)}</p>}
             </div>
           </AboutReveal>
         </section>
