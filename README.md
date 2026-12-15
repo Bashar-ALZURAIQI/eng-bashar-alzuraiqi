@@ -32,3 +32,11 @@ The timeline measures each marker after layout changes. Scroll down to check tha
 Edit the records in `src/content/projects.ts`. Keep IDs stable for detail links and supply English, Arabic and Turkish text. The first featured record matching the current category and search is highlighted. Other matches remain in the grid. Keep `isDemo` enabled for unverified examples.
 
 Use HTTPS for `demoUrl` and `repoUrl`, including the owner and repository path for source links. The detail page combines `screenshots` and `imageAlt` into a gallery. Add localized `features` and `publicDocs` only when available. Everything in this client bundle is public to site visitors, so omit restricted documents and private links.
+
+## Achievements
+
+Maintain the gallery in `src/content/achievements.ts`. Keep unique IDs and localized titles, issuers and descriptions. Leave `isDemo` enabled for sample records. Categories and counts come from the records. The gallery shows six results per page.
+
+Use `image` for the cover and `additionalImages` for other views. The preview falls back to `year` when a localized `issueDate` is absent. Supply `duration` and `credentialId` only if approved for display.
+
+Only include approved public destinations. Use `credentialUrl` for the credential, `verifyUrl` for verification and `url` for a document. Downloads need a PDF path in `fileUrl` and explicit `allowDownload: true`. Check the destination before adding it. Hiding a download button does not protect a file or URL included in the client bundle.
