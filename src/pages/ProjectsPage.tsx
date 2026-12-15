@@ -7,7 +7,7 @@ import { ProjectGrid } from '@/components/ProjectGrid';
 import { ProjectReveal } from '@/components/ProjectReveal';
 import './Projects.css';
 
-const icons = { engineering: Cpu, software: Monitor, ai: BrainCircuit, research: Microscope };
+const icons: Record<string, typeof Cpu> = { engineering: Cpu, software: Monitor, ai: BrainCircuit, research: Microscope };
 
 export function ProjectsPage() {
   const { t, L } = useLanguage();
@@ -56,7 +56,7 @@ export function ProjectsPage() {
         <div className="relative mb-7 flex flex-wrap items-center justify-between gap-4 border-t border-accent/10 pt-7">
           <div role="group" aria-label={t('nav.projects')} className="flex flex-wrap gap-2">
             {projectCategories.map((c) => {
-              const Icon = c.id === 'all' ? null : icons[c.id];
+              const Icon = c.id === 'all' ? null : Object.prototype.hasOwnProperty.call(icons,c.id) ? icons[c.id] : null;
               const active = category === c.id;
               return (
                 <button

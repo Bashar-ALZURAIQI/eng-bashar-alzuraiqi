@@ -1,7 +1,7 @@
 import { content } from '../data/content';
 import type { Localized } from './i18n';
 
-export type ProjectCategory = 'engineering' | 'software' | 'ai' | 'research';
+export type ProjectCategory = string;
 
 export interface ProjectSection {
   en: string;

@@ -1,3 +1,4 @@
+import { Categories } from './Categories';
 import { Trash2, FolderKanban } from 'lucide-react';
 import { write } from './save';
 import { Editor } from './Editor';
@@ -59,6 +60,7 @@ export function Projects() {
       <button className="action" onClick={refresh}><RefreshCw/>{t('Refresh','تحديث','Yenile')}</button>
       <a className="action visit" href={root+'/new'}><Plus/>{add}</a>
     </div>
+    {data&&<Categories data={data} refresh={refresh}/>}
     {notice&&<p role="status">{notice}</p>}
     {!data ? <p role="status">{error?t('Load failed. Refresh to retry.','تعذر التحميل. حاول التحديث.','Yüklenemedi. Yenileyin.'):'…'}</p> :
     <section className="desk-box project-list">
