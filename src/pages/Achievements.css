@@ -63,3 +63,5 @@
 @media (prefers-reduced-motion: reduce) {
   .achievements-page *, .credential-dialog * { transition: none; }
 }
+
+.photo-section { background: linear-gradient(155deg, rgb(var(--c-accent) / .065), transparent 70%); }

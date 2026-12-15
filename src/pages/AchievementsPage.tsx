@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import {
   ChevronLeft, ChevronRight, Landmark,
-  Images, Award, GraduationCap, Trophy, BookOpen, Users, Flag, Search,
+  ArrowRight, Images, Award, GraduationCap, Trophy, BookOpen, Users, Flag, Search,
   FlaskConical,
   Maximize2,
   type LucideIcon,
@@ -10,7 +10,7 @@ import { CredentialModal } from '@/components/CredentialModal';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useLanguage } from '@/providers/LanguageContext';
 import {
-  achievements,
+  achievements, galleryPhotos, type GalleryPhoto,
   type Achievement,
   achievementCategories,
   type AchievementCategory,
@@ -52,7 +52,7 @@ export function AchievementsPage() {
   const heading = t('achievements.heading').split(' ');
   const accent = heading.length > 1 ? heading.pop() : null;
   const [kind, setKind] = useState<string>('all');
-  const [selected, setSelected] = useState<Achievement | null>(null);
+  const [selected, setSelected] = useState<Achievement | GalleryPhoto | null>(null);
 
   const [query, setQuery] = useState('');
   const categories = [...achievementCategories].sort((a, b) => a.order - b.order);
@@ -70,12 +70,15 @@ export function AchievementsPage() {
     gallery?.scrollIntoView();
   }
 
-  const filtered = achievements.filter(item =>
+  const matches = (item: Achievement | GalleryPhoto) =>
     (kind === 'all' || item.kind === kind) &&
     [item.title, item.issuer, item.description].some(field =>
-      Object.values(field).some(value => searchText(value).includes(term))
-    )
-  );
+      Object.values(field ?? {}).some(value => searchText(value).includes(term))
+    );
+  const filtered = achievements.filter(matches);
+  const photos = galleryPhotos.filter(matches);
+  const photoHeading = t('achievements.photos').split(' ');
+  const photoAccent = photoHeading.pop();
 
   const pages = Math.ceil(filtered.length / pageSize);
   const visible = filtered.slice(page * pageSize, (page + 1) * pageSize);
@@ -122,10 +125,10 @@ export function AchievementsPage() {
               </div>
             </div>
           </Reveal>
-          <span className="sr-only" role="status">{filtered.length} {t('nav.achievements')}</span>
-          {!filtered.length && <p role="status" className="py-16 text-center text-ink-soft">{t('achievements.empty')}</p>}
+          <span className="sr-only" role="status">{filtered.length + photos.length} {t('nav.achievements')}</span>
+          {!filtered.length && !photos.length && <p role="status" className="py-16 text-center text-ink-soft">{t('achievements.empty')}</p>}
 
-          <div id="achievement-gallery" tabIndex={-1} className="mt-8 grid scroll-mt-28 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {!!visible.length && <div id="achievement-gallery" tabIndex={-1} className="mt-8 grid scroll-mt-28 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {visible.map((item, i) => {
               const category = categories.find(entry => entry.id === item.kind)!;
               const Icon = category.icon ? kindIcon[category.icon] : Award;
@@ -162,7 +165,7 @@ export function AchievementsPage() {
                 </Reveal>
               );
             })}
-          </div>
+          </div>}
           {pages > 1 && (
             <nav aria-label={t('achievements.pages')} className="achievement-pages mt-8 flex flex-wrap justify-center gap-2">
               <button disabled={!page} onClick={() => goToPage(page - 1)} aria-label={t('achievements.previous')}>
@@ -175,6 +178,48 @@ export function AchievementsPage() {
                 <ChevronRight size={18} className="rtl:rotate-180" />
               </button>
             </nav>
+          )}
+          {!!photos.length && (
+            <section id="photos" tabIndex={-1} className="photo-section mt-9 scroll-mt-28 rounded-3xl border border-accent/50 p-4 sm:p-6">
+              <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-4">
+                  <Images className="h-14 w-14 shrink-0 rounded-2xl bg-accent/10 p-3 text-accent" aria-hidden="true" />
+                  <div>
+                    <h2 className="text-2xl font-bold sm:text-3xl">{photoHeading.join(' ')} <span className="text-accent">{photoAccent}.</span></h2>
+                    <p className="mt-1 text-sm text-ink-soft">{t('achievements.photoIntro')}</p>
+                  </div>
+                </div>
+                {kind === 'all' && (
+                  <button className="photo-all flex items-center gap-2 rounded-full border border-accent/50 px-5 py-2 text-sm hover:bg-accent/10"
+                    onClick={() => {
+                      selectKind('gallery');
+                      setQuery('');
+                      requestAnimationFrame(() => {
+                        const section = document.getElementById('photos');
+                        section?.focus({ preventScroll: true });
+                        section?.scrollIntoView();
+                      });
+                    }}>
+                    {t('achievements.allPhotos')}<ArrowRight size={16} className="rtl:rotate-180" />
+                  </button>
+                )}
+              </div>
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {(kind === 'all' ? photos.slice(0, 3) : photos).map((item, i) => (
+                  <Reveal key={item.id} delay={(i % 3) * .1}>
+                    <button type="button" onClick={() => setSelected(item)} aria-haspopup="dialog"
+                      className="photo-card credential-card group flex h-full w-full flex-col overflow-hidden rounded-2xl text-start">
+                      <img className="aspect-video w-full object-cover" src={item.image} alt="" loading="lazy" />
+                      <span className="flex w-full flex-1 flex-col gap-2 p-4">
+                        <span className="font-bold text-accent">{L(item.title)}</span>
+                        <span className="text-sm text-ink-soft">{L(item.description)}</span>
+                        {item.isDemo && <span className="credential-sample mt-auto">{t('achievements.photoDemo')}</span>}
+                      </span>
+                    </button>
+                  </Reveal>
+                ))}
+              </div>
+            </section>
           )}
         </div>
       </main>

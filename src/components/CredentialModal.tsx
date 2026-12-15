@@ -4,7 +4,7 @@ import {
   Calendar, ChevronLeft, ChevronRight, Clock, Download, ExternalLink, FileText,
   ImageOff, Landmark, Maximize2, Minimize2, ShieldCheck, X,
 } from 'lucide-react';
-import { achievementKindLabels, type Achievement } from '@/content/achievements';
+import { achievementCategories, type GalleryPhoto, type Achievement } from '@/content/achievements';
 import { useLanguage } from '@/providers/LanguageContext';
 
 function publicLink(value?: string, pdf = false) {
@@ -21,7 +21,7 @@ function publicLink(value?: string, pdf = false) {
   }
 }
 
-function CredentialActions({ item }: { item: Achievement }) {
+function CredentialActions({ item }: { item: Achievement | GalleryPhoto }) {
   const { t } = useLanguage();
   const actions = [
     { url: publicLink(item.credentialUrl), label: 'view', Icon: ExternalLink },
@@ -43,13 +43,15 @@ function CredentialActions({ item }: { item: Achievement }) {
   );
 }
 
-export function CredentialModal({ item, onClose }: { item: Achievement; onClose: () => void }) {
+export function CredentialModal({ item, onClose }: { item: Achievement | GalleryPhoto; onClose: () => void }) {
   const { t, L } = useLanguage();
   const dialog = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState(0);
   const [large, setLarge] = useState(false);
   const reduce = useReducedMotion();
   const images = [...new Set([item.image, ...(item.additionalImages ?? [])].filter((src): src is string => !!src?.trim()))];
+  const category = achievementCategories.find(entry => entry.id === item.kind)!;
+  const caption = 'captions' in item && item.captions?.[images[index]];
   const title = L(item.title);
 
   useLayoutEffect(() => {
@@ -96,6 +98,7 @@ export function CredentialModal({ item, onClose }: { item: Achievement; onClose:
                 <ImageOff aria-hidden="true" />{t('achievements.noPreview')}
               </div>
             )}
+            {caption && <p className="mt-2 text-center text-sm text-ink-soft">{L(caption)}</p>}
             {images.length > 1 && !large && (
               <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
                 <button className="p-2 text-accent" aria-label={t('achievements.previous')}
@@ -119,19 +122,21 @@ export function CredentialModal({ item, onClose }: { item: Achievement; onClose:
           {!large && (
             <div className="min-w-0 md:py-5">
               <span className="inline-block rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-semibold text-accent">
-                {L(achievementKindLabels[item.kind])}
+                {L(category.singular ?? category.label)}
               </span>
               <h2 className="mt-4 text-2xl font-bold leading-snug">{title}</h2>
-              <p className="mt-3 flex items-center gap-2 text-sm font-semibold text-accent">
+              {item.issuer && <p className="mt-3 flex items-center gap-2 text-sm font-semibold text-accent">
                 <Landmark className="shrink-0" size={17} aria-hidden="true" />{L(item.issuer)}
-              </p>
-              <div className="mt-4 flex flex-wrap gap-4 text-sm">
-                <span className="flex items-center gap-2"><Calendar size={16} aria-hidden="true" />{item.issueDate ? L(item.issueDate) : item.year}</span>
+              </p>}
+              {'people' in item && !!item.people?.length && <p className="mt-3">{item.people.join(' · ')}</p>}
+              {'location' in item && item.location && <p className="mt-3">{L(item.location)}</p>}
+              {(item.issueDate || item.year || item.duration) && <div className="mt-4 flex flex-wrap gap-4 text-sm">
+                {(item.issueDate || item.year) && <span className="flex items-center gap-2"><Calendar size={16} aria-hidden="true" />{item.issueDate ? L(item.issueDate) : item.year}</span>}
                 {item.duration && <span className="flex items-center gap-2"><Clock size={16} aria-hidden="true" />{L(item.duration)}</span>}
-              </div>
+              </div>}
               {item.credentialId && <p className="mt-3 text-sm">{t('achievements.id')} <bdi>{item.credentialId}</bdi></p>}
               <p className="mt-4 leading-relaxed text-ink-soft">{L(item.description)}</p>
-              {item.isDemo && <p className="credential-sample mt-4">{t('achievements.demo')}</p>}
+              {item.isDemo && <p className="credential-sample mt-4">{t(item.kind === 'gallery' ? 'achievements.photoDemo' : 'achievements.demo')}</p>}
               <CredentialActions item={item} />
             </div>
           )}

@@ -175,7 +175,37 @@ export const achievements: Achievement[] = [
   },
 ];
 
-validateCategories(achievementCategories, achievements);
+export interface GalleryPhoto extends Omit<Achievement, 'issuer' | 'year' | 'image'> {
+  image: string;
+  issuer?: Localized;
+  year?: string;
+  people?: string[];
+  location?: Localized;
+  captions?: Record<string, Localized>;
+}
+
+const pexels = (id: number) => `https://images.pexels.com/photos/${id}/pexels-photo-${id}.jpeg?auto=compress&cs=tinysrgb&w=1200`;
+
+export const galleryPhotos: GalleryPhoto[] = [
+  {
+    id: 'demo-meeting', kind: 'gallery', isDemo: true, image: pexels(7688375),
+    title: { en: 'Professional Meeting', ar: 'لقاء مهني', tr: 'İş Toplantısı' },
+    description: { en: 'A team discussing a project in an office.', ar: 'فريق يناقش مشروعًا في المكتب.', tr: 'Ofiste bir projeyi tartışan ekip.' },
+  },
+  {
+    id: 'demo-conference', kind: 'gallery', isDemo: true, image: pexels(20173227),
+    title: { en: 'Academic Conference', ar: 'مؤتمر أكاديمي', tr: 'Akademik Konferans' },
+    description: { en: 'A conference audience in a lecture hall.', ar: 'حضور مؤتمر في قاعة محاضرات.', tr: 'Konferans salonundaki dinleyiciler.' },
+  },
+  {
+    id: 'demo-team', kind: 'gallery', isDemo: true, image: pexels(9242832),
+    additionalImages: [pexels(33373082)],
+    title: { en: 'Engineering Team Event', ar: 'فعالية فريق هندسي', tr: 'Mühendislik Ekibi Etkinliği' },
+    description: { en: 'A hands-on engineering workshop.', ar: 'ورشة عمل هندسية تطبيقية.', tr: 'Uygulamalı mühendislik atölyesi.' },
+  },
+];
+
+validateCategories(achievementCategories, [...achievements, ...galleryPhotos]);
 
 export const achievementKindLabels = Object.fromEntries(
   achievementCategories.map(category => [category.id, category.singular ?? category.label])
