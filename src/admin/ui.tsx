@@ -10,22 +10,11 @@ import './access.css';
 
 export function Panel({ title, children, landing = false }: { title: string; children: ReactNode; landing?: boolean }) {
   const t = useCopy();
-  const { lang, setLang } = useLanguage();
-  const { theme, setTheme } = useTheme();
   return <main className="access-page">
     <div aria-hidden="true" className="absolute inset-0"><HeroCircuits /></div>
     <section className="access-panel" aria-labelledby="access-title">
       <div className="flex justify-between gap-3 mb-8">
-        <select aria-label={t('Language','اللغة','Dil')} value={lang}
-          onChange={e => setLang(e.target.value as typeof lang)}>
-          {languages.map(l => <option key={l} value={l}>{l.toUpperCase()}</option>)}
-        </select>
-        <select aria-label={t('Theme','المظهر','Tema')} value={theme}
-          onChange={e => setTheme(e.target.value as typeof theme)}>
-          {themes.map((v,i) => <option key={v} value={v}>{[
-            t('Dark','داكن','Koyu'),t('Light','فاتح','Açık'),t('Midnight','منتصف الليل','Gece'),
-          ][i]}</option>)}
-        </select>
+        <Preferences />
       </div>
       <div className="flex justify-center"><Brand /></div>
       <h1 id="access-title">{title}</h1>
@@ -50,3 +39,21 @@ export function Password({ label, name, current = false }: { label: string; name
   </div>;
 }
 
+
+export function Preferences() {
+  const t = useCopy();
+  const { lang, setLang } = useLanguage();
+  const { theme, setTheme } = useTheme();
+  return <>
+    <select aria-label={t('Language','اللغة','Dil')} value={lang}
+      onChange={e => setLang(e.target.value as typeof lang)}>
+      {languages.map(l => <option key={l} value={l}>{l.toUpperCase()}</option>)}
+    </select>
+    <select aria-label={t('Theme','المظهر','Tema')} value={theme}
+      onChange={e => setTheme(e.target.value as typeof theme)}>
+      {themes.map((v,i) => <option key={v} value={v}>{[
+        t('Dark','داكن','Koyu'),t('Light','فاتح','Açık'),t('Midnight','منتصف الليل','Gece'),
+      ][i]}</option>)}
+    </select>
+  </>;
+}

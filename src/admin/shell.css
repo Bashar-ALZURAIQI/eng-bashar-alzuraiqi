@@ -1,0 +1,35 @@
+.desk {
+  --edge: 1px solid rgb(var(--c-line) / .16);
+  --panel: rgb(var(--c-surface));
+  --soft: rgb(var(--c-text-soft));
+  --tone: rgb(var(--c-accent));
+  display:flex;
+  min-height:100dvh;
+}
+.theme-light .desk { --tone:#006982 }
+.desk aside { display:none }
+@media(min-width:1024px){
+  .desk aside {display:block;width:16rem;flex:none;border-inline-end:var(--edge);background:var(--panel)}
+  .desk.compact aside {width:5rem}
+}
+.desk-nav {position:sticky;top:0;height:100dvh;overflow:auto;display:flex;flex-direction:column;padding:1rem;gap:.35rem}
+.desk-brand {display:grid;place-items:center;height:4rem;flex:none;margin-bottom:1rem}
+.desk-brand>span {width: min(13rem,63vw)}
+.desk-nav>:is(a,span),.desk .action {display:flex;gap:.8rem;align-items:center;padding:.7rem .85rem;border-radius:.75rem;min-height:44px;font-weight:500;font-size:.93rem}
+.desk-nav>span {color:var(--soft);opacity:.8}
+.desk-nav svg:not([role]),.desk :is(button,.action) svg {width:19px;height:19px;flex:none}
+.desk-divider {margin:1rem 0 .25rem;border-top:var(--edge);padding-inline:.75rem;padding-top:1rem;font-size:.8rem;color:var(--soft)}
+.desk dialog {margin:0;margin-inline-end:auto;background:var(--panel);color:inherit;width:min(20rem,95vw);max-height:none}
+.desk dialog::backdrop {background:#020812aa;backdrop-filter:blur(5px)}
+.desk dialog button {position:absolute;inset-inline-end:.25rem;top:.25rem;z-index:1}
+.desk header {display:flex;align-items:center;gap:.65rem;padding:.85rem clamp(.75rem,3vw,3rem);border-bottom:var(--edge);background:var(--panel)}
+.desk :is(header,dialog) button {width:42px;height:42px;place-items:center;border-radius:.65rem}
+.desk dialog button {display:grid}
+.desk select {border:var(--edge);background:var(--panel);border-radius:.65rem;padding:.5rem;font-size:.9rem;min-height:42px}
+.desk :is(a,button,select):focus-visible {outline:2px solid var(--tone);outline-offset:2px}
+.desk :is(a:hover,button:enabled:hover,[aria-current]) {color:var(--tone);background:rgb(var(--c-accent)/.1)}
+.desk main {max-width:88rem;margin:auto;padding:clamp(1rem,3vw,3rem);display:grid;grid-template-columns:minmax(0,1fr);gap:1.25rem}
+@media(prefers-reduced-motion:no-preference){
+  .desk aside {transition:width .2s ease}
+  .desk :is(a,button) {transition:background-color .18s,color .18s}
+}
