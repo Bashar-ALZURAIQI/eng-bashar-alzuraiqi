@@ -4,11 +4,13 @@ import { access, client, type Access } from './session';
 import { Panel, Password } from './ui';
 import { Factor } from './Factor';
 import { PasswordForm } from './PasswordForm';
+import { Projects } from './projects/Projects';
 import { ProfilePage } from './ProfilePage';
 import { Overview } from './Overview';
 
 // Only these destinations are valid after authentication.
-const destination = ['/admin/security', '/admin/profile'].includes(location.pathname) ? location.pathname : '/admin';
+const projectRoute = /^\/admin\/projects(?:\/new|\/[^/]+\/edit)?$/.test(location.pathname);
+const destination = projectRoute || ['/admin/security', '/admin/profile'].includes(location.pathname) ? location.pathname : '/admin';
 
 export function AccessPage() {
   const t = useCopy();
@@ -106,6 +108,7 @@ export function AccessPage() {
     </Panel>;
   }
   if (state === 'owner') {
+    if (projectRoute) return <Projects />;
     if (destination === '/admin/profile') return <ProfilePage />;
     return <Overview exit={exit} />;
   }

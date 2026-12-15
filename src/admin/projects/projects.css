@@ -1,0 +1,16 @@
+.project-tools {display:flex;gap:.6rem;align-items:center;flex-wrap:wrap}
+.project-tools > * {min-width:0;max-width:100%}
+.project-tools input {background:rgb(var(--c-bg));border:var(--edge);border-radius:.7rem;padding:.7rem;flex-basis:min(100%,14rem)}
+.project-list table {width:100%;text-align:start}
+.project-list :is(td,th) {padding:.9rem .45rem;border-top:var(--edge);text-align:start}
+.project-list th {color:var(--tone);font-weight:500}
+.project-list td:first-child {width:48%}
+.project-list .action {padding:.6rem;min-width:42px}
+@media(max-width:1150px) {
+  .project-list :is(table,tbody) {display:block}
+  .project-list thead {display:none}
+  .project-list tr {display:flex;flex-wrap:wrap;align-items:center;border-top:var(--edge);padding-block:1rem;gap:.75rem}
+  .project-list td {border:0;padding:0;max-width:100%}
+  .project-list td:first-child {width:100%}
+  .project-list td:last-child {margin-inline-start:auto}
+}

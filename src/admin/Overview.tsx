@@ -28,7 +28,7 @@ export function Overview({ exit }: { exit: ReactNode }) {
   const achievements = t('Achievements','الإنجازات','Başarılar');
   const refresh = t('Refresh data','تحديث البيانات','Verileri yenile');
   const actions = [
-    [FolderKanban,t('Add project','إضافة مشروع','Proje ekle')],
+
     [Award,t('Add achievement','إضافة إنجاز','Başarı ekle')],
     [Images,t('Add photo','إضافة صورة','Fotoğraf ekle')],
 
@@ -71,6 +71,7 @@ export function Overview({ exit }: { exit: ReactNode }) {
         <h2>{t('Quick actions','إجراءات سريعة','Hızlı işlemler')}</h2>
         <p className="my-3">{t('More tools coming soon','المزيد من الأدوات قريبًا','Diğer araçlar yakında')}</p>
         <div className="grid sm:grid-cols-2 gap-2">
+          <a className="action" href="/admin/projects/new"><FolderKanban/>{t('Add project','إضافة مشروع','Proje ekle')}</a>
           <a className="action" href="/admin/profile"><User/>{t('Edit profile','تعديل الملف','Profili düzenle')}</a>
           {actions.map(([Icon,label])=><button key={label} disabled className="action"><Icon/>{label}</button>)}
           <a className="action" href="/admin/security"><ShieldCheck/>{security}</a>
