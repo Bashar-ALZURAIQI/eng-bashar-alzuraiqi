@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, SearchX, ArrowRight, FlaskConical, Star } from 'lucide-react';
+import { Cpu, Monitor, BrainCircuit, Microscope, Search, SearchX, ArrowRight, FlaskConical, Star } from 'lucide-react';
 import { useLanguage } from '@/providers/LanguageContext';
 import { projects, projectCategories, type Project } from '@/content/projects';
 import { ProjectCard } from '@/components/ProjectCard';
 import { ProjectReveal } from '@/components/ProjectReveal';
 import './Projects.css';
 import { Reveal, StaggerGroup } from '@/components/Reveal';
+
+const icons = { engineering: Cpu, software: Monitor, ai: BrainCircuit, research: Microscope };
 
 function FeaturedShowcase({ project }: { project: Project }) {
   const { t, L } = useLanguage();
@@ -80,7 +82,7 @@ export function ProjectsPage() {
     });
   }, [category, query]);
 
-  const featured = projects.find((p) => p.featured);
+  const featured = filtered.find((p) => p.featured);
   const heading = t('projects.heading').split(' ');
   const accent = heading.length > 1 ? heading.pop() : null;
   const rest = filtered.filter((p) => p.id !== featured?.id);
@@ -107,31 +109,31 @@ export function ProjectsPage() {
         </ProjectReveal>
       </header>
       <div className="public-container">
-          {featured && category === 'all' && !query && <FeaturedShowcase project={featured} />}
-
-          <div className="mt-8 flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
-            <div role="tablist" aria-label={t('nav.projects')} className="flex flex-wrap gap-2">
+          <div className="relative mb-7 flex flex-wrap items-center justify-between gap-4 border-t border-accent/10 pt-7">
+            <div role="group" aria-label={t('nav.projects')} className="flex flex-wrap gap-2">
               {projectCategories.map((c) => {
+                const Icon = c.id === 'all' ? null : icons[c.id];
                 const active = category === c.id;
                 return (
                   <button
                     key={c.id}
-                    role="tab"
-                    aria-selected={active}
+                    type="button"
+                    aria-pressed={active}
                     onClick={() => setCategory(c.id)}
-                    className={`rounded-full px-4 py-2 text-sm font-medium transition-all ${
+                    className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
                       active
-                        ? 'bg-accent text-surface-950'
-                        : 'border border-line text-ink-soft hover:border-accent/50 hover:text-accent'
+                        ? 'border-accent bg-accent text-surface-950 shadow-[0_0_18px_rgb(var(--c-accent)/.22)]'
+                        : 'border-accent/20 text-ink-soft hover:border-accent/60 hover:text-accent'
                     }`}
                   >
-                    {L(c.label)}
+                    {Icon && <Icon size={16} aria-hidden="true" />}
+                    {c.id === 'ai' ? t('projects.ai') : L(c.label)}
                   </button>
                 );
               })}
             </div>
 
-            <div className="relative md:w-64">
+            <div className="relative w-full sm:w-72">
               <Search
                 className="pointer-events-none absolute start-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-dim"
                 aria-hidden="true"
@@ -147,13 +149,15 @@ export function ProjectsPage() {
             </div>
           </div>
 
-          {filtered.length > 0 ? (
+          {featured && <FeaturedShowcase project={featured} />}
+          {rest.length > 0 && (
             <StaggerGroup className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {(category === 'all' && !query && featured ? rest : filtered).map((p, i) => (
+              {rest.map((p, i) => (
                 <ProjectCard key={p.id} project={p} index={i} />
               ))}
             </StaggerGroup>
-          ) : (
+          )}
+          {!filtered.length && (
             <div className="mt-16 flex flex-col items-center gap-4 py-20 text-center">
               <SearchX className="h-10 w-10 text-ink-dim" aria-hidden="true" />
               <p className="text-ink-soft">{t('projects.empty')}</p>
