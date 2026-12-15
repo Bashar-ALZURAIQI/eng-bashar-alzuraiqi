@@ -197,7 +197,8 @@ function Timeline() {
   return (
     <section className="about-journey mt-14">
       <AboutReveal>
-        <h2 className="text-2xl font-bold sm:text-3xl">{t('about.timeline')}</h2>
+        <h2 className="text-3xl font-bold sm:text-4xl">{t('about.timeline')}</h2>
+        <p className="mt-2 text-ink-soft">{t('about.story')}</p>
       </AboutReveal>
       <div ref={track} className="about-track relative mt-7">
         <motion.span aria-hidden="true" className="about-progress" style={{ scaleY: reduce ? 1 : progress }} />
