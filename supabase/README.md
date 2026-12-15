@@ -7,11 +7,26 @@ again before remote work. There is no GitHub branching integration.
 ## Reproduction and tests
 
 1. Start a dedicated local Supabase instance with unused ports. Confirm the local database host before running SQL.
-2. On an empty local database apply the four files in migrations by filename, each in a transaction. The hosted baseline was applied through SQL Editor, not CLI migration tracking. Do not replay DDL on that project or blindly push pending migrations.
+2. On an empty local database apply migrations by filename, each in a transaction. The hosted Phase 07 baseline was applied through SQL Editor and reconciled in Phase 08. Never replay the baseline on that project or blindly push pending migrations.
 3. Run seed.sql in a transaction twice. It uses stable keys with ON CONFLICT DO NOTHING. Repeating it preserves edits, but can restore deleted baseline rows. Never use it as ongoing synchronization. Expected counts are 147 page strings, 6 projects, 5 credentials, 3 photos, 4 skill groups and 20 skills.
 4. Run each tests/*.sql inside BEGIN and ROLLBACK with stop-on-error enabled. The tests create temporary fixture rows in that transaction.
 5. Test the Data API with the local anonymous key and separately with a signed-in non-owner test account on the **local** instance. Read each table. Verify INSERT, UPDATE and DELETE fail with 42501. Check that clients cannot upload, replace or delete known fixtures in any bucket. Verify the private fixture cannot be downloaded and the two public fixtures can. Keep all elevated fixture setup outside Vite.
 6. For hosted reads configure the root .env.local from .env.example and restart Vite. Only the project URL and publishable key belong there. Confirm the project reference in network requests. Block a read and reload to check the error view. Unblock it and retry.
+
+## Phase 07 history reconciliation
+
+Before changing Auth, the hosted project had no schema_migrations table. The
+read-only tests/baseline07.sql matched the isolated Phase 07 instance across
+116 columns, 54 constraints, 20 indexes, 210 privilege checks, 16 policies and
+three buckets. Both client roles lacked auto-RLS function execution and private
+schema usage. This comparison is historical and will change with later migrations.
+
+The CLI generated applied records locally with migration repair. After a
+rollback-only rehearsal, SQL Editor recorded just those four metadata rows in
+supabase_migrations.schema_migrations with RLS. No application DDL or seed was
+replayed. The statement-array digests matched for versions 20261215000100,
+20261215000200, 20261215000300 and 20261215000400 (53, 28, 2 and 2 statements).
+Check the target and migration list before applying any subsequent migration.
 
 ## Data boundaries
 
