@@ -116,18 +116,18 @@ function TechnicalSkills() {
           <SampleLabel />
         </div>
       </AboutReveal>
-      <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-8 grid gap-x-6 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
         {technicalSkills.map((group, index) => {
           const Icon = groupIcon[group.icon] ?? Code2;
           return (
-            <AboutReveal key={group.id} delay={index * 0.12} className="about-panel about-surface min-w-0 rounded-2xl p-5">
-              <h3 className="flex items-center gap-2 font-semibold">
+            <AboutReveal key={group.id} delay={index * 0.12} className="about-skill-group min-w-0">
+              <h3 className="flex items-center gap-2 text-lg font-semibold">
                 <Icon className="h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
                 {L(group.label)}
               </h3>
-              <ul className="mt-4 flex flex-wrap gap-2">
+              <ul className="mt-3 space-y-1.5">
                 {group.skills.map(({ name, translation }) => (
-                  <li key={name} className="max-w-full rounded-lg bg-surface-800 px-2.5 py-1 text-[13px] leading-relaxed text-ink-soft">
+                  <li key={name} className="flex items-baseline gap-3 text-[15px] leading-relaxed text-ink-soft">
                     <bdi>{translation ? t(translation) : name}</bdi>
                   </li>
                 ))}
