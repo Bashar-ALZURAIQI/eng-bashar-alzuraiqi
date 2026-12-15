@@ -241,7 +241,7 @@ export function AboutPage() {
 
   return (
     <main className="about-page pb-16">
-      <header className="about-intro relative pb-8 pt-28 sm:pb-12 sm:pt-36">
+      <header className="about-intro relative pb-8 pt-28 sm:pb-12 sm:pt-40">
         <svg aria-hidden="true" viewBox="0 0 280 156" fill="none" stroke="currentColor"
           className="about-traces absolute bottom-0 end-0 w-[42%] max-w-xl text-accent/50 rtl:-scale-x-100">
           {['M280 21H200L165 56H120L80 96H20', 'M280 44H220L180 84H140L100 124'].map((d, i) => (
@@ -252,7 +252,7 @@ export function AboutPage() {
             </g>
           ))}
         </svg>
-        <AboutReveal className="relative mx-auto max-w-6xl px-5 sm:px-8">
+        <AboutReveal className="relative mx-auto max-w-[83rem] px-5 sm:px-8">
           <p className="about-kicker flex items-center gap-3 text-xs font-medium text-accent rtl:tracking-normal">{t('about.kicker')}</p>
           <h1 className="mt-2 font-bold tracking-tight rtl:tracking-normal">
             {title.join(' ')}<span className="text-accent">{accent && ' ' + accent}.</span>
@@ -260,9 +260,9 @@ export function AboutPage() {
           <p className="mt-2 text-sm text-ink-soft sm:text-lg">{t('about.focus')}</p>
         </AboutReveal>
       </header>
-      <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <section className="about-bio mb-7 sm:mb-9">
-          <AboutReveal className="rounded-3xl px-5 py-6 sm:px-8 sm:py-7">
+      <div className="mx-auto max-w-[83rem] px-5 sm:px-8">
+        <section className="about-bio mb-7 sm:mb-12">
+          <AboutReveal className="relative rounded-3xl px-5 py-6 sm:px-10 sm:py-7">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-2xl font-bold sm:text-3xl">{t('about.who')}</h2>
               <p className="flex items-center gap-2 text-sm text-ink-soft">
