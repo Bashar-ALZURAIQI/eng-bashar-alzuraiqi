@@ -12,16 +12,10 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useLanguage } from '@/providers/LanguageContext';
-import { profile } from '@/content/profile';
-import {
-  skillGroups,
-  education,
-  experience,
-  leadership,
-  journey,
-} from '@/content/experience';
+import { background, biography, spokenLanguages, technicalSkills } from '@/content/about';
+import { journey } from '@/content/experience';
 import { Reveal, SectionBadge } from '@/components/Reveal';
-import { PageHeader } from '@/sections/Hero';
+import './AboutPage.css';
 
 const groupIcon: Record<string, LucideIcon> = {
   code: Code2,
@@ -30,23 +24,96 @@ const groupIcon: Record<string, LucideIcon> = {
   tool: Wrench,
 };
 
-function BentoCell({
-  children,
-  className = '',
-  wide = false,
-  tall = false,
-}: {
-  children: React.ReactNode;
-  className?: string;
-  wide?: boolean;
-  tall?: boolean;
-}) {
+const backgroundIcons = { education: GraduationCap, experience: Briefcase, leadership: HeartHandshake };
+
+function SampleLabel() {
+  const { t } = useLanguage();
+  return <span className="about-sample">{t('about.demo')}</span>;
+}
+
+function BackgroundGrid() {
+  const { t, L } = useLanguage();
+  const cards = [
+    ...background.map(({ id, entries }) => ({
+      id,
+      icon: backgroundIcons[id],
+      rows: entries.map(entry => ({
+        id: entry.id,
+        title: L(entry.title),
+        detail: L(entry.place),
+        period: entry.period.replace('present', t('home.present')),
+      })),
+    })),
+    {
+      id: 'languages',
+      icon: Languages,
+      rows: spokenLanguages.map(({ label, level }) => ({
+        id: label, title: label, detail: L(level), period: '',
+      })),
+    },
+  ];
+
   return (
-    <div
-      className={`card-glow group relative overflow-hidden rounded-3xl border border-line bg-surface-900 p-6 transition-transform duration-300 hover:-translate-y-1 ${wide ? 'md:col-span-2' : ''} ${tall ? 'row-span-2' : ''} ${className}`}
-    >
-      {children}
+    <div className="about-background grid gap-5 md:grid-cols-2">
+      {cards.map(({ id, icon: Icon, rows }, index) => (
+        <Reveal key={id} delay={(index % 2) * 0.06} className="min-w-0">
+          <section className="about-panel card-glow h-full rounded-3xl border border-line bg-surface-900 p-5 sm:p-7">
+            <div className="flex flex-wrap items-center gap-3">
+              <span className="rounded-xl bg-accent/10 p-2.5 text-accent">
+                <Icon className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <h2 className="text-lg font-semibold">{t('about.' + id)}</h2>
+              <SampleLabel />
+            </div>
+            <ul className="mt-4 divide-y divide-line">
+              {rows.map(row => (
+                <li key={row.id} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 py-3 last:pb-0">
+                  <div className="min-w-0 flex-1 basis-40">
+                    <p className="font-medium"><bdi>{row.title}</bdi></p>
+                    {row.period && <p className="mt-1 text-sm text-ink-soft">{row.detail}</p>}
+                  </div>
+                  <span className="text-sm text-ink-soft">{row.period || row.detail}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </Reveal>
+      ))}
     </div>
+  );
+}
+
+function TechnicalSkills() {
+  const { t, L } = useLanguage();
+  return (
+    <section className="about-skills mt-14">
+      <Reveal>
+        <div className="flex flex-wrap items-center gap-3">
+          <h2 className="text-2xl font-bold sm:text-3xl">{t('about.skills')}</h2>
+          <SampleLabel />
+        </div>
+      </Reveal>
+      <Reveal className="mt-6 grid gap-7 rounded-3xl border border-line bg-surface-900 p-5 sm:grid-cols-2 sm:p-7 lg:grid-cols-4">
+        {technicalSkills.map(group => {
+          const Icon = groupIcon[group.icon] ?? Code2;
+          return (
+            <div key={group.id}>
+              <h3 className="flex items-center gap-2 font-semibold">
+                <Icon className="h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
+                {L(group.label)}
+              </h3>
+              <ul className="mt-4 flex flex-wrap gap-2">
+                {group.skills.map(({ name, translation }) => (
+                  <li key={name} className="rounded-lg border border-line bg-surface-800 px-2.5 py-1 text-sm text-ink-soft">
+                    <bdi>{translation ? t(translation) : name}</bdi>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+      </Reveal>
+    </section>
   );
 }
 
@@ -97,159 +164,41 @@ function Timeline() {
 
 export function AboutPage() {
   const { t, L } = useLanguage();
-  const spokenLanguages = [
-    { label: 'العربية', level: { en: 'Native', ar: 'اللغة الأم', tr: 'Ana dil' } },
-    { label: 'English', level: { en: 'Professional', ar: 'احترافي', tr: 'Profesyonel' } },
-    { label: 'Türkçe', level: { en: 'Conversational', ar: 'محادثة', tr: 'Konuşma' } },
-  ];
+
 
   return (
     <>
-      <PageHeader badge={t('about.preview.badge')} title={t('about.title')} />
-      <main className="pb-24">
+      <main className="about-page pb-16">
+        <header className="about-intro relative overflow-hidden border-b border-line pb-8 pt-32 sm:pb-10 sm:pt-36">
+          <svg aria-hidden="true" viewBox="0 0 500 150" fill="none" stroke="currentColor"
+            className="absolute bottom-0 end-0 w-[55%] max-w-xl text-accent/35 rtl:-scale-x-100">
+            <path d="M500 24H338l-62 62H94l-54 54H0M500 54H368l-52 52H191l-44 44M500 85H397l-34 34h-94l-31 31" />
+            {[[276,86],[191,106],[397,85]].map(([x,y]) => (
+              <circle key={x} cx={x} cy={y} r="4" className="fill-accent" />
+            ))}
+          </svg>
+          <Reveal className="relative mx-auto max-w-6xl px-5 sm:px-8">
+            <h1 className="text-4xl font-bold sm:text-5xl">{t('about.title')}</h1>
+          </Reveal>
+        </header>
         <div className="mx-auto max-w-6xl px-5 sm:px-8">
-          {/* Bento grid */}
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {/* Bio — wide cell */}
-            <Reveal className="md:col-span-2 lg:col-span-2">
-              <BentoCell wide>
-                <SectionBadge>{t('about.preview.badge')}</SectionBadge>
-                <p className="mt-4 text-base leading-[1.75] text-ink-soft sm:text-lg">
-                  {L(profile.aboutExtended)}
+          <section className="py-10 sm:py-12">
+            <Reveal className="grid gap-6 lg:grid-cols-[1fr_3fr]">
+              <div>
+                <h2 className="text-2xl font-bold sm:text-3xl">{t('about.who')}</h2>
+                <p className="mt-3 flex items-center gap-2 text-sm text-ink-soft">
+                  <MapPin className="h-4 w-4 text-accent" aria-hidden="true" />
+                  {L(biography.location)}
                 </p>
-                <div className="mt-5 flex flex-wrap items-center gap-4 text-sm text-ink-dim">
-                  <span className="inline-flex items-center gap-1.5">
-                    <MapPin className="h-4 w-4 text-accent" aria-hidden="true" />
-                    {L(profile.location)}
-                  </span>
-                </div>
-              </BentoCell>
+              </div>
+              <div className="space-y-4 border-s-2 border-accent/40 ps-5 sm:ps-7">
+                <p className="text-lg leading-relaxed sm:text-xl sm:leading-relaxed">{L(biography.summary)}</p>
+                {biography.extended && <p className="text-base leading-7 text-ink-soft">{L(biography.extended)}</p>}
+              </div>
             </Reveal>
-
-            {/* Languages */}
-            <Reveal delay={0.08}>
-              <BentoCell>
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-secondary/10 text-secondary">
-                  <Languages className="h-5 w-5" aria-hidden="true" />
-                </div>
-                <h3 className="mt-4 font-display font-semibold">{t('lang.label')}</h3>
-                <ul className="mt-3 space-y-2.5">
-                  {spokenLanguages.map((l) => (
-                    <li key={l.label} className="flex items-center justify-between text-sm">
-                      <span className="font-medium text-ink-soft">{l.label}</span>
-                      <span className="text-xs text-ink-dim">{L(l.level)}</span>
-                    </li>
-                  ))}
-                </ul>
-              </BentoCell>
-            </Reveal>
-
-            {/* Skills */}
-            <Reveal delay={0.12}>
-              <BentoCell>
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/10 text-accent">
-                  <Code2 className="h-5 w-5" aria-hidden="true" />
-                </div>
-                <h3 className="mt-4 font-display font-semibold">{t('about.skills')}</h3>
-                <div className="mt-3 flex flex-wrap gap-1.5">
-                  {skillGroups.flatMap((g) => g.skills.slice(0, 3)).map((s) => (
-                    <span
-                      key={s}
-                      className="rounded-full bg-surface-800 px-2.5 py-1 text-[11px] font-medium text-ink-soft"
-                    >
-                      {s}
-                    </span>
-                  ))}
-                </div>
-              </BentoCell>
-            </Reveal>
-
-            {/* Education compact */}
-            <Reveal delay={0.16}>
-              <BentoCell>
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-accent/10 text-accent">
-                  <GraduationCap className="h-5 w-5" aria-hidden="true" />
-                </div>
-                <h3 className="mt-4 font-display font-semibold">{t('about.education')}</h3>
-                <ul className="mt-3 space-y-3">
-                  {education.map((e) => (
-                    <li key={e.id}>
-                      <p className="text-sm font-semibold leading-snug text-ink">{L(e.degree)}</p>
-                      <p className="text-xs text-ink-dim">
-                        {e.period} · {L(e.school)}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              </BentoCell>
-            </Reveal>
-
-            {/* Experience compact */}
-            <Reveal delay={0.2}>
-              <BentoCell>
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-secondary/10 text-secondary">
-                  <Briefcase className="h-5 w-5" aria-hidden="true" />
-                </div>
-                <h3 className="mt-4 font-display font-semibold">{t('about.experience')}</h3>
-                <ul className="mt-3 space-y-3">
-                  {experience.slice(0, 2).map((e) => (
-                    <li key={e.id}>
-                      <p className="text-sm font-semibold leading-snug text-ink">{L(e.title)}</p>
-                      <p className="text-xs text-ink-dim">{e.period}</p>
-                    </li>
-                  ))}
-                </ul>
-              </BentoCell>
-            </Reveal>
-
-            {/* Leadership */}
-            <Reveal delay={0.24} className="md:col-span-2 lg:col-span-1">
-              <BentoCell>
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-violet2/10 text-violet2">
-                  <HeartHandshake className="h-5 w-5" aria-hidden="true" />
-                </div>
-                <h3 className="mt-4 font-display font-semibold">{t('about.leadership')}</h3>
-                <ul className="mt-3 space-y-3">
-                  {leadership.map((l) => (
-                    <li key={l.id}>
-                      <p className="text-sm font-semibold leading-snug text-ink">{L(l.role)}</p>
-                      <p className="text-xs text-ink-dim">
-                        {l.period} · {L(l.org)}
-                      </p>
-                    </li>
-                  ))}
-                </ul>
-              </BentoCell>
-            </Reveal>
-
-            {/* Skill groups with icons — wide bottom cell */}
-            <Reveal delay={0.28} className="md:col-span-2 lg:col-span-3">
-              <BentoCell wide>
-                <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                  {skillGroups.map((group) => {
-                    const Icon = groupIcon[group.icon] ?? Code2;
-                    return (
-                      <div key={group.id}>
-                        <div className="flex items-center gap-2.5">
-                          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent/10 text-accent">
-                            <Icon className="h-4 w-4" aria-hidden="true" />
-                          </span>
-                          <h4 className="font-display text-sm font-semibold">{L(group.label)}</h4>
-                        </div>
-                        <ul className="mt-3 space-y-1">
-                          {group.skills.map((s) => (
-                            <li key={s} className="text-xs text-ink-soft">
-                              {s}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    );
-                  })}
-                </div>
-              </BentoCell>
-            </Reveal>
-          </div>
+          </section>
+          <BackgroundGrid />
+          <TechnicalSkills />
 
           {/* Timeline */}
           <section className="py-20">

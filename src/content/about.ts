@@ -1,0 +1,45 @@
+import { education, experience, leadership, skillGroups } from './experience';
+import { profile } from './profile';
+import type { Localized } from './i18n';
+
+export const biography = {
+  summary: profile.about,
+  extended: profile.aboutExtended,
+  location: profile.location,
+};
+
+export const spokenLanguages: { label: string; level: Localized }[] = [
+  { label: 'العربية', level: { en: 'Native', ar: 'اللغة الأم', tr: 'Ana dil' } },
+  { label: 'English', level: { en: 'Professional', ar: 'احترافي', tr: 'Profesyonel' } },
+  { label: 'Türkçe', level: { en: 'Conversational', ar: 'محادثة', tr: 'Konuşma' } },
+];
+
+export const background = [
+  {
+    id: 'education',
+    entries: education.map(({ id, degree, school, period }) => ({ id, title: degree, place: school, period })),
+  },
+  {
+    id: 'experience',
+    entries: experience.filter(entry => entry.kind === 'experience'),
+  },
+  {
+    id: 'leadership',
+    entries: [
+      ...leadership.map(({ id, role, org, period }) => ({ id, title: role, place: org, period })),
+      ...experience.filter(entry => entry.kind === 'activity'),
+    ],
+  },
+] as const;
+
+const skillTranslations: Record<string, string> = {
+  'NLP fundamentals': 'home.nlp',
+  'Model evaluation': 'home.model',
+  'Docker basics': 'home.docker',
+  'PCB basics': 'about.pcb',
+};
+
+export const technicalSkills = skillGroups.map(group => ({
+  ...group,
+  skills: group.skills.map(name => ({ name, translation: skillTranslations[name] })),
+}));
