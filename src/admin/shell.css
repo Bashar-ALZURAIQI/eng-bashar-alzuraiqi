@@ -33,3 +33,10 @@
   .desk aside {transition:width .2s ease}
   .desk :is(a,button) {transition:background-color .18s,color .18s}
 }
+.desk.compact aside .desk-nav>:is(a,span) {justify-content:center;padding-inline:0}
+.desk dialog .desk-brand {margin-top:1rem}
+.desk dialog .desk-nav {position:static}
+@media(max-width:359px){
+  .desk header {gap:.3rem;padding-inline:.5rem}
+  .desk select {padding-inline:.25rem}
+}

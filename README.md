@@ -18,7 +18,7 @@ Use `/admin/login` directly. There is no public registration link. The public si
 
 The approved local origin is `http://127.0.0.1:5173`. Start with `npm run dev -- --host 127.0.0.1 --port 5173 --strictPort`. Do not substitute localhost or a different port during recovery.
 
-After password sign-in, choose **Set up authenticator** and scan the QR in your authenticator app or enter the manual key privately. Enter the six-digit code. On later visits supply a fresh code. Never capture the setup screen. The minimal workspace at `/admin` links to `/admin/security`, where the current password is required. Password changes sign you out and retain TOTP. If a session is too old, sign out and authenticate again before changing the password.
+After password sign-in, choose **Set up authenticator** and scan the QR in your authenticator app or enter the manual key privately. Enter the six-digit code. On later visits supply a fresh code. Never capture the setup screen. The owner overview at `/admin` links to `/admin/security`, where the current password is required. Password changes sign you out and retain TOTP. If a session is too old, sign out and authenticate again before changing the password.
 
 If the authenticator is lost, follow the [manual owner recovery procedure](supabase/README.md#lost-authenticator). Password recovery does not remove MFA.
 
@@ -64,3 +64,9 @@ Only include approved public destinations. Use `credentialUrl` for the credentia
 Use the shared `.public-container` with an 83rem maximum including responsive padding. Keep the homepage hero and navbar on their dedicated layouts. `src/content/publicPages.ts` holds localized Achievements and Contact copy and subject IDs for future editing. Interface labels live in `src/content/ui.ts`. These are static data sources with no sign-in, editing controls or persistence.
 
 Contact shortcuts select a subject and focus the message. Open Email Draft validates the fields and opens an encoded `mailto:` URI using the address in `src/content/profile.ts`. The visitor reviews and sends from their own mail client. The site does not send, store or confirm delivery. If no email handler is configured, copy the address instead.
+
+### Owner overview (Phase 09.0)
+
+After owner verification and MFA, use the sidebar or mobile menu to switch between Overview, Security and the public site. Escape closes the menu. Language and theme preferences follow the public site.
+
+Refresh reads visible rows from Supabase. Gallery entries are counted separately from achievements. The preview follows display order because these tables have no creation timestamp. Demo entries retain their labels. Connection status reflects the last read. Recovery availability describes the existing recovery flow, not a live email delivery test. Editing controls are intentionally disabled.
