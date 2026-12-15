@@ -1,3 +1,4 @@
+import { Achievements } from './achievements/Achievements';
 import { useFormFields } from '../forms/useFormFields';
 import { FieldLabel } from '../forms/FieldLabel';
 import { useCopy } from './useCopy';
@@ -12,7 +13,8 @@ import { Overview } from './Overview';
 
 // Only these destinations are valid after authentication.
 const projectRoute = /^\/admin\/projects(?:\/new|\/[^/]+\/edit)?$/.test(location.pathname);
-const destination = projectRoute || ['/admin/security', '/admin/profile'].includes(location.pathname) ? location.pathname : '/admin';
+const achievementRoute = location.pathname==='/admin/achievements';
+const destination = achievementRoute || projectRoute || ['/admin/security', '/admin/profile'].includes(location.pathname) ? location.pathname : '/admin';
 
 export function AccessPage() {
   const t = useCopy();
@@ -36,7 +38,7 @@ export function AccessPage() {
       }
       // A transient verification failure must lock the UI without losing editor state.
       setState(previous=>result==='unavailable' && (previous==='owner'||previous==='locked')
-        && (projectRoute||destination==='/admin/profile') ? 'locked' : result);
+        && (achievementRoute||projectRoute||destination==='/admin/profile') ? 'locked' : result);
     }
     void verify();
     const listener = client?.auth.onAuthStateChange(event => {
@@ -116,9 +118,9 @@ export function AccessPage() {
       <div className="grid gap-4 text-center mt-6"><a href="/admin">{workspace}</a>{exit}</div>
     </Panel>;
   }
-  if ((state==='owner'||state==='locked') && (projectRoute||destination==='/admin/profile')) {
+  if ((state==='owner'||state==='locked') && (achievementRoute||projectRoute||destination==='/admin/profile')) {
     return <>
-      <div hidden={state==='locked'}>{projectRoute?<Projects/>:<ProfilePage/>}</div>
+      <div hidden={state==='locked'}>{achievementRoute?<Achievements/>:projectRoute?<Projects/>:<ProfilePage/>}</div>
       {state==='locked'&&<Panel title={title}>
         <p role="alert">{t('Session verification unavailable. Edits are paused.',
           'تعذر التحقق من الجلسة. أُوقف التحرير مؤقتًا.','Oturum doğrulanamadı. Düzenleme duraklatıldı.')}</p>

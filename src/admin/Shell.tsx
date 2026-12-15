@@ -13,13 +13,13 @@ export function Shell({ children, title }: { children: ReactNode; title?: string
   const menu = t('Navigation','التنقل','Gezinme');
   const soon = t('Coming soon','قريبًا','Yakında');
   const profile = t('Profile','الملف الشخصي','Profil');
+  const achievements=t('Achievements','الإنجازات','Başarılar');
   const projects = t('Projects','المشاريع','Projeler');
   const planned = [
 
     [House,t('Home content','محتوى الرئيسية','Ana sayfa')],
     [BookOpen,t('About','من أنا','Hakkımda')],
 
-    [Award,t('Achievements','الإنجازات','Başarılar')],
     [Mail,t('Contact','التواصل','İletişim')],
     [Images,t('Media','الوسائط','Medya')],
   ] as const;
@@ -37,6 +37,9 @@ export function Shell({ children, title }: { children: ReactNode; title?: string
       </a>
       <a href="/admin/projects" title={projects} aria-label={projects} aria-current={title===projects?'page':undefined}>
         <FolderKanban/>{!small && projects}
+      </a>
+      <a href="/admin/achievements" title={achievements} aria-label={achievements} aria-current={title===achievements?'page':undefined}>
+        <Award/>{!small && achievements}
       </a>
       <a href="/admin/security" title={security} aria-label={security}><ShieldCheck/>{!small && security}</a>
       <div className="desk-divider">{!small && soon}</div>

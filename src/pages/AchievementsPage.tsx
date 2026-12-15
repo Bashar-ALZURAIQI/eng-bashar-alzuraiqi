@@ -39,7 +39,7 @@ export function AchievementsPage() {
   const { t, L } = useLanguage();
   // null selects photographs across several categories.
   const [kind, setKind] = useState<string | null>('all');
-  const [selected, setSelected] = useState<Achievement | GalleryPhoto | null>(null);
+  const [selected, setSelected] = useState<Achievement | GalleryPhoto | null>(()=>achievements.find(a=>a.id===new URLSearchParams(location.search).get("achievement"))??null);
 
   const [query, setQuery] = useState('');
   const categories = [...achievementCategories].sort((a, b) => a.order - b.order);
@@ -200,7 +200,7 @@ export function AchievementsPage() {
       </main>
 
       <AnimatePresence>
-        {selected && <CredentialModal item={selected} onClose={() => setSelected(null)} />}
+        {selected && <CredentialModal item={selected} onClose={() => {setSelected(null); const url=new URL(location.href);url.searchParams.delete("achievement");history.replaceState(history.state,"",url);}} />}
       </AnimatePresence>
     </>
   );
