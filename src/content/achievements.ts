@@ -1,10 +1,52 @@
 import type { Localized } from './i18n';
 
-export type AchievementKind = 'certificate' | 'training' | 'award' | 'research' | 'publication' | 'conference' | 'leadership';
+export interface AchievementCategory {
+  id: string;
+  slug: string;
+  label: Localized;
+  singular?: Localized;
+  icon?: 'certificate' | 'trophy' | 'research' | 'images' | 'flag' | 'users' | 'book' | 'training';
+  order: number;
+}
+
+export const achievementCategories: AchievementCategory[] = [
+  {
+    id: 'certificate', slug: 'certificates', icon: 'certificate', order: 10,
+    label: { en: 'Certificates', ar: 'الشهادات', tr: 'Sertifikalar' },
+    singular: { en: 'Certificate', ar: 'شهادة', tr: 'Sertifika' },
+  },
+  {
+    id: 'award', slug: 'awards', icon: 'trophy', order: 20,
+    label: { en: 'Awards', ar: 'الجوائز', tr: 'Ödüller' },
+    singular: { en: 'Award', ar: 'جائزة', tr: 'Ödül' },
+  },
+  {
+    id: 'research', slug: 'research', icon: 'research', order: 30,
+    label: { en: 'Research', ar: 'الأبحاث', tr: 'Araştırma' },
+    singular: { en: 'Research', ar: 'بحث', tr: 'Araştırma' },
+  },
+  {
+    id: 'gallery', slug: 'gallery', icon: 'images', order: 40,
+    label: { en: 'Gallery', ar: 'المعرض', tr: 'Galeri' },
+  },
+];
+
+export function validateCategories(categories: AchievementCategory[], records: { kind: string }[]) {
+  const ids = new Set<string>(['all']);
+  const slugs = new Set<string>();
+  for (const { id, slug } of categories) {
+    if (!id.trim() || !slug.trim() || ids.has(id) || slugs.has(slug)) throw new Error('Invalid achievement category: ' + id);
+    ids.add(id);
+    slugs.add(slug);
+  }
+  for (const { kind } of records) {
+    if (kind === 'all' || !ids.has(kind)) throw new Error('Reassign or remove records before deleting category: ' + kind);
+  }
+}
 
 export interface Achievement {
   id: string;
-  kind: AchievementKind;
+  kind: string; // Stable achievement category ID.
   title: Localized;
   issuer: Localized;
   year: string;
@@ -133,12 +175,8 @@ export const achievements: Achievement[] = [
   },
 ];
 
-export const achievementKindLabels: Record<AchievementKind, Localized> = {
-  certificate: { en: 'Certificate', ar: 'شهادة', tr: 'Sertifika' },
-  training: { en: 'Training', ar: 'تدريب', tr: 'Eğitim' },
-  award: { en: 'Award', ar: 'جائزة', tr: 'Ödül' },
-  research: { en: 'Research', ar: 'بحث', tr: 'Araştırma' },
-  publication: { en: 'Publication', ar: 'منشور', tr: 'Yayın' },
-  leadership: { en: 'Leadership', ar: 'قيادة', tr: 'Liderlik' },
-  conference: { en: 'Conference', ar: 'مؤتمر', tr: 'Konferans' },
-};
+validateCategories(achievementCategories, achievements);
+
+export const achievementKindLabels = Object.fromEntries(
+  achievementCategories.map(category => [category.id, category.singular ?? category.label])
+);

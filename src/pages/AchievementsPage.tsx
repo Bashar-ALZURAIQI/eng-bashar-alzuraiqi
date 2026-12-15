@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import {
   ChevronLeft, ChevronRight, Landmark,
-  Award, GraduationCap, Trophy, BookOpen, Users, Flag, Search,
+  Images, Award, GraduationCap, Trophy, BookOpen, Users, Flag, Search,
   FlaskConical,
   Maximize2,
   type LucideIcon,
@@ -11,32 +11,26 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useLanguage } from '@/providers/LanguageContext';
 import {
   achievements,
-  achievementKindLabels,
   type Achievement,
-  type AchievementKind,
+  achievementCategories,
+  type AchievementCategory,
 } from '@/content/achievements';
 import './Achievements.css';
 
-const kindIcon: Record<AchievementKind, LucideIcon> = {
+const kindIcon: Record<NonNullable<AchievementCategory['icon']>, LucideIcon> = {
   certificate: Award,
   training: GraduationCap,
-  award: Trophy,
+  trophy: Trophy,
   research: FlaskConical,
-  publication: BookOpen,
-  conference: Users,
-  leadership: Flag,
+  book: BookOpen,
+  users: Users,
+  flag: Flag,
+  images: Images,
 };
 
 // Lowercasing a Turkish capital İ can add a combining dot.
 const searchText = (text: string) => text.toLowerCase().replace(/\u0307/g, '');
 const pageSize = 6;
-const categories = (Object.keys(kindIcon) as AchievementKind[]).map(kind => ({
-  kind,
-  Icon: kindIcon[kind],
-  label: 'achievements.' + (kind === 'research' ? 'researchCategory' : kind),
-  count: achievements.filter(item => item.kind === kind).length,
-})).filter(category => category.count > 0);
-
 function Reveal({ children, className, delay = 0 }: {
   children: ReactNode;
   className?: string;
@@ -57,13 +51,14 @@ export function AchievementsPage() {
   const { t, L } = useLanguage();
   const heading = t('achievements.heading').split(' ');
   const accent = heading.length > 1 ? heading.pop() : null;
-  const [kind, setKind] = useState<AchievementKind | 'all'>('all');
+  const [kind, setKind] = useState<string>('all');
   const [selected, setSelected] = useState<Achievement | null>(null);
 
   const [query, setQuery] = useState('');
+  const categories = [...achievementCategories].sort((a, b) => a.order - b.order);
   const term = searchText(query.trim());
   const [page, setPage] = useState(0);
-  function selectKind(value: AchievementKind | 'all') {
+  function selectKind(value: string) {
     setKind(value);
     setPage(0);
   }
@@ -111,10 +106,11 @@ export function AchievementsPage() {
           <Reveal>
             <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
               <div role="group" aria-label={t('nav.achievements')} className="flex flex-wrap gap-1 rounded-3xl border border-accent/20">
-                {[{ kind: 'all' as const, label: 'achievements.all' }, ...categories].map(({ kind: key, label }) => (
+                {[{ id: 'all', label: null }, ...categories].map(({ id: key, label }) => (
                   <button key={key} type="button" className="achievement-filter rounded-full border border-transparent px-4 py-2 text-sm font-medium transition-colors hover:border-accent"
                     aria-pressed={kind === key} onClick={() => selectKind(key)}>
-                    {t(label)}
+                    {key === 'gallery' && <Images className="me-2 inline" size={16} aria-hidden="true" />}
+                    {label ? L(label) : t('achievements.all')}
                   </button>
                 ))}
               </div>
@@ -131,19 +127,20 @@ export function AchievementsPage() {
 
           <div id="achievement-gallery" tabIndex={-1} className="mt-8 grid scroll-mt-28 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {visible.map((item, i) => {
-              const Icon = kindIcon[item.kind];
+              const category = categories.find(entry => entry.id === item.kind)!;
+              const Icon = category.icon ? kindIcon[category.icon] : Award;
               return (
                 <Reveal key={kind + item.id} delay={(i % 3) * 0.1} className="credential-reveal min-w-0">
                   <button type="button" className="credential-card group flex h-full w-full flex-col rounded-3xl p-2 text-start"
                     aria-haspopup="dialog" onClick={() => setSelected(item)}>
                     <span className="relative flex aspect-[2/1] w-full items-center justify-center overflow-hidden rounded-2xl bg-surface-800">
                       {item.image ? (
-                        <img src={item.image} alt="" loading="lazy" className={item.kind === 'conference'
+                        <img src={item.image} alt="" loading="lazy" className={category.icon === 'users'
                           ? 'h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105'
                           : 'h-full w-full object-contain'} />
                       ) : <Icon size={36} className="text-accent" aria-hidden="true" />}
                       <span className="absolute start-2 top-2 inline-flex items-center gap-2 rounded-full bg-black/80 px-3 py-1 text-xs text-white">
-                        <Icon size={14} className="text-cyan-300" aria-hidden="true" />{L(achievementKindLabels[item.kind])}
+                        <Icon size={14} className="text-cyan-300" aria-hidden="true" />{L(category.singular ?? category.label)}
                       </span>
                       <Search className="absolute end-2 top-2 h-9 w-9 rounded-full bg-black/75 p-2 text-white" aria-hidden="true" />
                     </span>
