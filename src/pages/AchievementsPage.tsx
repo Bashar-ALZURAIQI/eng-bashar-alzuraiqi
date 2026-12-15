@@ -16,6 +16,7 @@ import {
   type AchievementCategory,
 } from '@/content/achievements';
 import { achievementCopy as copy } from '@/content/publicPages';
+import { CircuitHeader } from '@/components/CircuitHeader';
 import './Achievements.css';
 
 const kindIcon: Record<NonNullable<AchievementCategory['icon']>, LucideIcon> = {
@@ -50,8 +51,6 @@ function Reveal({ children, className, delay = 0 }: {
 
 export function AchievementsPage() {
   const { t, L } = useLanguage();
-  const heading = L(copy.heading).split(' ');
-  const accent = heading.length > 1 ? heading.pop() : null;
   const [kind, setKind] = useState<string>('all');
   const [selected, setSelected] = useState<Achievement | GalleryPhoto | null>(null);
 
@@ -86,26 +85,8 @@ export function AchievementsPage() {
 
   return (
     <>
-      <main className="achievements-page pb-24">
-        <header className="relative pb-9 pt-32 sm:pt-36">
-          <svg viewBox="0 0 300 150" fill="none" stroke="currentColor" aria-hidden="true"
-            className="achievement-traces pointer-events-none absolute end-0 top-20 w-[38%] max-w-xl text-accent/70 rtl:-scale-x-100">
-            {['M300 24H194L158 60H94L51 103', 'M300 54H236L201 89H151L113 127'].map(path => (
-              <g key={path}>
-                <path d={path} />
-                <path className="achievement-pulse" d={path} stroke="currentColor" pathLength="100"
-                  strokeDasharray=".1 99.9" strokeLinecap="round" strokeWidth="5" />
-              </g>
-            ))}
-          </svg>
-          <Reveal className="public-container relative text-center sm:text-start">
-            <p className="text-sm font-semibold uppercase tracking-[.2em] text-accent rtl:tracking-normal">{t('nav.achievements')}</p>
-            <h1 className="mt-2 text-[clamp(2rem,6vw,5rem)] font-bold leading-tight tracking-tight rtl:tracking-normal">
-              {heading.join(' ')}<span className="text-accent">{accent && ' ' + accent}.</span>
-            </h1>
-            <p className="mt-3 text-ink-soft sm:text-lg">{L(copy.intro)}</p>
-          </Reveal>
-        </header>
+      <main className="achievements-page circuit-page pb-24">
+        <CircuitHeader badge={t('nav.achievements')} title={L(copy.heading)} intro={L(copy.intro)} />
         <div className="public-container">
           <Reveal>
             <div className="mb-8 flex flex-wrap items-center justify-between gap-4">

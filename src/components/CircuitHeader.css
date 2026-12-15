@@ -1,0 +1,23 @@
+.circuit-page {
+  --light-x: 76%;
+  overflow-wrap: anywhere;
+  background: radial-gradient(ellipse 46% 300px at var(--light-x) 195px, rgb(var(--c-accent) / .13), transparent);
+}
+.circuit-page:dir(rtl) { --light-x: 24%; }
+.circuit-page h1 { text-shadow: 0 0 32px rgb(var(--c-accent) / .2); }
+.page-traces { mask-image: linear-gradient(to right, transparent, black 18%, black 78%, transparent); }
+.page-pulse {
+  color: rgb(var(--c-accent));
+  stroke-dashoffset: -99;
+  filter: drop-shadow(0 0 6px currentColor);
+}
+.page-traces g:first-child .page-pulse { color: #efb455; }
+@keyframes page-current { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
+@media (prefers-reduced-motion: no-preference) {
+  .page-pulse { animation: page-current 13s linear -10s infinite; }
+  .page-traces g:first-child .page-pulse { animation-duration: 17s; animation-delay: -14s; }
+}
+@media (max-width: 639px) {
+  .page-traces { width: 31%; opacity: .65; }
+}
+

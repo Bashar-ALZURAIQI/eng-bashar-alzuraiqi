@@ -1,0 +1,11 @@
+.contact-panel {
+  @apply min-w-0 rounded-3xl p-5 sm:p-7;
+  border: 1px solid rgb(var(--c-accent) / .55);
+  background: linear-gradient(135deg, rgb(var(--c-accent) / .05), transparent 65%), rgb(var(--c-surface) / .75);
+  box-shadow: inset 0 0 24px rgb(var(--c-accent) / .055);
+}
+.contact-icon {
+  @apply grid h-12 w-12 shrink-0 place-items-center rounded-full border border-accent/20 bg-accent/10 text-accent;
+  box-shadow: inset 0 0 16px rgb(var(--c-accent) / .12);
+}
+.contact-page :focus-visible { outline: 2px solid rgb(var(--c-accent)); outline-offset: 3px; }
