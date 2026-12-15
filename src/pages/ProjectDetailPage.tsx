@@ -1,10 +1,7 @@
 import { Link, useParams } from 'react-router-dom';
 import {
   ArrowLeft,
-  ExternalLink,
-  Github,
   CheckCircle2,
-  FlaskConical,
   Target,
   Lightbulb,
   UserCheck,
@@ -15,6 +12,9 @@ import { getProject, projects, type Project } from '@/content/projects';
 import { ProjectCard } from '@/components/ProjectCard';
 import { Reveal } from '@/components/Reveal';
 import { PageHeader } from '@/sections/Hero';
+
+import { ProjectShowcase } from '@/components/ProjectShowcase';
+import './Projects.css';
 
 const accentMap = {
   accent: { bg: 'bg-accent/10', text: 'text-accent' },
@@ -119,7 +119,7 @@ function CaseStudy({ project }: { project: Project }) {
 
 export function ProjectDetailPage() {
   const { id } = useParams<{ id: string }>();
-  const { t, L } = useLanguage();
+  const { t } = useLanguage();
   const project = id ? getProject(id) : undefined;
 
   if (!project) {
@@ -145,13 +145,7 @@ export function ProjectDetailPage() {
 
   return (
     <>
-      <PageHeader
-        badge={`${t('nav.projects')} · ${project.year}`}
-        title={L(project.title)}
-        subtitle={L(project.summary)}
-      />
-
-      <main className="pb-24">
+      <main className="projects-page pb-24 pt-28 sm:pt-32">
         <div className="public-container">
           <Reveal>
             <Link
@@ -163,74 +157,10 @@ export function ProjectDetailPage() {
             </Link>
           </Reveal>
 
-          <Reveal className="mt-8">
-            <div className="relative overflow-hidden rounded-3xl border border-line">
-              <img
-                src={project.image}
-                alt=""
-                className="aspect-[21/9] w-full object-cover"
-                loading="eager"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-surface-950/60 to-transparent" />
-              {project.isDemo && (
-                <span className="absolute start-5 top-5 inline-flex items-center gap-1.5 rounded-full bg-surface-950/80 px-3 py-1.5 text-xs font-medium text-amber-300 backdrop-blur">
-                  <FlaskConical className="h-3.5 w-3.5" aria-hidden="true" />
-                  {t('projects.demo')}
-                </span>
-              )}
-            </div>
-          </Reveal>
-
-          <div className="mt-12 grid gap-12 lg:grid-cols-[1.5fr_1fr]">
-            <CaseStudy project={project} />
-
-            <aside className="space-y-6">
-              <Reveal>
-                <div className="card-glow rounded-3xl border border-line bg-surface-900 p-7">
-                  <h3 className="font-display font-semibold">{t('projects.tech')}</h3>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {project.technologies.map((tech) => (
-                      <span
-                        key={tech}
-                        className="rounded-full bg-surface-800 px-3 py-1.5 text-xs font-medium text-ink-soft"
-                      >
-                        {tech}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              </Reveal>
-
-              {(project.repoUrl || project.demoUrl) && (
-                <Reveal>
-                  <div className="flex flex-col gap-3">
-                    {project.repoUrl && (
-                      <a
-                        href={project.repoUrl}
-                        target="_blank"
-                        rel="noreferrer noopener"
-                        className="inline-flex items-center justify-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-surface-950 transition-transform hover:scale-[1.02] active:scale-95"
-                      >
-                        <Github className="h-4 w-4" aria-hidden="true" />
-                        {t('projects.repo')}
-                      </a>
-                    )}
-                    {project.demoUrl && (
-                      <a
-                        href={project.demoUrl}
-                        target="_blank"
-                        rel="noreferrer noopener"
-                        className="inline-flex items-center justify-center gap-2 rounded-full border border-line px-6 py-3 text-sm font-semibold text-ink transition-colors hover:border-accent/60 hover:text-accent"
-                      >
-                        <ExternalLink className="h-4 w-4" aria-hidden="true" />
-                        Live demo
-                      </a>
-                    )}
-                  </div>
-                </Reveal>
-              )}
-            </aside>
+          <div className="mt-5">
+            <ProjectShowcase project={project} detail />
           </div>
+          <CaseStudy project={project} />
 
           {project.imageAlt && (
             <Reveal className="mt-14">

@@ -25,7 +25,7 @@
   border: 1px solid rgb(var(--c-accent) / .21);
   transition: border-color .3s, box-shadow .3s;
 }
-.project-spotlight {
+.project-spotlight.project-glass {
   border-color: rgb(var(--c-accent) / .55);
   box-shadow: inset 0 0 42px rgb(var(--c-accent) / .06);
 }
