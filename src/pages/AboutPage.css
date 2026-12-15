@@ -1,16 +1,22 @@
 .about-page {
-  background: radial-gradient(ellipse 65% 310px at 65% 135px, rgb(var(--c-accent) / .11), transparent);
+  background: radial-gradient(ellipse 42% 185px at 25% 175px, rgb(var(--c-accent) / .12), transparent),
+    radial-gradient(ellipse 58% 270px at 78% 140px, rgb(var(--c-accent) / .14), transparent);
+}
+.about-intro h1 {
+  font-size: clamp(2.25rem, 4.5vw, 4rem);
+  line-height: 1.18;
+  text-shadow: 0 0 32px rgb(var(--c-accent) / .21);
 }
 .about-intro h1::before {
   content: '';
-  width: .85em;
+  width: .72em;
   height: 4px;
   border-radius: 5px;
-  background: rgb(var(--c-accent));
+  background: linear-gradient(90deg, rgb(var(--c-accent) / .25), rgb(var(--c-accent)));
   box-shadow: 0 0 12px rgb(var(--c-accent) / .45);
 }
 .about-traces {
-  mask-image: linear-gradient(to bottom, transparent, black 34%, black 73%, transparent);
+  mask-image: radial-gradient(ellipse 62% 49% at 59% 55%, black 22%, transparent 100%);
   pointer-events: none;
 }
 .about-pulse {

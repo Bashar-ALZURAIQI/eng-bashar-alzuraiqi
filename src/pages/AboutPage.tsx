@@ -238,10 +238,10 @@ export function AboutPage() {
 
   return (
     <main className="about-page pb-16">
-      <header className="about-intro relative pb-7 pt-32 sm:pb-9 sm:pt-36">
+      <header className="about-intro relative pb-6 pt-28 sm:pb-8 sm:pt-32">
         <svg aria-hidden="true" viewBox="0 0 500 150" fill="none" stroke="currentColor"
-          className="about-traces absolute bottom-0 end-0 w-[53%] max-w-xl text-accent/35 rtl:-scale-x-100">
-          <path d="M500 18H320L270 68H130L64 134M500 88H390L328 150" opacity=".5" />
+          className="about-traces absolute bottom-0 end-0 w-[62%] max-w-3xl text-accent/60 rtl:-scale-x-100">
+          <path d="M500 18H320L270 68H130L64 134M500 88H390L328 150M500 45H352L296 101H165L116 150M500 72H376L326 122H220L192 150" opacity=".5" />
           {['M500 34H338L282 90H130L74 146', 'M500 58H366L314 110H202L162 150'].map((d, i) => (
             <g key={d}>
               <path d={d} />
@@ -251,7 +251,7 @@ export function AboutPage() {
           ))}
         </svg>
         <AboutReveal className="relative mx-auto max-w-6xl px-5 sm:px-8">
-          <h1 className="flex items-center gap-4 text-4xl font-bold tracking-tight sm:text-5xl rtl:tracking-normal">{t('about.title')}</h1>
+          <h1 className="flex items-center gap-4 font-bold tracking-tight rtl:tracking-normal">{t('about.title')}</h1>
         </AboutReveal>
       </header>
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
