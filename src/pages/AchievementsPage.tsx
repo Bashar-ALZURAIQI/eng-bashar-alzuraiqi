@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import {
   ChevronLeft, ChevronRight, Landmark,
   ArrowRight, Images, Award, GraduationCap, Trophy, BookOpen, Users, Flag, Search,
@@ -7,7 +7,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { CredentialModal } from '@/components/CredentialModal';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence } from 'framer-motion';
 import { useLanguage } from '@/providers/LanguageContext';
 import {
   achievements, galleryPhotos, type GalleryPhoto,
@@ -17,6 +17,7 @@ import {
 } from '@/content/achievements';
 import { achievementCopy as copy } from '@/content/publicPages';
 import { CircuitHeader } from '@/components/CircuitHeader';
+import { PageReveal as Reveal } from '@/components/PageReveal';
 import './Achievements.css';
 
 const kindIcon: Record<NonNullable<AchievementCategory['icon']>, LucideIcon> = {
@@ -33,21 +34,6 @@ const kindIcon: Record<NonNullable<AchievementCategory['icon']>, LucideIcon> = {
 // Lowercasing a Turkish capital İ can add a combining dot.
 const searchText = (text: string) => text.toLowerCase().replace(/\u0307/g, '');
 const pageSize = 6;
-function Reveal({ children, className, delay = 0 }: {
-  children: ReactNode;
-  className?: string;
-  delay?: number;
-}) {
-  const reduce = useReducedMotion();
-  if (reduce) return <div className={className}>{children}</div>;
-  return (
-    <motion.div className={className}
-      initial={{ opacity: 0, y: 22 }} whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }} transition={{ duration: .8, ease: [0.22, 1, 0.36, 1], delay }}>
-      {children}
-    </motion.div>
-  );
-}
 
 export function AchievementsPage() {
   const { t, L } = useLanguage();
@@ -120,9 +106,7 @@ export function AchievementsPage() {
                     aria-haspopup="dialog" onClick={() => setSelected(item)}>
                     <span className="relative flex aspect-[2/1] w-full items-center justify-center overflow-hidden rounded-2xl bg-surface-800">
                       {item.image ? (
-                        <img src={item.image} alt="" loading="lazy" className={category.icon === 'users'
-                          ? 'h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105'
-                          : 'h-full w-full object-contain'} />
+                        <img src={item.image} alt="" loading="lazy" className="h-full w-full object-contain" />
                       ) : <Icon size={36} className="text-accent" aria-hidden="true" />}
                       <span className="absolute start-2 top-2 inline-flex items-center gap-2 rounded-full bg-black/80 px-3 py-1 text-xs text-white">
                         <Icon size={14} className="text-cyan-300" aria-hidden="true" />{L(category.singular ?? category.label)}
@@ -191,10 +175,16 @@ export function AchievementsPage() {
                   <Reveal key={item.id} delay={(i % 3) * .1}>
                     <button type="button" onClick={() => setSelected(item)} aria-haspopup="dialog"
                       className="photo-card credential-card group flex h-full w-full flex-col overflow-hidden rounded-2xl text-start">
-                      <img className="aspect-video w-full object-cover" src={item.image} alt="" loading="lazy" />
+                      <img className="aspect-video w-full object-cover motion-safe:transition-[filter] motion-safe:duration-500 group-hover:brightness-110" src={item.image} alt="" loading="lazy" />
                       <span className="flex w-full flex-1 flex-col gap-2 p-4">
                         <span className="font-bold text-accent">{L(item.title)}</span>
                         <span className="text-sm text-ink-soft">{L(item.description)}</span>
+                        {(item.issueDate || item.year || item.location) && (
+                          <span className="flex flex-wrap justify-between gap-2 text-xs text-ink-soft">
+                            {(item.issueDate || item.year) && <span>{item.issueDate ? L(item.issueDate) : item.year}</span>}
+                            {item.location && <span>{L(item.location)}</span>}
+                          </span>
+                        )}
                         {item.isDemo && <span className="credential-sample mt-auto">{t('achievements.photoDemo')}</span>}
                       </span>
                     </button>

@@ -6,7 +6,7 @@ import {
   BriefcaseBusiness, Ellipsis, Share2, type LucideIcon,
 } from 'lucide-react';
 import { CircuitHeader } from '@/components/CircuitHeader';
-import { Reveal } from '@/components/Reveal';
+import { PageReveal as Reveal } from '@/components/PageReveal';
 import { contactCopy as copy, subjects } from '@/content/publicPages';
 import { emailUrl, profile } from '@/content/profile';
 import { useLanguage } from '@/providers/LanguageContext';

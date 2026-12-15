@@ -1,4 +1,4 @@
-import { Reveal } from './Reveal';
+import { PageReveal as Reveal } from './PageReveal';
 import './CircuitHeader.css';
 
 export function CircuitHeader({ badge, title, intro }: { badge: string; title: string; intro: string }) {
@@ -21,7 +21,7 @@ export function CircuitHeader({ badge, title, intro }: { badge: string; title: s
         <h1 className="mt-2 text-[clamp(2rem,6vw,5rem)] font-bold leading-tight tracking-tight rtl:tracking-normal">
           {heading.join(' ')}<span className="text-accent">{accent && ' ' + accent}.</span>
         </h1>
-        <p className="mt-3 max-w-[48rem] text-ink-soft sm:text-lg">{intro}</p>
+        <p className="mt-3 max-w-[48rem] text-pretty text-ink-soft sm:text-lg">{intro}</p>
       </Reveal>
     </header>
   );

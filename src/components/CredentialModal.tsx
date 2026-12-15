@@ -86,7 +86,8 @@ export function CredentialModal({ item, onClose }: { item: Achievement | Gallery
               <button type="button" className="credential-zoom relative block w-full rounded-2xl bg-surface-800 p-2"
                 aria-label={t(large ? 'achievements.restore' : 'achievements.zoom')} aria-pressed={large}
                 onClick={() => setLarge(!large)}>
-                <img src={images[index]} alt={title} className={large
+                <motion.img key={images[index]} initial={reduce ? false : { opacity: .4 }} animate={{ opacity: 1 }} transition={{ duration: .2 }}
+                  src={images[index]} alt={caption ? L(caption) : title} className={large
                   ? 'h-[80dvh] w-full object-contain'
                   : 'h-[32dvh] w-full rounded-xl object-contain md:h-[min(49dvh,28rem)]'} />
                 <span className="absolute bottom-3 end-3 rounded-full bg-black/75 p-2 text-white">

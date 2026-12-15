@@ -43,3 +43,30 @@
   .contact-page .hero-socials { @apply grid w-full grid-cols-2; }
   .contact-page .hero-channel :is(a, button) { @apply w-full px-2; }
 }
+
+.contact-page .hero-tip { max-width: 12rem; white-space: normal; width: max-content; }
+.contact-page .hero-channel:last-child .hero-tip {
+  inset-inline: auto 0;
+  transform: none;
+}
+.contact-page :is(.contact-panel, .public-container > div):focus-within { opacity: 1 !important; }
+.theme-light .contact-page .text-accent { color: color-mix(in srgb, rgb(var(--c-accent)) 75%, rgb(var(--c-text))); }
+@media (prefers-reduced-motion: no-preference) {
+  .contact-shortcuts button, .contact-form button, .copy-email {
+    transition: transform .25s, box-shadow .25s, border-color .25s;
+  }
+  .contact-panel { transition: border-color .35s; }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .contact-panel:hover { border-color: rgb(var(--c-accent) / .8); }
+  .contact-shortcuts button:hover, .contact-form button:hover { transform: translateY(-2px); }
+  .contact-form button:hover { box-shadow: 0 0 24px rgb(var(--c-accent) / .3); }
+}
+@media (max-width: 639px) {
+  .contact-page .hero-channel:nth-child(odd) .hero-tip { inset-inline: 0 auto; transform: none; }
+  .contact-page .hero-channel:nth-child(even) .hero-tip { inset-inline: auto 0; transform: none; }
+  .contact-page .hero-channel :is(a, button) { font-size: .8125rem; gap: .375rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .contact-page * { transition: none; }
+}
