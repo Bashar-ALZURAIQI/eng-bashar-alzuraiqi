@@ -1,10 +1,12 @@
+import { Trash2, FolderKanban } from 'lucide-react';
+import { write } from './save';
 import { Editor } from './Editor';
 import { useEffect, useState } from 'react';
 import { ExternalLink, Pencil, Plus, RefreshCw } from 'lucide-react';
 import { useLanguage } from '../../providers/LanguageContext';
 import { useCopy } from '../useCopy';
 import { Shell } from '../Shell';
-import { catalog, root, type Catalog } from './data';
+import { catalog, root, type Row, type Catalog } from './data';
 import './projects.css';
 
 export function Projects() {
@@ -25,6 +27,20 @@ export function Projects() {
   function refresh(){
     setData(undefined);setError(false);setPage(0);setCategory('all');setRevision(v=>v+1);
   }
+  const [busy,setBusy]=useState(false);
+  const [notice,setNotice]=useState('');
+  const remove=t('Delete','حذف','Sil');
+  async function erase(row:Row){
+    if(busy||!confirm(row.title[lang]+'\n'+t('Remove this project and its items? Public files remain accessible.',
+      'حذف المشروع وعناصره؟ ستبقى الملفات العامة متاحة.','Proje ve öğeleri silinsin mi? Herkese açık dosyalar erişilebilir kalır.')))return;
+    setBusy(true);
+    try{
+      await write(row,null);
+      setNotice(t('Project deleted','تم حذف المشروع','Proje silindi'));
+      refresh();
+    }catch{setNotice(t('Deletion unconfirmed. Refresh the list.','تعذر تأكيد الحذف. حدّث القائمة.','Silme doğrulanamadı. Listeyi yenileyin.'));}
+    finally{setBusy(false);}
+  }
   const filtered=data?.rows.filter(r=>(category==='all'||category===r.category)
     && [r.slug,...Object.values(r.title),...Object.values(r.summary)].join(' ').toLowerCase().includes(query.trim().toLowerCase()))??[];
   const search=t('Search projects','بحث في المشاريع','Proje ara');
@@ -39,10 +55,11 @@ export function Projects() {
   }
   return <Shell title={title}>
     <div className="project-tools">
-      <h1 className="flex-1">{title}</h1>
+      <FolderKanban className="text-accent"/><h1 className="flex-1">{t('Manage projects','إدارة المشاريع','Proje yönetimi')}</h1>
       <button className="action" onClick={refresh}><RefreshCw/>{t('Refresh','تحديث','Yenile')}</button>
       <a className="action visit" href={root+'/new'}><Plus/>{add}</a>
     </div>
+    {notice&&<p role="status">{notice}</p>}
     {!data ? <p role="status">{error?t('Load failed. Refresh to retry.','تعذر التحميل. حاول التحديث.','Yüklenemedi. Yenileyin.'):'…'}</p> :
     <section className="desk-box project-list">
       <div className="project-tools mb-5">
@@ -69,10 +86,12 @@ export function Projects() {
             <td><div className="project-tools">
               <a className="action" title={edit} aria-label={edit} href={root+'/'+encodeURIComponent(r.id)+'/edit'}><Pencil/></a>
               {r.visible&&cat?.visible&&<a className="action" title={view} aria-label={view} href={'/projects/'+r.slug} target="_blank" rel="noopener noreferrer"><ExternalLink/></a>}
+              <button disabled={busy} className="action remove" aria-label={remove} title={remove} onClick={()=>erase(r)}><Trash2/></button>
             </div></td>
           </tr>;
         })}</tbody>
       </table>}
+      <p className="mt-4">{title} · {filtered.length}</p>
       {filtered.length>8&&<div className="project-tools mt-4">
         <button className="action" disabled={!page} onClick={()=>setPage(page-1)}>{t('Previous','السابق','Önceki')}</button>
         {page+1} / {Math.ceil(filtered.length/8)}

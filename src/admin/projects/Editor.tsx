@@ -1,6 +1,7 @@
+import { validate, write } from './save';
 import { Media } from './Media';
 import { Details } from './Details';
-import { useEffect, useState } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
 import { languages, type Language } from '../../content/i18n';
 import { useLanguage } from '../../providers/LanguageContext';
 import { useCopy } from '../useCopy';
@@ -24,7 +25,34 @@ export function Editor({data,original}:{data:Catalog;original?:Row}) {
   const [row,setRow]=useState(start);
   const [files]=useState(()=>new Map<string,File>());
   const [checking,setChecking]=useState(false);
-  const dirty=JSON.stringify(row)!==JSON.stringify(start);
+  const [busy,setBusy]=useState(false);
+  const [saved,setSaved]=useState(false);
+  const [error,setError]=useState('');
+  const messages={
+    links:t('Use valid public HTTPS links and a GitHub repository URL.','استخدم روابط HTTPS عامة صالحة ورابط مستودع GitHub.','Geçerli HTTPS bağlantıları ve GitHub depo adresi kullanın.'),
+    required:t('Complete required fields and cover.','أكمل الحقول المطلوبة والغلاف.','Zorunlu alanları ve kapağı tamamlayın.'),
+    translations:t('Complete each included text in EN, AR and TR.','أكمل ترجمة كل نص مدخل باللغات الثلاث.','Girilen her metni üç dilde tamamlayın.'),
+  };
+  async function submit(event:FormEvent){
+    event.preventDefault();
+    if(busy||checking||saved||duplicate)return;
+    const issue=validate(row,original);
+    if(issue){setError(messages[issue]);return;}
+    if(!confirm(t('Save this project? Visible content, links and uploaded images will be public.',
+      'حفظ المشروع؟ سيُنشر المحتوى الظاهر والروابط والصور المرفوعة للعامة.',
+      'Proje kaydedilsin mi? Görünür içerik, bağlantılar ve yüklenen görseller herkese açık olacak.')))return;
+    setBusy(true);setError('');
+    try{
+      await write(original??null,row,files);
+      setSaved(true);
+    }catch(e){
+      const code=(e as {code?:string}).code;
+      setError(code==='40001'?t('Changed elsewhere. Reload before editing.','تغيّر المشروع. أعد تحميل الصفحة.','Proje değişti. Sayfayı yenileyin.'):
+        code==='23505'?t('Slug in use','المسار مستخدم','Adres kullanımda'):
+        t('Save unconfirmed. Check the list before retrying.','لم يتأكد الحفظ. تحقق من القائمة قبل إعادة المحاولة.','Kayıt doğrulanamadı. Listeyi kontrol edin.'));
+    }finally{setBusy(false);}
+  }
+  const dirty=!saved&&JSON.stringify(row)!==JSON.stringify(start);
   useEffect(()=>{
     if(!dirty)return;
     function warn(e:BeforeUnloadEvent){e.preventDefault();e.returnValue=true;}
@@ -38,12 +66,17 @@ export function Editor({data,original}:{data:Catalog;original?:Row}) {
   };
   const duplicate=data.rows.some(r=>r.id!==row.id&&r.slug===row.slug);
   const locale={lang:tab,dir:tab==='ar'?'rtl':'ltr'};
-  return <form className="project-form" onSubmit={e=>e.preventDefault()}>
+  if(saved)return <section className="desk-box grid gap-4">
+    <p role="status">{t('Project saved','تم حفظ المشروع','Proje kaydedildi')}</p>
+    <a className="action" href={root}>{t('Projects','المشاريع','Projeler')}</a>
+    <a className="action" href={root+'/'+encodeURIComponent(row.id)+'/edit'}>{t('Edit','تعديل','Düzenle')}</a>
+  </section>;
+  return <form className="project-form" onSubmit={submit}>
     <div className="project-tools">
       <h1 className="flex-1">{original?t('Edit project','تعديل المشروع','Projeyi düzenle'):t('Add project','إضافة مشروع','Proje ekle')}</h1>
       <a className="action" href={root}>{t('Cancel','إلغاء','İptal')}</a>
     </div>
-    <fieldset disabled={checking} className="profile-editor">
+    <fieldset disabled={checking||busy} className="profile-editor">
       <section className="desk-box profile-editor">
         <h2>{t('Basic information','المعلومات الأساسية','Temel bilgiler')}</h2>
         <div className="grid sm:grid-cols-2 gap-4">
@@ -80,6 +113,11 @@ export function Editor({data,original}:{data:Catalog;original?:Row}) {
       </section>
       <Media row={row} files={files} change={setRow} checking={setChecking}/>
       <Details row={row} change={setRow} tab={tab}/>
+      {error&&<p role="alert">{error}</p>}
+      <div className="project-tools">
+        <button className="action visit" type="submit" disabled={duplicate||!dirty}>{busy?'…':t('Save project','حفظ المشروع','Projeyi kaydet')}</button>
+        <a className="action" href={root}>{t('Cancel','إلغاء','İptal')}</a>
+      </div>
     </fieldset>
   </form>;
 }
