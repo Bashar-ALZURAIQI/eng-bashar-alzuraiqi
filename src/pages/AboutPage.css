@@ -56,14 +56,18 @@
   }
 }
 
-.about-journey ol { --axis: 7px; }
-.about-journey ol::before {
+.about-track { --axis: 7px; }
+.about-track::before, .about-progress {
   content: '';
   position: absolute;
   inset-block: 0;
   inset-inline-start: var(--axis);
   width: 1px;
-  background: linear-gradient(transparent, rgb(var(--c-accent) / .58) 3%, rgb(var(--c-accent) / .4) 95%, transparent);
+  background: rgb(var(--c-line) / .17);
+}
+.about-progress {
+  transform-origin: top;
+  background: rgb(var(--c-accent) / .85);
   box-shadow: 0 0 9px rgb(var(--c-accent) / .3);
 }
 .about-node {
@@ -74,11 +78,15 @@
   height: 13px;
   border: 3px solid rgb(var(--c-bg));
   border-radius: 50%;
+  background: rgb(var(--c-text-dim) / .45);
+  transition: background-color .3s, box-shadow .3s;
+}
+.about-journey [data-reached="true"] .about-node {
   background: rgb(var(--c-accent));
   box-shadow: 0 0 0 1px rgb(var(--c-accent) / .65), 0 0 14px rgb(var(--c-accent) / .55);
 }
 @media (min-width: 1024px) {
-  .about-journey ol { --axis: 50%; }
+  .about-track { --axis: 50%; }
   .about-journey li::before {
     content: '';
     position: absolute;
@@ -87,6 +95,9 @@
     width: 2.5rem;
     height: 1px;
     background: rgb(var(--c-accent) / .4);
+    opacity: 0;
+    transition: opacity .45s;
   }
+  .about-journey li[data-reached="true"]::before { opacity: 1; }
   .about-journey li:nth-child(even)::before { inset-inline-start: 50%; inset-inline-end: auto; }
 }

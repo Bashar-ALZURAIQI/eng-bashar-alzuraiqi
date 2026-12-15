@@ -1,4 +1,4 @@
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll } from 'framer-motion';
 import {
   GraduationCap,
   Briefcase,
@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '@/providers/LanguageContext';
 import { background, biography, milestones, spokenLanguages, technicalSkills } from '@/content/about';
-import type { ReactNode } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import './AboutPage.css';
 
 const groupIcon: Record<string, LucideIcon> = {
@@ -140,43 +140,95 @@ function TechnicalSkills() {
   );
 }
 
+function useJourneyProgress() {
+  const track = useRef<HTMLDivElement>(null);
+  const centers = useRef<number[]>([]);
+  const reduce = useReducedMotion();
+  const { scrollY } = useScroll();
+  const progress = useMotionValue(0);
+  const [reached, setReached] = useState(0);
+
+  const update = useCallback(() => {
+    const element = track.current;
+    if (!element || reduce) return;
+    const { top, height } = element.getBoundingClientRect();
+    if (!height) return;
+
+    // On tall screens the page can end before the last dot reaches the reading line.
+    const remaining = document.documentElement.scrollHeight - window.innerHeight - window.scrollY;
+    const distance = Math.max(window.innerHeight * 0.68 - top, height - Math.max(0, remaining));
+    progress.set(Math.max(0, Math.min(1, distance / height)));
+    const next = centers.current.findIndex(center => center > distance);
+    const count = next < 0 ? centers.current.length : next;
+    setReached(previous => Math.max(previous, count));
+  }, [progress, reduce]);
+
+  useMotionValueEvent(scrollY, 'change', update);
+  useLayoutEffect(() => {
+    const element = track.current;
+    if (!element || reduce) return;
+    const nodes = element.querySelectorAll<HTMLElement>('.about-node');
+    const measure = () => {
+      const top = element.getBoundingClientRect().top;
+      centers.current = Array.from(nodes, node => {
+        const rect = node.getBoundingClientRect();
+        return rect.top + rect.height / 2 - top;
+      });
+      update();
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    observer.observe(document.body);
+    element.querySelectorAll('li').forEach(item => observer.observe(item));
+    window.addEventListener('resize', measure);
+    measure();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [reduce, update]);
+
+  return { track, progress, reached, reduce };
+}
+
 function Timeline() {
   const { t, L } = useLanguage();
-  const reduce = useReducedMotion();
+  const { track, progress, reached, reduce } = useJourneyProgress();
   return (
     <section className="about-journey mt-14">
       <AboutReveal>
         <h2 className="text-2xl font-bold sm:text-3xl">{t('about.timeline')}</h2>
       </AboutReveal>
-      <ol className="relative mt-7 space-y-5 lg:space-y-2">
-        {milestones.map((entry, index) => (
-          <li key={entry.id} className="relative ps-8 lg:grid lg:grid-cols-2 lg:gap-20 lg:ps-0">
-            <motion.span
-              aria-hidden="true"
-              className="about-node"
-              initial={reduce ? false : { opacity: 0, scale: 0.6 }}
-              whileInView={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.45 }}
-              viewport={{ once: true }}
-            />
-            <AboutReveal className={index % 2 ? 'lg:col-start-2' : 'lg:col-start-1 lg:text-end'}>
-              <article className="about-panel card-glow rounded-2xl border border-line bg-surface-900 p-5 sm:p-6">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="font-display font-bold text-accent">{entry.period}</span>
-                  <SampleLabel />
-                </div>
-                <h3 className="mt-3 text-lg font-semibold">{L(entry.title)}</h3>
-                <p className="mt-1 text-sm font-medium text-secondary">{L(entry.place)}</p>
-                <p className="mt-3 text-sm leading-relaxed text-ink-soft">{L(entry.description)}</p>
-                {entry.image && (
-                  <img className="mt-4 aspect-video w-full rounded-xl object-cover"
-                    src={entry.image.src} alt={L(entry.image.alt)} loading="lazy" />
-                )}
-              </article>
-            </AboutReveal>
-          </li>
-        ))}
-      </ol>
+      <div ref={track} className="about-track relative mt-7">
+        <motion.span aria-hidden="true" className="about-progress" style={{ scaleY: reduce ? 1 : progress }} />
+        <ol className="relative space-y-5 lg:space-y-2">
+          {milestones.map((entry, index) => (
+            <li key={entry.id} data-reached={reduce || index < reached} className="relative ps-8 lg:grid lg:grid-cols-2 lg:gap-20 lg:ps-0">
+              <span aria-hidden="true" className="about-node" />
+              <motion.div
+                initial={reduce ? false : hidden}
+                animate={reduce || index < reached ? shown : hidden}
+                transition={reduce ? { duration: 0 } : entrance}
+                className={index % 2 ? 'lg:col-start-2' : 'lg:col-start-1 lg:text-end'}
+              >
+                <article className="about-panel card-glow rounded-2xl border border-line bg-surface-900 p-5 sm:p-6">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-display font-bold text-accent">{entry.period}</span>
+                    <SampleLabel />
+                  </div>
+                  <h3 className="mt-3 text-lg font-semibold">{L(entry.title)}</h3>
+                  <p className="mt-1 text-sm font-medium text-secondary">{L(entry.place)}</p>
+                  <p className="mt-3 text-sm leading-relaxed text-ink-soft">{L(entry.description)}</p>
+                  {entry.image && (
+                    <img className="mt-4 aspect-video w-full rounded-xl object-cover"
+                      src={entry.image.src} alt={L(entry.image.alt)} loading="lazy" />
+                  )}
+                </article>
+              </motion.div>
+            </li>
+          ))}
+        </ol>
+      </div>
     </section>
   );
 }
