@@ -1,14 +1,31 @@
-.about-intro {
-  background: radial-gradient(ellipse at 72% 100%, rgb(var(--c-accent) / .13), transparent 65%);
+.about-page {
+  background: radial-gradient(ellipse 65% 310px at 65% 135px, rgb(var(--c-accent) / .11), transparent);
 }
-.about-intro::before {
+.about-intro h1::before {
   content: '';
-  position: absolute;
-  inset: 0;
-  background-image: linear-gradient(rgb(var(--c-line) / .05) 1px, transparent 1px),
-                    linear-gradient(90deg, rgb(var(--c-line) / .05) 1px, transparent 1px);
-  background-size: 32px 32px;
-  mask-image: linear-gradient(transparent 20%, black);
+  width: .85em;
+  height: 4px;
+  border-radius: 5px;
+  background: rgb(var(--c-accent));
+  box-shadow: 0 0 12px rgb(var(--c-accent) / .45);
+}
+.about-traces {
+  mask-image: linear-gradient(to bottom, transparent, black 34%, black 73%, transparent);
+  pointer-events: none;
+}
+.about-pulse {
+  color: rgb(var(--c-accent));
+  stroke: currentColor;
+  filter: drop-shadow(0 0 5px currentColor);
+}
+.about-traces g:last-child .about-pulse { color: #efb455; }
+@keyframes about-current { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
+@media (prefers-reduced-motion: no-preference) {
+  .about-pulse { animation: about-current 12s linear -6s infinite; }
+  .about-traces g:last-child .about-pulse { animation-duration: 16s; animation-delay: -4s; }
+}
+@media (max-width: 639px) {
+  .about-traces { width: 36%; bottom: 1.5rem; }
 }
 
 .about-page { overflow-wrap: anywhere; }
