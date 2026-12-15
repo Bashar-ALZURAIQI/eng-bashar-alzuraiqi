@@ -18,7 +18,7 @@ export function Hero() {
   });
 
   return (
-    <section className="cinematic-hero relative grid min-h-[100svh] items-center overflow-clip">
+    <section className="cinematic-hero relative grid min-h-[100svh] items-center">
       <HeroCircuits />
       <div className="hero-composition relative mx-auto grid w-full items-center">
         <div className="hero-copy">

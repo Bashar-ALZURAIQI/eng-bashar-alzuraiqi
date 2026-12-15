@@ -186,27 +186,27 @@
 }
 
 .hero-composition {
-  max-width: 1672px;
+  max-width: min(1672px, 194svh);
   grid-template-columns: 52% 46.5%;
   justify-content: space-between;
-  padding-block: min(9.6vw, 161px) min(7.8vw, 130px);
-  padding-inline: min(11.6vw, 194px) min(6.4vw, 107px);
+  padding-block: 96px min(7svh, 80px);
+  padding-inline: min(11.6vw, 22.5svh, 194px) min(6.4vw, 12.4svh, 107px);
 }
 .hero-copy {
-  padding-top: min(2.8vw, 47px);
-  font-size: clamp(15px, 1.45vw, 24px);
+  padding-top: min(2vw, 3svh, 30px);
+  font-size: clamp(15px, min(1.45vw, 2.65svh), 23px);
 }
 .hero-copy h1 {
   margin-block: .12em .17em;
-  font: 700 min(6.35vw, 106px)/.92 Arial, sans-serif;
+  font: 700 min(6.35vw, 11.2svh, 88px)/.92 Arial, sans-serif;
   letter-spacing: -.012em;
   margin-inline-start: -.045em;
 }
 .theme-dark .hero-copy { color: #fafafa; }
-.hero-role { font-weight: 400; font-size: clamp(18px, 2.03vw, 34px); }
+.hero-role { font-weight: 400; font-size: clamp(18px, min(2.03vw, 3.75svh), 32px); }
 .hero-areas {
   margin-top: 1em;
-  font-size: clamp(13px, 1.38vw, 23px);
+  font-size: clamp(13px, min(1.38vw, 2.48svh), 22px);
   gap: .35em 0;
 }
 .hero-areas li + li::before {
@@ -222,7 +222,7 @@
 .hero-actions {
   margin-top: 2em;
   gap: 1.4em;
-  font-size: clamp(14px, 1.32vw, 22px);
+  font-size: clamp(14px, min(1.32vw, 2.32svh), 20px);
 }
 .hero-actions a {
   display: inline-flex;
@@ -245,7 +245,7 @@
   .hero-actions a:hover { transform: translateY(-3px); box-shadow: 0 5px 24px #00ddee38; }
 }
 @media (max-width: 1100px) {
-  .hero-composition { padding-inline: 7% 4%; padding-block: 112px 70px; }
+  .hero-composition { max-width: none; padding-inline: 7% 4%; padding-block: 112px 70px; }
   .hero-actions { gap: .85em; }
   .hero-actions a { padding-inline: 1em; gap: .5em; }
   .hero-areas li + li::before { margin-inline: .65em; }
