@@ -35,7 +35,7 @@ export function ProjectShowcase({ project, detail = false }: { project: Project;
       <div className={`flex min-w-0 flex-col justify-center gap-4 ${detail ? 'md:py-3' : 'p-6 lg:p-10'}`}>
         <div className="flex flex-wrap items-center gap-3">
           <span className="font-bold text-accent">{project.year}</span>
-          {detail && category && <span className="text-sm text-ink-soft">{category.id === 'ai' ? t('projects.ai') : L(category.label)}</span>}
+          {detail && category && <span className="text-sm text-ink-soft">{L(category.label)}</span>}
           {detail && featured}
           {project.isDemo && <span className="text-xs text-ink-soft">{t('projects.demo')}</span>}
         </div>

@@ -71,7 +71,7 @@ export function ProjectsPage() {
                   }`}
                 >
                   {Icon && <Icon size={16} aria-hidden="true" />}
-                  {c.id === 'ai' ? t('projects.ai') : L(c.label)}
+                  {L(c.label)}
                 </button>
               );
             })}

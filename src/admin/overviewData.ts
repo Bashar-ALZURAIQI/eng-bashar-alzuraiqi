@@ -7,8 +7,10 @@ export async function overviewData(signal: AbortSignal) {
   if (!client) throw Error('Unavailable');
   const api = client;
   async function preview(table: 'projects' | 'achievements') {
-    const query = api.from(table).select('id,title,isDemo',{count:'exact'}).eq('visible',true);
-    if (table === 'achievements') query.eq('gallery',false);
+    const query = table === 'projects'
+      ? api.from(table).select('id,title,isDemo,project_categories!inner(visible)',{count:'exact'}).eq('project_categories.visible',true)
+      : api.from(table).select('id,title,isDemo',{count:'exact'}).eq('gallery',false);
+    query.eq('visible',true);
     const {data,count,error} = await query.order('position').order('id').limit(2)
       .abortSignal(signal).returns<Preview[]>();
     if (error || count === null) throw Error('Preview unavailable');
