@@ -5,7 +5,7 @@ import { Preferences } from './ui';
 import { useCopy } from './useCopy';
 import './shell.css';
 
-export function Shell({ children }: { children: ReactNode }) {
+export function Shell({ children, title }: { children: ReactNode; title?: string }) {
   const t = useCopy();
   const [compact, setCompact] = useState(false);
   const drawer = useRef<HTMLDialogElement>(null);
@@ -27,7 +27,7 @@ export function Shell({ children }: { children: ReactNode }) {
     const visit = t('Visit website','زيارة الموقع','Siteye git');
     return <nav aria-label={menu} className="desk-nav">
       <div className="desk-brand">{small ? <img src="/brand.svg" alt="ENG. Bashar Alzuraiqi" width="42"/> : <Brand />}</div>
-      <a href="#overview" aria-current="page" title={overview} aria-label={overview} onClick={()=>drawer.current?.close()}>
+      <a href={title ? '/admin' : '#overview'} aria-current={title ? undefined : 'page'} title={overview} aria-label={overview} onClick={()=>drawer.current?.close()}>
         <LayoutDashboard/>{!small && overview}
       </a>
       <a href="/admin/security" title={security} aria-label={security}><ShieldCheck/>{!small && security}</a>
@@ -49,7 +49,7 @@ export function Shell({ children }: { children: ReactNode }) {
       <header>
         <button className="hidden lg:grid" aria-label={menu} aria-expanded={!compact} onClick={()=>setCompact(!compact)}><PanelLeft/></button>
         <button className="grid lg:hidden" aria-label={menu} aria-haspopup="dialog" onClick={()=>drawer.current?.showModal()}><Menu/></button>
-        <strong className="hidden sm:block">{overview}</strong>
+        <strong className="hidden sm:block">{title ?? overview}</strong>
         <div className="flex-1"/>
         <Preferences/>
       </header>

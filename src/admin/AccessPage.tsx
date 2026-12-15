@@ -4,10 +4,11 @@ import { access, client, type Access } from './session';
 import { Panel, Password } from './ui';
 import { Factor } from './Factor';
 import { PasswordForm } from './PasswordForm';
+import { ProfilePage } from './ProfilePage';
 import { Overview } from './Overview';
 
-// Only these two destinations are valid after authentication.
-const destination = location.pathname === '/admin/security' ? '/admin/security' : '/admin';
+// Only these destinations are valid after authentication.
+const destination = ['/admin/security', '/admin/profile'].includes(location.pathname) ? location.pathname : '/admin';
 
 export function AccessPage() {
   const t = useCopy();
@@ -105,6 +106,7 @@ export function AccessPage() {
     </Panel>;
   }
   if (state === 'owner') {
+    if (destination === '/admin/profile') return <ProfilePage />;
     return <Overview exit={exit} />;
   }
 

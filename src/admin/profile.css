@@ -1,0 +1,6 @@
+.profile-editor {display:grid;gap:1.25rem;min-width:0}
+.profile-editor [aria-pressed=true] {color:var(--tone);border-color:var(--tone);background:rgb(var(--c-accent)/.1)}
+.profile-editor label {display:grid;gap:.4rem;min-width:0;font-weight:500}
+.profile-editor :is(input,textarea) {border:var(--edge);background:rgb(var(--c-bg));border-radius:.7rem;padding:.75rem;width:100%;min-width:0;font-weight:400}
+.profile-editor :is(input,textarea):focus-visible {outline:2px solid var(--tone)}
+.profile-editor textarea {resize:vertical}
