@@ -179,18 +179,18 @@ export function AboutPage() {
         </Reveal>
       </header>
       <div className="mx-auto max-w-6xl px-5 sm:px-8">
-        <section className="py-10 sm:py-12">
-          <Reveal className="grid gap-6 lg:grid-cols-[1fr_3fr]">
-            <div>
+        <section className="about-bio mb-7 sm:mb-9">
+          <Reveal className="rounded-3xl px-5 py-6 sm:px-9 sm:py-8 lg:px-12">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <h2 className="text-2xl font-bold sm:text-3xl">{t('about.who')}</h2>
-              <p className="mt-3 flex items-center gap-2 text-sm text-ink-soft">
+              <p className="flex items-center gap-2 text-sm text-ink-soft">
                 <MapPin className="h-4 w-4 text-accent" aria-hidden="true" />
                 {L(biography.location)}
               </p>
             </div>
-            <div className="space-y-4 border-s-2 border-accent/40 ps-5 sm:ps-7">
+            <div className="mt-5 max-w-[86ch] space-y-4">
               <p className="text-lg leading-relaxed sm:text-xl sm:leading-relaxed">{L(biography.summary)}</p>
-              {biography.extended && <p className="text-base leading-7 text-ink-soft">{L(biography.extended)}</p>}
+              {biography.extended && <p className="text-base leading-[1.8] text-ink-soft">{L(biography.extended)}</p>}
             </div>
           </Reveal>
         </section>

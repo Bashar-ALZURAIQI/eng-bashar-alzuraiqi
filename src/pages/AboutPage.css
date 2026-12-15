@@ -29,6 +29,10 @@
 }
 
 .about-page { overflow-wrap: anywhere; }
+.about-bio > div {
+  background: linear-gradient(115deg, rgb(var(--c-accent) / .075), transparent 70%), rgb(var(--c-surface) / .65);
+  box-shadow: inset 0 0 0 1px rgb(var(--c-accent) / .09);
+}
 .about-sample {
   display: inline-block;
   padding: .24rem .6rem;
