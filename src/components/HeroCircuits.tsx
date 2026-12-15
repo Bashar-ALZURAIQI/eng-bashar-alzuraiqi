@@ -27,9 +27,9 @@ export function HeroCircuits() {
         <g key={d}>
           <path d={d} opacity={i % 2 ? 0.45 : 0.18} />
           {[1, 2, 3, 5, 6, 7, 9].includes(i) && (
-            <path d={d} pathLength="100" className="circuit-pulse"
-              stroke={[2, 5, 9].includes(i) ? '#ffbf66' : 'currentColor'}
-              strokeDasharray="0.1 99.9" strokeWidth="7" strokeDashoffset={0}
+            <path d={d} pathLength="100" className={`circuit-pulse ${[2, 5, 9].includes(i) ? 'warm' : ''}`}
+              stroke="#edffff"
+              strokeDasharray="0.1 99.9" strokeWidth="8" strokeDashoffset={0}
               style={{ animationDuration: 9 + i + 's', animationDelay: -((i * 7) % (9 + i)) + 's',
                 animationPlayState: visible ? 'running' : 'paused' }} />
           )}
