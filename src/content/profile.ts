@@ -1,4 +1,4 @@
-import portraitUrl from '@/assets/portrait.jpeg';
+import portraitUrl from '@/assets/portrait.png';
 import type { Localized } from './i18n';
 
 export interface Profile {
