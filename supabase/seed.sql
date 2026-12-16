@@ -1,6 +1,7 @@
 -- Approved baseline. Preserve existing rows and owner edits on repeat runs.
 
-insert into public.profile select * from jsonb_populate_recordset(null::public.profile,$rows$
+with seeded_profile as (
+  insert into public.profile select * from jsonb_populate_recordset(null::public.profile,$rows$
 [
   {
     "position": 0,
@@ -38,9 +39,17 @@ insert into public.profile select * from jsonb_populate_recordset(null::public.p
     }
   }
 ]
-$rows$) on conflict do nothing;
+$rows$) on conflict do nothing
+  returning id,email,position,visible
+)
+insert into public.contact_channels(id,kind,label,value,position,visible,draft,preferred,placements)
+select 'professional-email','email','{"en":"Professional email","ar":"البريد المهني","tr":"Profesyonel e-posta"}',
+  email,position,visible,false,true,array['home','contact','footer']
+from seeded_profile where id='owner'
+on conflict do nothing;
 
-insert into public.social_links select * from jsonb_populate_recordset(null::public.social_links,$rows$
+insert into public.social_links(position,visible,label,url)
+select position,visible,label,url from jsonb_populate_recordset(null::public.social_links,$rows$
 [
   {
     "position": 0,
@@ -1740,7 +1749,8 @@ insert into public.subjects select * from jsonb_populate_recordset(null::public.
 ]
 $rows$) on conflict do nothing;
 
-insert into public.spoken_languages select * from jsonb_populate_recordset(null::public.spoken_languages,$rows$
+insert into public.spoken_languages(position,visible,label,level)
+select position,visible,label,level from jsonb_populate_recordset(null::public.spoken_languages,$rows$
 [
   {
     "position": 0,
@@ -2103,7 +2113,8 @@ insert into public.skill_groups select * from jsonb_populate_recordset(null::pub
 ]
 $rows$) on conflict do nothing;
 
-insert into public.skills select * from jsonb_populate_recordset(null::public.skills,$rows$
+insert into public.skills(position,visible,group_id,skill)
+select position,visible,group_id,skill from jsonb_populate_recordset(null::public.skills,$rows$
 [
   {
     "position": 0,

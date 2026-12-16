@@ -17,7 +17,7 @@ declare
   summary_copy jsonb;
   context_copy jsonb;
   optional_copy jsonb;
-  hidden_category text;
+  visible_category text := stem||'-visible';
   excluded_journey_category text := stem||'-journey';
   hidden_background_category text := 'custom-'||gen_random_uuid()::text;
   target_category text;
@@ -25,8 +25,9 @@ declare
   sample boolean;
   eligible boolean;
 begin
-  insert into public.project_categories(id,label,visible) values (stem,full_copy,false);
-  insert into public.achievement_categories(id,slug,label,visible) values (stem,stem,full_copy,false);
+  insert into public.project_categories(id,label,visible) values (stem,full_copy,false),(visible_category,full_copy,true);
+  insert into public.achievement_categories(id,slug,label,visible)
+  values (stem,stem,full_copy,false),(visible_category,visible_category,full_copy,true);
   insert into public.background_categories(id,label,position,visible) values (hidden_background_category,full_copy,100,false);
   insert into public.journey_categories(id,label,visible) values (excluded_journey_category,full_copy,false);
 
@@ -77,7 +78,7 @@ begin
         or (scenario='all-description-empty' and family in ('gallery','background'));
 
       if family='project' then
-        target_category:=case when scenario='hidden-category' then stem else 'engineering' end;
+        target_category:=case when scenario='hidden-category' then stem else visible_category end;
         insert into public.projects(id,slug,category,title,summary,description,problem,year,image,visible,"isDemo")
         values (key,key,target_category,title_copy,summary_copy,detail_copy,optional_copy,'2030','https://example.org/synthetic.png',listed,sample);
       elsif family='background' then
@@ -85,7 +86,7 @@ begin
         insert into public.background(id,section,kind,title,place,description,location,period,visible,"isDemo")
         values (key,target_category,'education',title_copy,context_copy,detail_copy,optional_copy,'2030',listed,sample);
       else
-        target_category:=case when scenario='hidden-category' then stem when family='gallery' then 'gallery' else 'certificate' end;
+        target_category:=case when scenario='hidden-category' then stem else visible_category end;
         insert into public.achievements(id,kind,gallery,title,description,issuer,"issueDate",year,image,visible,"isDemo")
         values (key,target_category,family='gallery',title_copy,detail_copy,context_copy,optional_copy,'2030','https://example.org/synthetic.png',listed,sample);
       end if;
