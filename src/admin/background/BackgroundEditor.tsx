@@ -33,7 +33,7 @@ export function BackgroundEditor({original,section,onClose,onSaved}: {
   const labels={
     title:education?t('Degree or qualification','الدرجة أو المؤهل','Derece veya yeterlilik'):t('Position or role','المنصب أو الدور','Pozisyon veya görev'),
     place:education?t('Institution','المؤسسة التعليمية','Eğitim kurumu'):t('Organization','المؤسسة','Kuruluş'),
-    specialization:education?t('Field of study','مجال الدراسة','Çalışma alanı'):t('Organizational unit','الوحدة التنظيمية','Kuruluş birimi'),
+    specialization:education?t('Field of study','مجال الدراسة','Çalışma alanı'):section==='volunteering'?t('Activity or initiative','النشاط أو المبادرة','Etkinlik veya girişim'):t('Organizational unit','الوحدة التنظيمية','Kuruluş birimi'),
     level:t('Academic level','المستوى الأكاديمي','Akademik düzey'),
     location:t('City and country','المدينة والدولة','Şehir ve ülke'),
     description:t('Description','الوصف','Açıklama'),
@@ -41,7 +41,7 @@ export function BackgroundEditor({original,section,onClose,onSaved}: {
     contributions:t('Achievements and activities','الإنجازات والأنشطة','Başarılar ve etkinlikler'),
   };
   const fields=(Object.keys(labels) as (keyof typeof labels)[]).filter(key=>
-    education?key!=='responsibilities':key!=='level'&&(key!=='specialization'||section==='leadership'));
+    education?key!=='responsibilities':key!=='level'&&(key!=='specialization'||section==='leadership'||section==='volunteering'));
   const issues:Issues={position:positionIssue(draft.position)};
   for(const key of fields)translations(issues,key,draft[key]??null,key!=='title'&&key!=='place');
   if(draft.start_period&&!datePattern.test(draft.start_period))issues.start_period='period';
@@ -99,6 +99,7 @@ export function BackgroundEditor({original,section,onClose,onSaved}: {
     <h1>{education
       ? original?t('Edit education','تحرير التعليم','Eğitimi düzenle'):t('Add education','إضافة تعليم','Eğitim ekle')
       : section==='leadership'?original?t('Edit leadership','تحرير دور قيادي','Liderliği düzenle'):t('Add leadership','إضافة دور قيادي','Liderlik ekle')
+      : section==='volunteering'?original?t('Edit volunteering','تحرير التطوع','Gönüllülüğü düzenle'):t('Add volunteering','إضافة تطوع','Gönüllülük ekle')
       : original?t('Edit experience','تحرير الخبرة','Deneyimi düzenle'):t('Add experience','إضافة خبرة','Deneyim ekle')}</h1>
     <form noValidate onSubmit={save} aria-busy={busy} className="grid gap-4">
       <fieldset disabled={busy} className="grid gap-4">

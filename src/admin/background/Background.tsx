@@ -105,7 +105,7 @@ export function Background() {
   return <Shell title={title}>
     <div className="project-tools">
       <h1 className="flex-1">{title}</h1>
-      {(section!=="volunteering")&&rows&&<button className="action visit" onClick={()=>setEditing("new")}>{section==="education"?t("Add education","إضافة تعليم","Eğitim ekle"):section==="leadership"?t("Add leadership","إضافة دور قيادي","Liderlik ekle"):t("Add experience","إضافة خبرة","Deneyim ekle")}</button>}
+      {rows&&<button className="action visit" onClick={()=>setEditing("new")}>{section==="education"?t("Add education","إضافة تعليم","Eğitim ekle"):section==="leadership"?t("Add leadership","إضافة دور قيادي","Liderlik ekle"):section==="volunteering"?t("Add volunteering","إضافة تطوع","Gönüllülük ekle"):t("Add experience","إضافة خبرة","Deneyim ekle")}</button>}
       <button className="action" type="button" onClick={refresh}>{t('Refresh','تحديث','Yenile')}</button>
     </div>
     <nav className="project-tools my-4" aria-label={title}>
@@ -135,7 +135,7 @@ export function Background() {
             <p>{[row.place[lang],row.period].filter(Boolean).join(' · ')}</p>
             <small>{row.visible?shown:hidden} · {t('Order','الترتيب','Sıra')} {row.position}</small>
           </div>
-          {section!=="volunteering"&&<button className="action" onClick={()=>setEditing(row)}>{t("Edit","تعديل","Düzenle")}</button>}
+          {<button className="action" onClick={()=>setEditing(row)}>{t("Edit","تعديل","Düzenle")}</button>}
           <button className="action" type="button" aria-haspopup="dialog" onClick={()=>openPreview(row)}>
             {t('Preview','معاينة','Önizle')}
           </button>
