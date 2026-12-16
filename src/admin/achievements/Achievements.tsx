@@ -1,3 +1,4 @@
+import { Gallery } from './Gallery';
 import { Categories, Navigation } from './Categories';
 import { Editor } from './Editor';
 import { write } from './save';
@@ -11,6 +12,7 @@ import '../projects/projects.css';
 
 export function Achievements(){
   const t=useCopy();
+  if(location.pathname===root+'/gallery')return <Shell title={t('Achievements','الإنجازات','Başarılar')}><Gallery/></Shell>;
   return location.pathname===root+'/categories'
     ? <Shell title={t('Achievements','الإنجازات','Başarılar')}><Categories/></Shell>
     : <Records/>;

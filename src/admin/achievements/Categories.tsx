@@ -13,10 +13,10 @@ export function Navigation(){
   const t=useCopy();
   return <nav className="project-tools">
     {[[root,t('Achievements & certificates','الإنجازات والشهادات','Başarılar ve sertifikalar')],
-      [root+'/categories',t('Categories','التصنيفات','Kategoriler')]].map(([url,label])=>
+      [root+'/categories',t('Categories','التصنيفات','Kategoriler')],
+      [root+'/gallery',t('Photo gallery','معرض الصور','Fotoğraf galerisi')]].map(([url,label])=>
       <a key={url} href={url} aria-current={location.pathname===url?'page':undefined}
         className={'action'+(location.pathname===url?' visit':'')}>{label}</a>)}
-    <button className="action" disabled>{t('Photo gallery · Coming soon','معرض الصور · قريباً','Fotoğraf galerisi · Yakında')}</button>
   </nav>;
 }
 

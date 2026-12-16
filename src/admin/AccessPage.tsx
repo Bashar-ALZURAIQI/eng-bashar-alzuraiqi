@@ -13,7 +13,7 @@ import { Overview } from './Overview';
 
 // Only these destinations are valid after authentication.
 const projectRoute = /^\/admin\/projects(?:\/new|\/[^/]+\/edit)?$/.test(location.pathname);
-const achievementRoute = /^\/admin\/achievements(?:\/categories|\/new|\/[^/]+\/edit)?$/.test(location.pathname);
+const achievementRoute = /^\/admin\/achievements(?:\/gallery|\/categories|\/new|\/[^/]+\/edit)?$/.test(location.pathname);
 const destination = achievementRoute || projectRoute || ['/admin/security', '/admin/profile'].includes(location.pathname) ? location.pathname : '/admin';
 
 export function AccessPage() {
