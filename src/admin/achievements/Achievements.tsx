@@ -1,3 +1,4 @@
+import { Categories, Navigation } from './Categories';
 import { Editor } from './Editor';
 import { write } from './save';
 import { useEffect, useState } from 'react';
@@ -8,7 +9,14 @@ import { Shell } from '../Shell';
 import { catalog, root, type Row, type Catalog } from './data';
 import '../projects/projects.css';
 
-export function Achievements() {
+export function Achievements(){
+  const t=useCopy();
+  return location.pathname===root+'/categories'
+    ? <Shell title={t('Achievements','الإنجازات','Başarılar')}><Categories/></Shell>
+    : <Records/>;
+}
+
+function Records() {
   const t=useCopy();
   const {lang}=useLanguage();
   const title=t('Achievements','الإنجازات','Başarılar');
@@ -54,10 +62,7 @@ export function Achievements() {
     return <Shell title={title}>{original||creating?<Editor data={data} original={original}/>:<a href={root}>{t('Achievement not found','الإنجاز غير موجود','Başarı bulunamadı')}</a>}</Shell>;
   }
   return <Shell title={title}>
-    <nav className="project-tools">
-      <a href={root} aria-current="page" className="action visit">{t('Achievements & certificates','الإنجازات والشهادات','Başarılar ve sertifikalar')}</a>
-      {[t('Categories','التصنيفات','Kategoriler'),t('Photo gallery','معرض الصور','Fotoğraf galerisi')].map(label=><button className="action" key={label} disabled>{label} · {t('Coming soon','قريباً','Yakında')}</button>)}
-    </nav>
+    <Navigation/>
     <div className="project-tools">
       <Award className="text-accent"/><h1 className="flex-1">{t('Manage achievements','إدارة الإنجازات','Başarı yönetimi')}</h1>
       <a className="action visit" href={root+'/new'}><Plus/>{add}</a>
