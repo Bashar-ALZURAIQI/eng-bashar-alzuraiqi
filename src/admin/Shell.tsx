@@ -15,6 +15,7 @@ export function Shell({ children, title }: { children: ReactNode; title?: string
   const profile = t('Profile','الملف الشخصي','Profil');
   const achievements=t('Achievements','الإنجازات','Başarılar');
   const projects = t('Projects','المشاريع','Projeler');
+  const background = t('Background','التعليم والخبرات','Eğitim ve deneyim');
   const planned = [
 
     [House,t('Home content','محتوى الرئيسية','Ana sayfa')],
@@ -40,6 +41,9 @@ export function Shell({ children, title }: { children: ReactNode; title?: string
       </a>
       <a href="/admin/achievements" title={achievements} aria-label={achievements} aria-current={title===achievements?'page':undefined}>
         <Award/>{!small && achievements}
+      </a>
+      <a href="/admin/background" title={background} aria-label={background} aria-current={title===background?'page':undefined}>
+        <BookOpen/>{!small && background}
       </a>
       <a href="/admin/security" title={security} aria-label={security}><ShieldCheck/>{!small && security}</a>
       <div className="desk-divider">{!small && soon}</div>
