@@ -11,7 +11,7 @@ const blank = (): Localized => ({en:'',ar:'',tr:''});
 const datePattern = /^[1-9][0-9]{3}(?:-(?:0[1-9]|1[0-2]))?$/;
 
 function initial(section:Section):Entry {
-  return {id:crypto.randomUUID(),section,kind:section==='education'?'education':'experience',
+  return {id:crypto.randomUUID(),section,kind:section==='education'?'education':section==='experience'?'experience':'activity',
     title:blank(),place:blank(),description:blank(),period:'',position:0,visible:false,image:null,isDemo:true,
     start_period:null,end_period:null,ongoing:false,expected_end:false,location:null,specialization:null,
     level:null,responsibilities:null,contributions:null,website:null,academic_result:null,experience_type:null};
@@ -33,7 +33,7 @@ export function BackgroundEditor({original,section,onClose,onSaved}: {
   const labels={
     title:education?t('Degree or qualification','الدرجة أو المؤهل','Derece veya yeterlilik'):t('Position or role','المنصب أو الدور','Pozisyon veya görev'),
     place:education?t('Institution','المؤسسة التعليمية','Eğitim kurumu'):t('Organization','المؤسسة','Kuruluş'),
-    specialization:t('Field of study','مجال الدراسة','Çalışma alanı'),
+    specialization:education?t('Field of study','مجال الدراسة','Çalışma alanı'):t('Organizational unit','الوحدة التنظيمية','Kuruluş birimi'),
     level:t('Academic level','المستوى الأكاديمي','Akademik düzey'),
     location:t('City and country','المدينة والدولة','Şehir ve ülke'),
     description:t('Description','الوصف','Açıklama'),
@@ -41,7 +41,7 @@ export function BackgroundEditor({original,section,onClose,onSaved}: {
     contributions:t('Achievements and activities','الإنجازات والأنشطة','Başarılar ve etkinlikler'),
   };
   const fields=(Object.keys(labels) as (keyof typeof labels)[]).filter(key=>
-    education?key!=='responsibilities':key!=='specialization'&&key!=='level');
+    education?key!=='responsibilities':key!=='level'&&(key!=='specialization'||section==='leadership'));
   const issues:Issues={position:positionIssue(draft.position)};
   for(const key of fields)translations(issues,key,draft[key]??null,key!=='title'&&key!=='place');
   if(draft.start_period&&!datePattern.test(draft.start_period))issues.start_period='period';
@@ -98,6 +98,7 @@ export function BackgroundEditor({original,section,onClose,onSaved}: {
   return <section className="desk-box">
     <h1>{education
       ? original?t('Edit education','تحرير التعليم','Eğitimi düzenle'):t('Add education','إضافة تعليم','Eğitim ekle')
+      : section==='leadership'?original?t('Edit leadership','تحرير دور قيادي','Liderliği düzenle'):t('Add leadership','إضافة دور قيادي','Liderlik ekle')
       : original?t('Edit experience','تحرير الخبرة','Deneyimi düzenle'):t('Add experience','إضافة خبرة','Deneyim ekle')}</h1>
     <form noValidate onSubmit={save} aria-busy={busy} className="grid gap-4">
       <fieldset disabled={busy} className="grid gap-4">
