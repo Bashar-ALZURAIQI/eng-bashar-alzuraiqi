@@ -1,3 +1,5 @@
 /supabase/migrations/20261216001300_capabilities.sql text eol=lf
 /supabase/verification/20261216001300_capabilities.sql text eol=lf
 /supabase/migrations/20261216001400_skill_logo_paths.sql text eol=lf
+/supabase/migrations/20261216001500_journey.sql text eol=lf
+/supabase/verification/20261216001500_journey.sql text eol=lf
