@@ -35,7 +35,7 @@ interface Tables {
 export async function loadPortfolio(client: SupabaseClient, signal: AbortSignal) {
   async function read<K extends keyof Tables>(table: K) {
     const query = client.from(table).select('*').order('position');
-    if (table === 'projects' || table === 'project_categories') query.order('id');
+    if (table === 'projects' || table === 'project_categories' || table === 'achievement_categories') query.order('id');
     const { data, error } = await query
       .abortSignal(signal).returns<(Tables[K] & { position: number; visible: boolean })[]>();
     if (error) throw new Error('Could not read ' + table);

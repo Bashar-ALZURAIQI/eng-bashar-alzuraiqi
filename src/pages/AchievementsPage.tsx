@@ -42,7 +42,9 @@ export function AchievementsPage() {
   const [selected, setSelected] = useState<Achievement | GalleryPhoto | null>(()=>achievements.find(a=>a.id===new URLSearchParams(location.search).get("achievement"))??null);
 
   const [query, setQuery] = useState('');
-  const categories = [...achievementCategories].sort((a, b) => a.order - b.order);
+  const populated = new Set([...achievements, ...galleryPhotos].map(item => item.kind));
+  const categories = achievementCategories.filter(category => populated.has(category.id))
+    .sort((a, b) => a.order - b.order);
   const term = searchText(query.trim());
   const [page, setPage] = useState(0);
   function selectKind(value: string | null) {

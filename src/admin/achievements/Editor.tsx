@@ -81,6 +81,8 @@ export function Editor({data,original}:{data:Catalog;original?:Row}) {
     verifyUrl:t('Verification page, not proof of verification','رابط الفحص لا يعني توثيق الشهادة','Kontrol sayfası, doğrulama kanıtı değildir'),
     url:t('External public document','مستند عام خارجي','Harici herkese açık belge'),
   };
+  // Empty visible categories remain assignable, even when absent from public filters.
+  const selectable=data.categories.filter(c=>c.visible||c.id===original?.kind);
   const locale={lang:tab,dir:tab==='ar'?'rtl':'ltr'};
   if(saved)return <section className="desk-box grid gap-4">
     <p role="status">{t('Achievement saved','تم حفظ الإنجاز','Başarı kaydedildi')}</p>
@@ -112,7 +114,7 @@ export function Editor({data,original}:{data:Catalog;original?:Row}) {
           <label><FieldLabel>{t('Category','التصنيف','Kategori')}</FieldLabel>
             <select required {...v.props('kind')} name="kind" value={row.kind} onChange={e=>setRow({...row,kind:e.target.value})}>
               <option value="">—</option>
-              {data.categories.filter(c=>c.visible||c.id===original?.kind).map(c=><option key={c.id} value={c.id}>{c.label[lang]}</option>)}
+              {selectable.map(c=><option key={c.id} value={c.id}>{c.label[lang]}</option>)}
             </select>{v.note('kind')}
           </label>
           <label><FieldLabel>{t('Year','السنة','Yıl')}</FieldLabel><input {...v.props('year')} name="year" required pattern="[0-9]{4}" value={row.year} onChange={e=>setRow({...row,year:e.target.value})}/>{v.note('year')}</label>
