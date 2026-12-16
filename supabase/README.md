@@ -155,3 +155,11 @@ Migration 20261215000900 adds three invoker functions. Only authenticated caller
 achievement_documents reads private references for a single non-gallery record. write_achievement locks the parent and checks its prior full snapshot including ordered images and document paths. SQLSTATE 40001 indicates a stale snapshot. Updates and deletes transact with child rows and private references. A caption on the cover uses the same source in the image collection, deduplicated in the public modal.
 
 Storage is separate. Each upload uses a new UUID. Keep ambiguous uploads for reconciliation. unused_certificate checks owner identity, managed public PDF path, Storage ownership and references across content tables including hidden rows. Removal through Storage follows a positive check after the transaction. Avoid concurrent edits during removal. The check cannot detect external sharing, and deletion cannot invalidate prior copies. Verify the old URL separately.
+
+## Gallery transactions
+
+Migration 20261216001000 adds nullable localized alt text to achievement_images and the SECURITY INVOKER function public.write_gallery(prior jsonb, draft jsonb). The authenticated role needs a normal owner session with MFA. RLS and Storage policies are unchanged.
+
+Use null prior to create, a full prior snapshot with images ordered by position to edit, and null draft to delete. The function locks and compares the parent and children before replacing the ordered image links. A stale snapshot raises 40001. Position zero must match the cover. Private Storage links are rejected. The existing FK cascade removes links on parent deletion, without touching Storage.
+
+Only public-approved uploads go under gallery/<record-id>/<random-id> in portfolio-images. The client attempts cleanup of fresh random uploads before submission or on definite database rejection. Network uncertainty requires reconciliation. For a hidden album the public client cannot select its record or image rows. A public object URL remains accessible independently.

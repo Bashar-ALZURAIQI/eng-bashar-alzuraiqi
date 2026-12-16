@@ -93,7 +93,7 @@ New projects become visible on confirmation. Existing visibility flags are prese
 
 ## Achievements and certificates
 
-Use /admin/achievements after owner MFA. The list excludes gallery entries and pages every eight matches. Add via /admin/achievements/new or edit via /admin/achievements/:id/edit. Use the Categories tab to manage classifications. Photo gallery management remains unavailable.
+Use /admin/achievements after owner MFA. The list excludes gallery entries and pages every eight matches. Add via /admin/achievements/new or edit via /admin/achievements/:id/edit. Use the Categories tab to manage classifications. Use Photo gallery for single photos and albums.
 
 Supply title, issuer and description in English, Arabic and Turkish, then choose a category, year and display order. Complete all translations for each optional caption, date or duration you start. Keep test entries marked Demo. Saving a new record makes it visible. Credential IDs and all public links are visible to visitors. A verification link alone does not verify a credential.
 
@@ -108,3 +108,21 @@ After owner MFA open /admin/achievements/categories. Search by label, ID or slug
 Smaller positions appear first, with stable ID breaking ties. Empty categories remain assignable. Only categories with visible content appear as public filters. Reload already-open tabs after saving. Review links before removal. Move all linked records to a visible destination only if the entire group should move. This includes hidden records and photos. Review the result and separately confirm deletion of the empty category. For individual achievements, edit their category instead.
 
 The database enforces unique IDs and slugs and blocks deletion of linked categories. The editor checks normalized labels per language before submission. Avoid concurrent category creation with the same names. On a conflict, keep the draft open and check current values in another tab before reloading. Large transfers are subject to API row and request size limits.
+
+### Photo gallery (Phase 09.5)
+
+Open /admin/achievements/gallery after owner MFA. Each entry represents a single photo or an album. Overview counts visible entries. The gallery list reports both records and photos. Add entries at /admin/achievements/gallery/new. Use Edit to change an existing record. All categories come from achievement_categories.
+
+Provide a title in EN, AR and TR, choose a category and at least one image, and set the order. Optional descriptions, events, institutions, dates, locations, roles, captions and alternative text need all three translations when supplied. Names are shared across languages. The first image is the cover. Set cover moves a photo to the front. Reordering also changes the cover when position zero changes. Select JPEG, PNG, WebP or AVIF files up to 5 MiB each.
+
+New entries start hidden and marked Demo. Keep samples marked Demo. Preview selections locally before saving. Saving new files requires explicit consent to PUBLIC Storage even for hidden entries. Never select confidential images or photos of others without permission. Decline confirmation to keep selections local. This is not a private draft store. Hiding removes the record from public queries but anyone with an existing media URL may still access it. Removing images or deleting an entry leaves stored files untouched. Downloads and caches cannot be recalled.
+
+If a save is uncertain, leave the editor open and check the list in a new tab before retrying. Reload stale records before editing. If an upload response was lost, reconcile unreferenced objects in Storage separately. Never delete a shared object. Use View public to check a published entry, or Preview to inspect a hidden one.
+
+#### Phase 09.5 verification
+
+TypeScript, ESLint and the production build passed. Chromium touch testing at 390 × 740 opened a gallery photo, used zoom and closed the dialog without page-wide horizontal overflow. Three independent local recovery runs used disposable users and Mailpit. Every run accepted a new password and authenticated with it. The test removed the temporary owner bindings and users.
+
+The local gallery column and invoker function are present. Local catalog checks confirmed anonymous execution is denied, authenticated execution is granted and gallery and Storage tables have RLS enabled. The manually applied local DDL is present even though its version is absent from the local migration ledger. Do not rerun the SQL to repair the ledger.
+
+Open the public gallery at /achievements and the owner editor at /admin/achievements/gallery. After MFA, test a hidden Demo album with non-sensitive photos. Reorder the photos, set a cover, save and reopen. Check visibility and counts with a separate signed-out browser. Use the local test instance for changes. The hosted gallery write migration requires separate schema verification before using hosted gallery edits.

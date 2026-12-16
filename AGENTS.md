@@ -24,3 +24,8 @@
 - Use the existing achievement_categories table and owner client. Keep ID and slug stable, reserve All, and validate each manual translation. Keep optional singular labels independent.
 - Use the gallery flag for record type. Do not rely on a fixed category ID or icon. Include hidden rows when checking references. Move only the kind FK after confirmation. Never cascade from a category to credentials, photos, images or documents.
 - Keep empty categories available in administration and filter them out of public navigation. Use position then ID for ordering.
+
+## Photo gallery (Phase 09.5)
+
+- Keep gallery=true entries separate from certificates. One entry is one card. Store the cover first, with its matching parent image, and preserve ordered captions and alternative text. Keep names paired with roles.
+- Use write_gallery for atomic edits and deletes. Require owner MFA, current snapshots and explicit public upload approval. Visibility is independent of Storage access. Do not publish sensitive material or remove previously stored objects on replacement or deletion.
