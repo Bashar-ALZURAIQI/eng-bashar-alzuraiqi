@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { Localized } from '../../content/i18n';
 import { useLanguage } from '../../providers/LanguageContext';
 import { client } from '../session';
+import { BackgroundEditor } from './BackgroundEditor';
 import { Shell } from '../Shell';
 import { useCopy } from '../useCopy';
 
@@ -12,8 +13,8 @@ const sections = [
   ['volunteering', 'Volunteering', 'التطوع', 'Gönüllülük'],
 ] as const;
 
-type Section = typeof sections[number][0];
-type Entry = {
+export type Section = typeof sections[number][0];
+export type Entry = {
   id: string;
   section: Section;
   kind: string | null;
@@ -23,6 +24,20 @@ type Entry = {
   period: string;
   position: number;
   visible: boolean;
+  image: unknown;
+  start_period?: string | null;
+  end_period?: string | null;
+  ongoing?: boolean;
+  expected_end?: boolean;
+  isDemo?: boolean;
+  location?: Localized | null;
+  specialization?: Localized | null;
+  level?: Localized | null;
+  responsibilities?: Localized | null;
+  contributions?: Localized | null;
+  website?: string | null;
+  academic_result?: number | null;
+  experience_type?: string | null;
 };
 
 export function Background() {
@@ -34,6 +49,7 @@ export function Background() {
   const [revision,setRevision] = useState(0);
   const [rows,setRows] = useState<Entry[]>();
   const [failed,setFailed] = useState(false);
+  const [editing,setEditing] = useState<Entry | 'new'>();
   const [preview,setPreview] = useState<Entry>();
   const dialog = useRef<HTMLDialogElement>(null);
   const title = t('Background','التعليم والخبرات','Eğitim ve deneyim');
@@ -47,7 +63,7 @@ export function Background() {
       try {
         if (!client) throw Error('Unavailable');
         const { data,error } = await client.from('background')
-          .select('id,section,kind,title,place,description,period,position,visible')
+          .select('*')
           .in('section',sections.map(([key])=>key))
           .order('position').order('id').abortSignal(abort.signal);
         if (error) throw error;
@@ -81,9 +97,15 @@ export function Background() {
         .some(value=>value.toLocaleLowerCase(lang).includes(term));
   });
 
+  if(editing) return <Shell title={title}>
+    <BackgroundEditor original={editing==='new'?undefined:editing} section={section}
+      onClose={()=>setEditing(undefined)} onSaved={()=>{setEditing(undefined);refresh();}}/>
+  </Shell>;
+
   return <Shell title={title}>
     <div className="project-tools">
       <h1 className="flex-1">{title}</h1>
+      {section==="education"&&rows&&<button className="action visit" onClick={()=>setEditing("new")}>{t("Add education","إضافة تعليم","Eğitim ekle")}</button>}
       <button className="action" type="button" onClick={refresh}>{t('Refresh','تحديث','Yenile')}</button>
     </div>
     <nav className="project-tools my-4" aria-label={title}>
@@ -113,6 +135,7 @@ export function Background() {
             <p>{[row.place[lang],row.period].filter(Boolean).join(' · ')}</p>
             <small>{row.visible?shown:hidden} · {t('Order','الترتيب','Sıra')} {row.position}</small>
           </div>
+          {row.section==="education"&&<button className="action" onClick={()=>setEditing(row)}>{t("Edit","تعديل","Düzenle")}</button>}
           <button className="action" type="button" aria-haspopup="dialog" onClick={()=>openPreview(row)}>
             {t('Preview','معاينة','Önizle')}
           </button>

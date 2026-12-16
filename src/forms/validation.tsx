@@ -4,6 +4,9 @@ import { useLanguage } from '../providers/LanguageContext';
 import './validation.css';
 
 const messages = {
+  period: ['Enter YYYY or YYYY-MM.', 'أدخل السنة أو السنة والشهر.', 'YYYY veya YYYY-AA girin.'],
+  dateOrder: ['The end date precedes the start date.', 'تاريخ النهاية يسبق تاريخ البداية.', 'Bitiş tarihi başlangıçtan önce.'],
+  academic: ['Enter a number from 0 to 100.', 'أدخل رقمًا من 0 إلى 100.', '0 ile 100 arasında bir sayı girin.'],
   required: ['Fill in this field.', 'أكمل هذا الحقل.', 'Bu alanı doldurun.'],
   translation: ['Enter this translation.', 'أدخل ترجمة هذا الحقل.', 'Bu çeviriyi girin.'],
   categoryName: ['Choose a different name. This label is reserved or already used.', 'اختر اسمًا آخر. هذا الاسم محجوز أو مستخدم.', 'Başka bir ad seçin. Bu ad ayrılmış veya kullanılıyor.'],
