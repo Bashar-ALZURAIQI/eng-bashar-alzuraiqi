@@ -1,5 +1,6 @@
+import { saveAlbum } from './gallerySave';
 import { AlbumImages } from './AlbumImages';
-import { useEffect, useState } from 'react';
+import { type FormEvent, useEffect, useState } from 'react';
 import { languages, type Language } from '../../content/i18n';
 import { FieldLabel } from '../../forms/FieldLabel';
 import { positionIssue, translations, useValidation, type Issues } from '../../forms/validation';
@@ -26,8 +27,8 @@ export function GalleryEditor({data,original}:{data:Library;original?:Album}){
   const [photos,setPhotos]=useState(()=>frames(start));
   const [checking,setChecking]=useState(false);
   const [invalid,setInvalid]=useState<string>();
-  const [busy]=useState(false);
-  const [saved]=useState(false);
+  const [busy,setBusy]=useState(false);
+  const [saved,setSaved]=useState(false);
   const labels={
     title:t('Title','العنوان','Başlık'),
     description:t('Description','الوصف','Açıklama'),
@@ -63,7 +64,36 @@ export function GalleryEditor({data,original}:{data:Library;original?:Album}){
   const optional=(value:typeof row.event)=>!languages.some(l=>value?.[l].trim());
   const people=row.people??[];
   const roles=people.map((_,i)=>row.roles?.[i]??null);
-  return <form className="project-form" noValidate onSubmit={e=>{e.preventDefault();v.check(e.currentTarget,setTab);}}>
+  const [progress,setProgress]=useState(0);
+  const [error,setError]=useState('');
+  async function submit(e:FormEvent<HTMLFormElement>){
+    e.preventDefault();
+    if(busy||saved||checking||!v.check(e.currentTarget,setTab))return;
+    const upload=photos.some(p=>p.file);
+    const message=upload?t('Approve PUBLIC upload of all selected images? Anyone with a link can access them even when the entry is hidden. Only upload images you have permission to share.',
+      'هل توافق على رفع الصور المحددة للعامة؟ من يملك الرابط يستطيع الوصول إليها حتى عند إخفاء السجل. ارفع فقط ما لديك إذن بمشاركته.',
+      'Seçili tüm görseller herkese açık yüklensin mi? Kayıt gizlense bile bağlantıyı bilenler erişebilir. Yalnızca paylaşma izniniz olan görselleri yükleyin.'):
+      t('Save changes?','حفظ التغييرات؟','Değişiklikler kaydedilsin mi?');
+    const detached=frames(start).some(p=>!photos.some(next=>next.src===p.src));
+    if(!confirm(message+(detached?t(' Removed photos will be detached. Stored files remain public.',
+      ' ستُفصل الصور المحذوفة وتبقى ملفاتها عامة.',' Kaldırılan görsellerin dosyaları herkese açık kalır.'):'')))return;
+    setBusy(true);setError('');
+    let index=0;
+    try{
+      await saveAlbum(original??null,row,photos,n=>{index=n;setProgress(n);});
+      setSaved(true);
+    }catch(err){
+      setError(index?t('Upload failed for image ','تعذر رفع الصورة رقم ','Görsel yüklenemedi: ')+index+' · '+photos[index-1].file?.name:
+        (err as {code?:string}).code==='40001'?t('Changed elsewhere. Reload before editing.','تغيّر السجل. أعد تحميل الصفحة قبل التعديل.','Kayıt değişti. Yenileyin.'):
+        t('Save unconfirmed. Check the list in another tab before retrying.','لم يتأكد الحفظ. تحقق من القائمة في تبويب آخر قبل المحاولة.','Kayıt doğrulanamadı. Tekrar denemeden önce listeyi başka sekmede kontrol edin.'));
+    }finally{setBusy(false);setProgress(0);}
+  }
+  if(saved)return <section className="desk-box grid gap-4">
+    <p role="status">{t('Gallery entry saved','تم حفظ سجل المعرض','Galeri kaydı kaydedildi')}</p>
+    <a className="action" href={galleryRoot}>{t('Photo gallery','معرض الصور','Fotoğraf galerisi')}</a>
+    <a className="action" href={galleryRoot+'/'+encodeURIComponent(row.id)+'/edit'}>{t('Edit','تعديل','Düzenle')}</a>
+  </section>;
+  return <form className="project-form" noValidate onSubmit={submit}>
     <div className="project-tools">
       <h1 className="flex-1">{original?t('Edit gallery entry','تعديل سجل المعرض','Galeri kaydını düzenle'):t('Add gallery entry','إضافة سجل للمعرض','Galeri kaydı ekle')}</h1>
       <a href={galleryRoot} className="action">{t('Cancel','إلغاء','İptal')}</a>
@@ -119,7 +149,9 @@ export function GalleryEditor({data,original}:{data:Library;original?:Album}){
       <AlbumImages photos={photos} change={setPhotos} tab={tab} v={v} checking={setChecking} invalid={invalid} reject={reason=>{
         setInvalid(reason);v.setLive(reason?{images:reason==='repeat'?'repeat':'image'}:{});
       }}/>
-      <button className="action visit" type="submit">{t('Check fields','فحص الحقول','Alanları denetle')}</button>
+      {error&&<p role="alert" className="break-all">{error}</p>}
+      {busy&&<p role="status">{progress?t('Uploading image','رفع الصورة','Görsel yükleniyor')+' '+progress+' / '+photos.length:t('Saving…','جارٍ الحفظ…','Kaydediliyor…')}</p>}
+      <button className="action visit" type="submit">{t('Save entry','حفظ السجل','Kaydı kaydet')}</button>
     </fieldset>
   </form>;
 }

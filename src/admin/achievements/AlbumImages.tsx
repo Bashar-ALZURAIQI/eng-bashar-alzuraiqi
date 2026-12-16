@@ -1,3 +1,4 @@
+import { Order } from '../projects/Details';
 import { useEffect, useRef, useState } from 'react';
 import type { Language } from '../../content/i18n';
 import { FieldLabel } from '../../forms/FieldLabel';
@@ -81,6 +82,19 @@ export function AlbumImages({photos,change,tab,v,checking,invalid,reject}:Props)
         <img src={photo.src} alt={alt(photo)+' '+(i+1)} className="w-full h-48 object-contain rounded-xl bg-surface-800"/>
         {t('Enlarge','تكبير','Büyüt')} · {i+1}
       </button>
+      <div className="project-tools sm:col-span-2">
+        {i===0?<strong className="text-accent">{t('Cover','الغلاف','Kapak')}</strong>:
+          <button className="action" type="button" onClick={()=>change([photo,...photos.filter(p=>p!==photo)])}>{t('Set cover','تعيين غلاف','Kapak yap')}</button>}
+        <Order index={i} count={photos.length} move={to=>{
+          const next=[...photos];
+          next.splice(i,1);
+          if(to>=0)next.splice(to,0,photo);
+          change(next);
+        }}/>
+      </div>
+      <label className="sm:col-span-2"><FieldLabel optional>{t('Replace image','استبدال الصورة','Görseli değiştir')} {i+1}</FieldLabel>
+        <input name={'replace'+i} type="file" accept={accept} onChange={e=>select(e.currentTarget,i)}/>
+      </label>
       {(['caption','alt'] as const).map(key=>{
         const name=key+i+'.'+tab;
         const required=Object.values(photo[key]??{}).some(x=>x.trim());
