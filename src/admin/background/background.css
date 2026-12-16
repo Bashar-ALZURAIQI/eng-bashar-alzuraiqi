@@ -1,0 +1,26 @@
+.desk :is(.bg-tabs,.bg-editor .project-tabs) .action {
+  justify-content:center;
+  overflow-wrap:anywhere;
+  transition:border-color .16s,box-shadow .16s;
+}
+.desk :is(.bg-tabs,.bg-editor .project-tabs) .action:hover {border-color:var(--tone)}
+.desk :is(.bg-tabs,.bg-editor .project-tabs) .action[aria-pressed=true] {
+  color:rgb(var(--c-bg));
+  background:var(--tone);
+  border-color:var(--tone);
+  font-weight:700;
+  box-shadow:0 0 18px rgb(var(--c-accent)/.16);
+}
+.desk :is(.bg-tabs,.bg-editor,.bg-list) :focus-visible {outline:2px solid var(--tone);outline-offset:3px}
+.bg-editor .project-tabs {position:static;background:transparent}
+.bg-editor h2 {font-size:1.05rem;color:var(--tone);font-weight:600;border-bottom:var(--edge);padding-bottom:.65rem}
+.bg-editor select,.bg-list :is(select,input[type=search]) {
+  display:block;width:100%;min-width:0;border:var(--edge);border-radius:.7rem;
+  background:rgb(var(--c-bg));padding:.75rem;color:inherit
+}
+.bg-list label {display:grid;gap:.4rem;min-width:0}
+.bg-editor .project-tools input[type=checkbox] {flex:none;width:1.15rem;height:1.15rem;padding:0}
+.desk .bg-editor .project-tools label {white-space:normal;min-width:0}
+.bg-editor :is(label,input,textarea,select) {min-width:0;max-width:100%}
+.bg-editor input::file-selector-button {border:var(--edge);border-radius:.45rem;background:var(--panel);color:var(--tone);padding:.4rem .7rem;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.desk :is(.bg-tabs,.bg-editor .project-tabs) .action {transition:none}}
