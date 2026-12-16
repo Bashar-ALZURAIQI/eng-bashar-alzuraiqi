@@ -27,3 +27,12 @@ Finish the existing local Chromium and recovery regressions, find and rerun the 
 - The Contact Chromium smoke run passed REST privacy, URL validation, translation, duplicate detection, draft and placement behavior, AAL2, stale writes, browser CRUD and failed-save recovery. It exercised one language/theme/viewport combination.
 - The constraints and background line-ending fingerprint suites passed in rolled-back transactions.
 - The legacy access test expected whole-table SELECT even for column-restricted tables. The updated rollback-only test passed for anon and authenticated, including denial of raw profile email, exam scores and private notes, and availability of the intended public projections. No policy or migration was changed.
+
+## Checkpoint continuation
+
+- Hosted Security Advisor was reread during 09.10 on the authorized project: 0 errors and 7 warnings, with the same seven objects/findings as 09.9. The anonymous projection warning is 0028 and signed-in SECURITY DEFINER execution warnings are 0029. Leaked-password screening is unavailable on Free. The complete grants, severity and remediation register is pending.
+- Local password recovery passed after releasing a conflicting preview on port 4288: local Inbucket message, verified PKCE session, mismatch and weak-password handling, old password rejection, prior refresh revocation, new login and reused-link rejection. No external email was sent.
+- Chromium touch at 390px passed Arabic RTL gallery cover interaction, zoom, focus, description and the public modal.
+- Skills and Languages Chromium regression passed 45 combinations on each of two routes (90 route checks), including multilingual validation, logo upload/replacement/removal, unauthorized upload denial, stale snapshots, private language fields, and failed-save recovery.
+
+- A separate clean checkout passed npm ci, TypeScript, ESLint with zero warnings and the production build with Vite 7.3.8 and compatible tooling updates. The full audit after these updates still reported 12 development dependency findings (1 high, 9 moderate, 2 low, 0 critical). The production-only audit remained at zero. The updated lockfile was validated in the isolated checkout; both running preview processes were kept on their existing installations.
