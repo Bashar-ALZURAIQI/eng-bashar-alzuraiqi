@@ -51,9 +51,9 @@ Use HTTPS for `demoUrl` and `repoUrl`, including the owner and repository path f
 
 ## Achievements
 
-Maintain records in `src/content/achievements.ts`. Each entry in `achievementCategories` has a unique stable ID, slug, EN/AR/TR label, optional singular label and icon key, and display order. The UI adds All automatically. Set each record's `kind` to its category ID. Change the label or order without changing IDs. Run `validateCategories` against the proposed categories and all credentials and photos before saving future edits. Reassign linked records or explicitly delete them before removing a category.
+For the local fallback only, maintain records in `src/content/achievements.ts`. Each entry in `achievementCategories` has a unique stable ID, slug, EN/AR/TR label, optional singular label and icon key, and display order. The UI adds All automatically. Set each record's `kind` to its category ID. Change the label or order without changing IDs. Run `validateCategories` against the proposed categories and all credentials and photos before saving future edits. Reassign linked records or explicitly delete them before removing a category.
 
-Keep unique record IDs and localized titles, issuers and descriptions. Leave `isDemo` enabled for samples. Credentials paginate six at a time. The All view previews three photos from `galleryPhotos`. View All Photos selects Gallery and clears the search. Photo records support an optional event or organization in `issuer`, people, location, issue date, additional images and localized captions keyed by image URL. Never identify the owner in illustrative stock photos.
+Keep unique record IDs and localized titles, issuers and descriptions. Leave `isDemo` enabled for samples. Credentials paginate six at a time. The All view previews three photos from `galleryPhotos`. View All Photos clears search and uses the photo category or the photos-only view when categories are mixed. Photo records support an optional event or organization in `issuer`, people, location, issue date, additional images and localized captions keyed by image URL. Never identify the owner in illustrative stock photos.
 
 Use `image` for the cover and `additionalImages` for other views. The preview falls back to `year` when a localized `issueDate` is absent. Supply `duration` and `credentialId` only if approved for display.
 
@@ -93,10 +93,18 @@ New projects become visible on confirmation. Existing visibility flags are prese
 
 ## Achievements and certificates
 
-Use /admin/achievements after owner MFA. The list excludes gallery entries and pages every eight matches. Add via /admin/achievements/new or edit via /admin/achievements/:id/edit. Categories and gallery management are unavailable in this phase.
+Use /admin/achievements after owner MFA. The list excludes gallery entries and pages every eight matches. Add via /admin/achievements/new or edit via /admin/achievements/:id/edit. Use the Categories tab to manage classifications. Photo gallery management remains unavailable.
 
 Supply title, issuer and description in English, Arabic and Turkish, then choose a category, year and display order. Complete all translations for each optional caption, date or duration you start. Keep test entries marked Demo. Saving a new record makes it visible. Credential IDs and all public links are visible to visitors. A verification link alone does not verify a credential.
 
 The first image is the cover. Images are public, including after removal from the record. Use JPEG, PNG, WebP or AVIF up to 5 MiB each. Selecting a PDF (10 MiB maximum) resets public consent. A private upload replaces the first private attachment. To publish the selected file, explicitly enable public download and confirm. Disabling downloads clears the public PDF reference on save. If offered, request permanent removal of the managed, unshared PDF before saving. Removing links and deleting records do not otherwise erase Storage objects. External links, screenshots, cached copies and prior downloads can persist.
 
 Use the preview link to open the public modal. Refresh already open pages after saving. After an uncertain response, verify the list in another tab before retrying. Reload stale records before editing again.
+
+### Achievement categories (Phase 09.4)
+
+After owner MFA open /admin/achievements/categories. Search by label, ID or slug. Counts include hidden records and distinguish credentials from gallery entries. Add a category with manual EN, AR and TR labels, a unique lowercase hyphenated slug, and a nonnegative position. The stable ID is generated once. ID and slug stay fixed. Optionally choose an icon and supply all three singular labels for cards. If omitted, cards use the category names.
+
+Smaller positions appear first, with stable ID breaking ties. Empty categories remain assignable. Only categories with visible content appear as public filters. Reload already-open tabs after saving. Review links before removal. Move all linked records to a visible destination only if the entire group should move. This includes hidden records and photos. Review the result and separately confirm deletion of the empty category. For individual achievements, edit their category instead.
+
+The database enforces unique IDs and slugs and blocks deletion of linked categories. The editor checks normalized labels per language before submission. Avoid concurrent category creation with the same names. On a conflict, keep the draft open and check current values in another tab before reloading. Large transfers are subject to API row and request size limits.

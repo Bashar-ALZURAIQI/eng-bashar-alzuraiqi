@@ -18,3 +18,9 @@
 - Pair each control with props(key) and note(key). Validate all fields together, localize errors in EN/AR/TR, focus and scroll the first visible error clear of sticky headers, and update errors as values change. Use translations(), language-specific keys and count() for tabbed fields. Empty optional groups may stay empty.
 - Retain draft values and file previews on errors. Never persist, log or capture credentials or contact values. Keep generic authentication responses and server authorization. Confirm success only after a verified write.
 - Use linkIssue for public project URLs. Keep stable IDs independent of slugs. Preserve intentional slug edits. Enforce uniqueness before media upload and at the database boundary.
+
+## Achievement categories (Phase 09.4)
+
+- Use the existing achievement_categories table and owner client. Keep ID and slug stable, reserve All, and validate each manual translation. Keep optional singular labels independent.
+- Use the gallery flag for record type. Do not rely on a fixed category ID or icon. Include hidden rows when checking references. Move only the kind FK after confirmation. Never cascade from a category to credentials, photos, images or documents.
+- Keep empty categories available in administration and filter them out of public navigation. Use position then ID for ordering.
