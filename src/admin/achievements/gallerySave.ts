@@ -42,3 +42,12 @@ export async function saveAlbum(prior:Album|null,row:Album,photos:Frame[],progre
     throw error;
   }
 }
+
+export async function deleteAlbum(prior:Album){
+  if(!client||!prior.gallery)throw Error();
+  const result=await client.rpc('write_gallery',{prior,draft:null});
+  if(result.error)throw result.error;
+  if(result.data!==prior.id)throw Error();
+  const check=await client.from('achievements').select('id').eq('id',prior.id);
+  if(check.error||check.data.length||(await client.rpc('owner_session')).data!=='owner')throw Error();
+}

@@ -85,6 +85,7 @@ export function GalleryEditor({data,original}:{data:Library;original?:Album}){
       setSaved(true);
     }catch(err){
       setError(index?t('Upload failed for image ','تعذر رفع الصورة رقم ','Görsel yüklenemedi: ')+index+' · '+photos[index-1].file?.name:
+        (err as {code?:string}).code==='23505'?t('Record already exists. Check the list before retrying.','السجل موجود. تحقق من القائمة قبل إعادة المحاولة.','Kayıt zaten var. Listeyi kontrol edin.'):
         (err as {code?:string}).code==='40001'?t('Changed elsewhere. Reload before editing.','تغيّر السجل. أعد تحميل الصفحة قبل التعديل.','Kayıt değişti. Yenileyin.'):
         t('Save unconfirmed. Check the list in another tab before retrying.','لم يتأكد الحفظ. تحقق من القائمة في تبويب آخر قبل المحاولة.','Kayıt doğrulanamadı. Tekrar denemeden önce listeyi başka sekmede kontrol edin.'));
     }finally{setBusy(false);setProgress(0);}

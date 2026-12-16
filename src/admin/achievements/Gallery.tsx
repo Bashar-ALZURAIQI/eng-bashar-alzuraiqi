@@ -1,3 +1,4 @@
+import { deleteAlbum } from './gallerySave';
 import { CredentialModal } from '../../components/CredentialModal';
 import '../../pages/Achievements.css';
 import { GalleryEditor } from './GalleryEditor';
@@ -35,6 +36,25 @@ export function Gallery(){
       .join(' ').toLowerCase().includes(query.trim().toLowerCase()))
     .sort((a,b)=>sort==='title'?a.title[lang].localeCompare(b.title[lang],lang):sort==='photos'?frames(b).length-frames(a).length:a.position-b.position)??[];
   const photos=t('Photos','الصور','Fotoğraflar');
+  const [busy,setBusy]=useState(false);
+  const [notice,setNotice]=useState('');
+  async function erase(row:Album){
+    const count=frames(row).length;
+    if(busy||!confirm(row.title[lang]+'\n'+photos+' · '+count+'\n'+t(
+      'Delete this entry and its image links? Stored files and other entries will remain.',
+      'حذف هذا السجل وروابط صوره؟ ستبقى الملفات المخزنة والسجلات الأخرى.',
+      'Bu kayıt ve görsel bağlantıları silinsin mi? Dosyalar ve diğer kayıtlar kalır.')))return;
+    setBusy(true);setNotice('');
+    try{
+      await deleteAlbum(row);
+      setNotice(t('Gallery entry deleted','حُذف سجل المعرض','Galeri kaydı silindi'));
+      refresh();
+    }catch(err){
+      setNotice((err as {code?:string}).code==='40001'?t('Changed elsewhere. Refresh and review before deleting.',
+        'تغيّر السجل. حدّث القائمة وراجعه قبل الحذف.','Kayıt değişti. Silmeden önce yenileyin.'):
+        t('Deletion unconfirmed. Refresh to check.','لم يتأكد الحذف. حدّث القائمة للتحقق.','Silme doğrulanamadı. Yenileyin.'));
+    }finally{setBusy(false);}
+  }
   if(data&&location.pathname!==galleryRoot){
     const original=data.albums.find(a=>galleryRoot+'/'+encodeURIComponent(a.id)+'/edit'===location.pathname);
     return original||location.pathname===galleryRoot+'/new'?<GalleryEditor data={data} original={original}/>:
@@ -42,6 +62,7 @@ export function Gallery(){
   }
   return <>
     <Navigation/>
+    {notice&&<p role="status">{notice}</p>}
     {preview&&<CredentialModal previewLabel={data?.categories.find(c=>c.id===preview.kind)?.label}
       onClose={()=>setPreview(undefined)} item={{
         id:preview.id,title:preview.title,kind:preview.kind,image:preview.image,isDemo:preview.isDemo,
@@ -55,7 +76,7 @@ export function Gallery(){
     <div className="project-tools">
       <h1 className="flex-1">{title}</h1>
       <a className="action visit" href={galleryRoot+'/new'}>{t('Add gallery entry','إضافة سجل للمعرض','Galeri kaydı ekle')}</a>
-      <button className="action" disabled={!data&&!failed} onClick={refresh}><RefreshCw/>{t('Refresh','تحديث','Yenile')}</button>
+      <button className="action" disabled={busy||(!data&&!failed)} onClick={refresh}><RefreshCw/>{t('Refresh','تحديث','Yenile')}</button>
     </div>
     {!data?<p role="status">{failed?t('Load failed. Refresh to retry.','تعذّر التحميل. حدّث القائمة.','Yüklenemedi. Yenileyin.'):'…'}</p>:
       <section className="desk-box grid gap-4">
@@ -84,6 +105,7 @@ export function Gallery(){
             <a className="action" href={galleryRoot+'/'+encodeURIComponent(row.id)+'/edit'}>{t('Edit','تعديل','Düzenle')}</a>
             <button className="action" aria-haspopup="dialog" onClick={()=>setPreview(row)}>{t('Preview','معاينة','Önizle')}</button>
             {visible&&<a className="action" href={'/achievements?album='+encodeURIComponent(row.id)} target="_blank" rel="noopener noreferrer">{t('View public','عرض عام','Sitede gör')}</a>}
+            <button className="action remove" disabled={busy} onClick={()=>erase(row)}>{t('Delete','حذف','Sil')}</button>
           </li>;
         })}</ul>
         {matches.length>8&&<div className="project-tools">
