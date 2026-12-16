@@ -126,3 +126,9 @@ TypeScript, ESLint and the production build passed. Chromium touch testing at 39
 The local gallery column and invoker function are present. Local catalog checks confirmed anonymous execution is denied, authenticated execution is granted and gallery and Storage tables have RLS enabled. The manually applied local DDL is present even though its version is absent from the local migration ledger. Do not rerun the SQL to repair the ledger.
 
 Open the public gallery at /achievements and the owner editor at /admin/achievements/gallery. After MFA, test a hidden Demo album with non-sensitive photos. Reorder the photos, set a cover, save and reopen. Check visibility and counts with a separate signed-out browser. Use the local test instance for changes. The hosted migration is applied and verified. The standard preview on port 5173 uses the approved hosted project. See [hosted database verification](supabase/README.md#phase-095-hosted-verification) for the migration and security evidence.
+
+### Background management (Phase 09.6)
+
+Open /admin/background after owner MFA. Manage education, professional experience, leadership and volunteering separately. Enter titles and organizations in EN, AR and TR. Dates use YYYY or YYYY-MM. Leave optional groups blank when unavailable. New entries start hidden and marked Demo. Review visibility before saving. Only use public logos up to 5 MiB. Hiding an entry does not revoke its logo URL.
+
+Check /about and the first visible highlights on / after refresh. Legacy activities remain under leadership. My Journey is separate. On a conflict or uncertain response, keep the editor open and check the current record in a second tab before retrying. Port 5173 uses the hosted project. Run automated writes only against isolated local Supabase.

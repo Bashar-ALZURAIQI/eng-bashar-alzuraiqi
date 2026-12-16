@@ -173,3 +173,11 @@ The hosted catalog confirmed a nullable `public.translation` column, a security-
 The isolated local stack already had the schema effects of `20261215000800`, `20261215000900` and `20261216001000`. After checking the affected function definitions and grants, document policies and exact gallery column type, only the three missing local history entries were recorded. Existing schema and rows were preserved.
 
 Hiding a gallery entry removes it and its image rows from public queries. A previously uploaded public image remains accessible through its direct Storage URL. Use only images approved for public distribution.
+
+### Phase 09.6 background verification
+
+Migration 20261216001100_background_write extends public.background and adds the security-invoker function write_background(prior jsonb, draft jsonb). The function locks the current row, rejects stale snapshots with 40001 and requires owner_session() to return owner. Only authenticated has execute permission among anon, authenticated and service_role. Existing table RLS and Storage policies remain in force. Seed inserts explicitly select the original columns.
+
+The local ledger already contained the four statements. The personal Free project was at 20261216001000 with the original ten columns, no attached foreign keys and no write_background function. Applied once in a guarded transaction. Verified the four hosted statements, matching local function body, RLS and identical fingerprints for original background fields, projects, achievements, categories, images, profile, skills, Storage metadata, policies and API table grants. Public REST returned 12 visible rows including five journey entries.
+
+Mutation tests used disposable records and accounts locally. Direct insert, RPC and Storage denied anonymous, ordinary, pre-MFA owner and recovery sessions before and after MFA. Confirmed normal owner access, duplicate rejection, stale edit rejection and failed date validation without a partial update. No hosted CRUD tests.

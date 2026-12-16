@@ -29,3 +29,9 @@
 
 - Keep gallery=true entries separate from certificates. One entry is one card. Store the cover first, with its matching parent image, and preserve ordered captions and alternative text. Keep names paired with roles.
 - Use write_gallery for atomic edits and deletes. Require owner MFA, current snapshots and explicit public upload approval. Visibility is independent of Storage access. Do not publish sensitive material or remove previously stored objects on replacement or deletion.
+
+## Background (Phase 09.6)
+
+- Keep section and ID stable. Display legacy experience activities under leadership without rewriting their classification. Keep journey outside the editor.
+- Preserve original period strings until dates are edited. Use the shared period formatter and manual translations. Never infer missing date precision.
+- Use write_background with the original snapshot, normal owner MFA and explicit approval for public logos. Keep old files on replacement and deletion.
