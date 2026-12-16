@@ -1,9 +1,10 @@
+import { GalleryEditor } from './GalleryEditor';
 import { useEffect, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { useLanguage } from '../../providers/LanguageContext';
 import { useCopy } from '../useCopy';
 import { Navigation } from './Categories';
-import { frames, library, type Library } from './galleryData';
+import { galleryRoot, frames, library, type Library } from './galleryData';
 
 export function Gallery(){
   const t=useCopy();
@@ -31,10 +32,16 @@ export function Gallery(){
       .join(' ').toLowerCase().includes(query.trim().toLowerCase()))
     .sort((a,b)=>sort==='title'?a.title[lang].localeCompare(b.title[lang],lang):sort==='photos'?frames(b).length-frames(a).length:a.position-b.position)??[];
   const photos=t('Photos','الصور','Fotoğraflar');
+  if(data&&location.pathname!==galleryRoot){
+    const original=data.albums.find(a=>galleryRoot+'/'+encodeURIComponent(a.id)+'/edit'===location.pathname);
+    return original||location.pathname===galleryRoot+'/new'?<GalleryEditor data={data} original={original}/>:
+      <a href={galleryRoot}>{t('Entry not found','السجل غير موجود','Kayıt bulunamadı')}</a>;
+  }
   return <>
     <Navigation/>
     <div className="project-tools">
       <h1 className="flex-1">{title}</h1>
+      <a className="action visit" href={galleryRoot+'/new'}>{t('Add gallery entry','إضافة سجل للمعرض','Galeri kaydı ekle')}</a>
       <button className="action" disabled={!data&&!failed} onClick={refresh}><RefreshCw/>{t('Refresh','تحديث','Yenile')}</button>
     </div>
     {!data?<p role="status">{failed?t('Load failed. Refresh to retry.','تعذّر التحميل. حدّث القائمة.','Yüklenemedi. Yenileyin.'):'…'}</p>:
@@ -61,6 +68,7 @@ export function Gallery(){
               <p>{[cat?.label[lang],row.issueDate?.[lang]||row.year,photos+' '+frames(row).length].filter(Boolean).join(' · ')}</p>
               <small className="text-accent">{[visible?t('Visible','ظاهر','Görünür'):t('Hidden','مخفي','Gizli'),row.isDemo&&t('Demo','تجريبي','Demo'),order+' '+row.position].filter(Boolean).join(' · ')}</small>
             </div>
+            <a className="action" href={galleryRoot+'/'+encodeURIComponent(row.id)+'/edit'}>{t('Edit','تعديل','Düzenle')}</a>
           </li>;
         })}</ul>
         {matches.length>8&&<div className="project-tools">

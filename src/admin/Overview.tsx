@@ -29,7 +29,6 @@ export function Overview({ exit }: { exit: ReactNode }) {
   const refresh = t('Refresh data','تحديث البيانات','Verileri yenile');
   const actions = [
 
-    [Images,t('Add photo','إضافة صورة','Fotoğraf ekle')],
 
     [Mail,t('Edit contact','تعديل التواصل','İletişimi düzenle')],
   ] as const;
@@ -37,7 +36,7 @@ export function Overview({ exit }: { exit: ReactNode }) {
   const counts = [
     [FolderKanban, projects, ready?.projects.count],
     [Award, achievements, ready?.achievements.count],
-    [Images,t('Gallery photos','صور المعرض','Galeri fotoğrafları'), ready?.photos],
+    [Images,t('Gallery entries','سجلات المعرض','Galeri kayıtları'), ready?.photos],
     [Code2,t('Skills','المهارات','Beceriler'), ready?.skills],
     [Mail,t('Contact subjects','مواضيع التواصل','İletişim konuları'), ready?.subjects],
   ] as const;
@@ -72,6 +71,7 @@ export function Overview({ exit }: { exit: ReactNode }) {
         <div className="grid sm:grid-cols-2 gap-2">
           <a className="action" href="/admin/projects/new"><FolderKanban/>{t('Add project','إضافة مشروع','Proje ekle')}</a>
           <a className="action" href="/admin/achievements/new"><Award/>{t('Add achievement','إضافة إنجاز','Başarı ekle')}</a>
+          <a className="action" href="/admin/achievements/gallery/new"><Images/>{t('Add photo','إضافة صورة','Fotoğraf ekle')}</a>
           <a className="action" href="/admin/profile"><User/>{t('Edit profile','تعديل الملف','Profili düzenle')}</a>
           {actions.map(([Icon,label])=><button key={label} disabled className="action"><Icon/>{label}</button>)}
           <a className="action" href="/admin/security"><ShieldCheck/>{security}</a>

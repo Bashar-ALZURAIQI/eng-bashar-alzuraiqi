@@ -12,7 +12,7 @@ import '../projects/projects.css';
 
 export function Achievements(){
   const t=useCopy();
-  if(location.pathname===root+'/gallery')return <Shell title={t('Achievements','الإنجازات','Başarılar')}><Gallery/></Shell>;
+  if(location.pathname.startsWith(root+'/gallery'))return <Shell title={t('Achievements','الإنجازات','Başarılar')}><Gallery/></Shell>;
   return location.pathname===root+'/categories'
     ? <Shell title={t('Achievements','الإنجازات','Başarılar')}><Categories/></Shell>
     : <Records/>;
