@@ -1,3 +1,4 @@
+import { CategoryRemoval } from './CategoryRemoval';
 import { CategoryForm } from './CategoryForm';
 import { Award, BookOpen, Flag, FlaskConical, GraduationCap, Images, RefreshCw, Trophy, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -22,6 +23,7 @@ export function Navigation(){
 export function Categories(){
   const {lang}=useLanguage();
   const t=useCopy();
+  const [removing,setRemoving]=useState<Group>();
   const [editor,setEditor]=useState<Group|'new'>();
   const [notice,setNotice]=useState('');
   const [groups,setGroups]=useState<Group[]>();
@@ -40,6 +42,9 @@ export function Categories(){
   const ordinary=t('Achievements','الإنجازات','Başarılar');
   const gallery=t('Gallery records','سجلات المعرض','Galeri kayıtları');
   const matches=groups?.filter(c=>[c.id,c.slug,...Object.values(c.label)].some(x=>x.toLowerCase().includes(query.trim().toLowerCase())));
+  if(removing&&groups)return <><Navigation/><CategoryRemoval group={removing} groups={groups} done={message=>{
+    setRemoving(undefined);setNotice(message??'');refresh();
+  }}/></>;
   if(editor&&groups)return <><Navigation/><CategoryForm original={editor==='new'?undefined:editor} groups={groups} close={saved=>{
     setEditor(undefined);
     if(saved){setQuery('');refresh();setNotice(t('Category saved','تم حفظ التصنيف','Kategori kaydedildi'));}
@@ -70,6 +75,7 @@ export function Categories(){
               <span>{t('Order','الترتيب','Sıra')} · {c.position}</span>
             </div>
             <button className="action" onClick={()=>{setNotice('');setEditor(c);}}>{t('Edit','تعديل','Düzenle')}</button>
+            <button className="action remove" onClick={()=>setRemoving(c)}>{c.photos+c.ordinary?t('Review links','مراجعة الارتباطات','Bağlantıları incele'):t('Delete','حذف','Sil')}</button>
           </li>;
         })}</ul>}
     </section>

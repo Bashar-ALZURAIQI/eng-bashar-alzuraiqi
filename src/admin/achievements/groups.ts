@@ -18,9 +18,10 @@ export async function loadCategories(){
 }
 
 // Compare every editable column in the write itself, including nullable values.
-export function changeCategory(prior:Entry,next:Entry){
+export function changeCategory(prior:Entry,next:Entry|null){
   if(!client)throw Error();
-  const query=client.from('achievement_categories').update(next)
+  const table=client.from('achievement_categories');
+  const query=(next?table.update(next):table.delete())
     .eq('id',prior.id).eq('slug',prior.slug).eq('position',prior.position)
     .eq('visible',prior.visible).eq('label',JSON.stringify(prior.label));
   if(prior.icon)query.eq('icon',prior.icon);
@@ -28,4 +29,16 @@ export function changeCategory(prior:Entry,next:Entry){
   if(prior.singular)query.eq('singular',JSON.stringify(prior.singular));
   else query.is('singular',null);
   return query.select('id').maybeSingle();
+}
+
+export async function reassign(source:Group,target:Group){
+  if(!client||source.id===target.id||!target.visible)throw Error();
+  const total=source.ordinary+source.photos;
+  const linked=await client.from('achievements').select('id,gallery').eq('kind',source.id);
+  if(linked.error||linked.data.length!==total||linked.data.filter(r=>r.gallery).length!==source.photos)throw Error();
+  // Bound the move to reviewed records. A concurrent insertion stays in the source.
+  // One UPDATE changes only the FK. A separate DELETE remains subject to RESTRICT.
+  const result=await client.from('achievements').update({kind:target.id},{count:'exact'})
+    .eq('kind',source.id).in('id',linked.data.map(row=>row.id));
+  if(result.error||result.count!==total)throw Error();
 }
