@@ -22,7 +22,7 @@ export function Navigation(){
 export function Categories(){
   const {lang}=useLanguage();
   const t=useCopy();
-  const [adding,setAdding]=useState(false);
+  const [editor,setEditor]=useState<Group|'new'>();
   const [notice,setNotice]=useState('');
   const [groups,setGroups]=useState<Group[]>();
   const [revision,setRevision]=useState(0);
@@ -40,8 +40,8 @@ export function Categories(){
   const ordinary=t('Achievements','الإنجازات','Başarılar');
   const gallery=t('Gallery records','سجلات المعرض','Galeri kayıtları');
   const matches=groups?.filter(c=>[c.id,c.slug,...Object.values(c.label)].some(x=>x.toLowerCase().includes(query.trim().toLowerCase())));
-  if(adding&&groups)return <><Navigation/><CategoryForm groups={groups} close={saved=>{
-    setAdding(false);
+  if(editor&&groups)return <><Navigation/><CategoryForm original={editor==='new'?undefined:editor} groups={groups} close={saved=>{
+    setEditor(undefined);
     if(saved){setQuery('');refresh();setNotice(t('Category saved','تم حفظ التصنيف','Kategori kaydedildi'));}
   }}/></>;
   return <>
@@ -49,7 +49,7 @@ export function Categories(){
     <Navigation/>
     <div className="project-tools">
       <h1 className="flex-1">{t('Manage categories','إدارة التصنيفات','Kategorileri yönet')}</h1>
-      <button className="action visit" disabled={!groups} onClick={()=>{setNotice('');setAdding(true);}}>{t('Add category','إضافة تصنيف','Kategori ekle')}</button>
+      <button className="action visit" disabled={!groups} onClick={()=>{setNotice('');setEditor('new');}}>{t('Add category','إضافة تصنيف','Kategori ekle')}</button>
       <button className="action" disabled={!groups&&!error} onClick={refresh}><RefreshCw/>{t('Refresh','تحديث','Yenile')}</button>
     </div>
     <section className="desk-box grid gap-4">
@@ -69,6 +69,7 @@ export function Categories(){
               <span>{ordinary} · {c.ordinary}</span><span>{gallery} · {c.photos}</span>
               <span>{t('Order','الترتيب','Sıra')} · {c.position}</span>
             </div>
+            <button className="action" onClick={()=>{setNotice('');setEditor(c);}}>{t('Edit','تعديل','Düzenle')}</button>
           </li>;
         })}</ul>}
     </section>

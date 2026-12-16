@@ -5,7 +5,7 @@ import { useValidation, positionIssue, translations, type Issues } from '../../f
 import { useLanguage } from '../../providers/LanguageContext';
 import { useCopy } from '../useCopy';
 import { client } from '../session';
-import { loadCategories, type Entry, type Group } from './groups';
+import { changeCategory, loadCategories, type Entry, type Group } from './groups';
 
 const blank=()=>({en:'',ar:'',tr:''});
 const normalize=(text:string)=>text.normalize('NFKC').trim().replace(/\s+/g,' ').toLowerCase().replace(/\u0307/g,'');
@@ -26,10 +26,13 @@ function validate(draft:Entry,groups:Group[]){
   return issues;
 }
 
-export function CategoryForm({groups,close}:{groups:Group[];close:(saved:boolean)=>void}){
+export function CategoryForm({groups,close,original}:{original?:Group;groups:Group[];close:(saved:boolean)=>void}){
   const t=useCopy();
   const {lang}=useLanguage();
-  const [start]=useState<Entry>(()=>({
+  const [start]=useState<Entry>(()=>original?{
+    id:original.id,slug:original.slug,label:original.label,visible:original.visible,
+    position:original.position,singular:original.singular,icon:original.icon,
+  }:({
     id:crypto.randomUUID(),slug:'',label:blank(),singular:null,visible:true,icon:null,
     position:Math.min(2147483647,1+Math.max(0,...groups.map(c=>c.position))),
   }));
@@ -66,7 +69,11 @@ export function CategoryForm({groups,close}:{groups:Group[];close:(saved:boolean
         return;
       }
       const record={...draft,singular:languages.some(l=>draft.singular?.[l].trim())?draft.singular:null};
-      const result=await client.from('achievement_categories').insert(record).select('id').single();
+      const result=original?await changeCategory(start,record):await client.from('achievement_categories').insert(record).select('id').single();
+      if(!result.error&&!result.data){
+        setError(t('Changed elsewhere. Reload before editing.','تغيّر التصنيف. أعد تحميل الصفحة قبل التعديل.','Kategori değişti. Sayfayı yenileyin.'));
+        return;
+      }
       if(result.error?.code==='23505'){
         v.check(form,setTab,{slug:'duplicate'});
         return;
@@ -80,7 +87,7 @@ export function CategoryForm({groups,close}:{groups:Group[];close:(saved:boolean
     }finally{setBusy(false);}
   }
   return <form className="project-form desk-box" noValidate onSubmit={save}>
-    <h1>{t('Add category','إضافة تصنيف','Kategori ekle')}</h1>
+    <h1>{original?t('Edit category','تعديل التصنيف','Kategoriyi düzenle'):t('Add category','إضافة تصنيف','Kategori ekle')}</h1>
     <fieldset disabled={busy} className="profile-editor">
       <div className="project-tools project-tabs">
         {languages.map(l=><button type="button" key={l} aria-pressed={tab===l} className="action" onClick={()=>setTab(l)}>{l.toUpperCase()}{v.count(l)}</button>)}
@@ -95,7 +102,7 @@ export function CategoryForm({groups,close}:{groups:Group[];close:(saved:boolean
       })}
       <div className="grid gap-4 sm:grid-cols-3">
         <label><FieldLabel>{t('Unique slug','المعرّف النصي الفريد','Benzersiz kısa ad')}</FieldLabel>
-          <input name="slug" dir="ltr" required placeholder="demo-094" {...v.props('slug')} value={draft.slug}
+          <input name="slug" readOnly={!!original} dir="ltr" required placeholder="demo-094" {...v.props('slug')} value={draft.slug}
             onChange={e=>{v.setLive({});setDraft({...draft,slug:e.target.value});}}/>{v.note('slug')}
         </label>
         <label><FieldLabel>{t('Display order','ترتيب العرض','Sıralama')}</FieldLabel>
