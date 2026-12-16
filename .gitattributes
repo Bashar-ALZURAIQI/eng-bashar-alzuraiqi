@@ -5,3 +5,5 @@
 /supabase/verification/20261216001500_journey.sql text eol=lf
 /supabase/migrations/20261216001600_journey_link_eligibility.sql text eol=lf
 /supabase/verification/20261216001600_journey_link_eligibility.sql text eol=lf
+/supabase/migrations/20261216001700_contact_management.sql text eol=lf
+/supabase/verification/20261216001700_contact_management.sql text eol=lf
