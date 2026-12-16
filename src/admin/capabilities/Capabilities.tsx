@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Code2, Cpu, Brain, Wrench, Plus, Search } from 'lucide-react';
+import { Code2, Cpu, Brain, Wrench, Plus, Search, Languages, LayoutGrid, List, ArrowDownUp } from 'lucide-react';
 import { languages, type Localized } from '../../content/i18n';
 import { useLanguage } from '../../providers/LanguageContext';
 import { FieldLabel } from '../../forms/FieldLabel';
@@ -32,7 +32,9 @@ export function Capabilities({spoken}: {spoken: boolean}) {
   const {lang} = useLanguage();
   const title = spoken ? t('Languages','اللغات','Diller') : t('Technical Skills','المهارات التقنية','Teknik beceriler');
   const [categories,setCategories] = useState(false);
+  const categoryTitle = t('Skill Categories','فئات المهارات','Beceri kategorileri');
   const mode: Mode = spoken ? 'spoken_languages' : categories ? 'skill_groups' : 'skills';
+  const [skillCounts,setSkillCounts] = useState<Record<string,number>>();
   const [groups,setGroups] = useState<Group[]>([]);
   const [rows,setRows] = useState<Row[]>();
   const [error,setError] = useState(false);
@@ -52,12 +54,17 @@ export function Capabilities({spoken}: {spoken: boolean}) {
     async function load() {
       if (!api) return;
       const groupResult = spoken ? null : await api.from('skill_groups').select('id,label,icon,description,position,visible').order('position').order('id').abortSignal(abort.signal).returns<Group[]>();
+      const counts = mode==='skill_groups' ? await api.from('skills').select('group_id').abortSignal(abort.signal).returns<{group_id:string}[]>() : null;
       const result = mode==='skill_groups' ? groupResult : mode==='spoken_languages'
         ? await api.rpc('owner_languages').abortSignal(abort.signal).overrideTypes<Spoken[],{merge:false}>()
         : await api.from('skills').select('skill,group_id,name,description,proficiency,logo,website,demo,position,visible').order('position').order('skill').order('group_id').abortSignal(abort.signal).returns<Skill[]>();
       if (abort.signal.aborted) return;
       setError(Boolean(result?.error || groupResult?.error));
       setGroups(groupResult?.data ?? []);
+      setSkillCounts(counts?.data?.reduce<Record<string,number>>((totals,{group_id})=>{
+        totals[group_id]=(totals[group_id]??0)+1;
+        return totals;
+      },{}));
       setRows(Array.isArray(result?.data) ? result.data as Row[] : []);
     }
     void load();
@@ -76,9 +83,10 @@ export function Capabilities({spoken}: {spoken: boolean}) {
   const add = mode==='skill_groups' ? t('Add category','إضافة فئة','Kategori ekle')
     : spoken ? t('Add language','إضافة لغة','Dil ekle') : t('Add skill','إضافة مهارة','Beceri ekle');
   const newEnabled = !error && rows !== undefined && (mode!=='skills' || groups.length>0);
+  const orderLabel = t('Display order','ترتيب العرض','Görüntüleme sırası');
   return <Shell title={title}>
     <section className="capability-workspace">
-      <div className="capability-heading"><h1>{title}</h1>
+      <div className="capability-heading"><h1>{categories ? categoryTitle : title}</h1>
         {!edit && <div className="capability-actions">
           {!spoken && <button className="action" onClick={()=>switchMode(!categories)}>{categories?t('Skills','المهارات','Beceriler'):manage}</button>}
           <button className="action visit" disabled={!newEnabled} onClick={()=>setEdit('new')}><Plus size={16}/>{add}</button>
@@ -87,28 +95,49 @@ export function Capabilities({spoken}: {spoken: boolean}) {
       {edit ? <CapabilityForm mode={mode} row={edit==='new'?undefined:edit} groups={groups} category={category}
         done={()=>{setEdit(undefined); reload(x=>x+1);}} cancel={()=>setEdit(undefined)}/> :
         <>
-          {mode==='skills' && <div className="capability-tabs" aria-label={manage}>
-            {[{id:'',label:{en:'All',ar:'الكل',tr:'Tümü'}},...groups].map(g=><button key={g.id}
-              className={'action'+(category===g.id?' visit':'')} aria-pressed={category===g.id} onClick={()=>setCategory(g.id)}>{g.label[lang]}</button>)}
-          </div>}
-          <div className="capability-filters">
-            <label><Search size={16}/><input type="search" value={search} onChange={e=>setSearch(e.target.value)} aria-label={t('Search','بحث','Ara')} placeholder={t('Search','بحث','Ara')}/></label>
-            <select aria-label={t('Visibility','الظهور','Görünürlük')} value={visibility} onChange={e=>setVisibility(e.target.value)}>
-              <option value="">{t('All visibility states','كل حالات الظهور','Tüm görünürlük durumları')}</option>
-              <option value="visible">{t('Visible','ظاهر','Görünür')}</option><option value="hidden">{t('Hidden','مخفي','Gizli')}</option>
-            </select>
-            <button className="action" aria-pressed={reverse} onClick={()=>setReverse(!reverse)}>{reverse?t('Descending','تنازلي','Azalan'):t('Ascending','تصاعدي','Artan')}</button>
-            <button className="action" aria-pressed={grid} onClick={()=>setGrid(!grid)}>{grid?t('Grid','شبكة','Izgara'):t('List','قائمة','Liste')}</button>
+          {rows && !error && <dl className="capability-summary">
+            <div><dt>{t('Total records','إجمالي السجلات','Toplam kayıt')}</dt><dd>{rows.length}</dd></div>
+            <div><dt>{t('Visible','ظاهر','Görünür')}</dt><dd>{rows.filter(row=>row.visible).length}</dd></div>
+            <div><dt>{t('Matching filters','مطابق للتصفية','Filtreyle eşleşen')}</dt><dd>{visibleRows.length}</dd></div>
+          </dl>}
+          <div className="capability-toolbar">
+            <div className="capability-filters">
+              <label className="capability-search"><Search size={16} aria-hidden/><input type="search" value={search} onChange={e=>setSearch(e.target.value)} aria-label={t('Search','بحث','Ara')} placeholder={t('Search records','البحث في السجلات','Kayıtlarda ara')}/></label>
+              <select aria-label={t('Visibility','الظهور','Görünürlük')} value={visibility} onChange={e=>setVisibility(e.target.value)}>
+                <option value="">{t('All visibility states','كل حالات الظهور','Tüm görünürlük durumları')}</option>
+                <option value="visible">{t('Visible','ظاهر','Görünür')}</option><option value="hidden">{t('Hidden','مخفي','Gizli')}</option>
+              </select>
+              <button className="action" aria-pressed={reverse} onClick={()=>setReverse(!reverse)}><ArrowDownUp aria-hidden/>{reverse?t('Descending','تنازلي','Azalan'):t('Ascending','تصاعدي','Artan')}</button>
+              <div className="capability-view" role="group" aria-label={t('View mode','طريقة العرض','Görünüm modu')}>
+                <button className="action" aria-pressed={grid} onClick={()=>setGrid(true)}><LayoutGrid aria-hidden/>{t('Grid','شبكة','Izgara')}</button>
+                <button className="action" aria-pressed={!grid} onClick={()=>setGrid(false)}><List aria-hidden/>{t('List','قائمة','Liste')}</button>
+              </div>
+            </div>
+            {mode==='skills' && <div className="capability-tabs" role="group" aria-label={t('Category filters','تصفية حسب الفئة','Kategori filtreleri')}>
+              {[{id:'',label:{en:'All',ar:'الكل',tr:'Tümü'}},...groups].map(g=><button key={g.id}
+                className={'action'+(category===g.id?' visit':'')} aria-pressed={category===g.id} onClick={()=>setCategory(g.id)}>{g.label[lang]}</button>)}
+            </div>}
           </div>
           {error ? <p role="alert">{t('Management requires the Phase 09.7 database update or a working connection.','تتطلب الإدارة تحديث قاعدة البيانات للمرحلة 09.7 واتصالًا متاحًا.','Yönetim için 09.7 veritabanı güncellemesi ve bağlantı gerekir.')} <button className="action" onClick={()=>reload(x=>x+1)}>{t('Retry','أعد المحاولة','Yeniden dene')}</button></p>
             : !rows ? <p role="status">{t('Loading…','جارٍ التحميل…','Yükleniyor…')}</p>
             : !visibleRows.length ? <p role="status">{t('No matching records.','لا توجد سجلات مطابقة.','Eşleşen kayıt yok.')}</p> : null}
-          {!error && <ul className={grid?'capability-list capability-grid':'capability-list'}>
+          {!error && <ul className={grid?'capability-list capability-cards':'capability-list capability-rows'}>
             {visibleRows.map(r=>{
-              const Icon = 'icon' in r ? icons[r.icon] : Code2;
+              const Icon = 'icon' in r ? icons[r.icon] : 'level' in r ? Languages : icons[groups.find(g=>g.id===r.group_id)?.icon ?? 'code'];
+              const iconUrl = 'logo' in r && r.logo ? logoUrl(r.logo) : undefined;
+              const classification = 'group_id' in r ? groups.find(g=>g.id===r.group_id)?.label[lang]
+                : 'level' in r ? [r.proficiency==='native'?t('Native','اللغة الأم','Ana dil'):r.proficiency,r.level[lang]].filter(Boolean).join(' · ')
+                : '';
               return <li key={keyFor(r)}>
-                <div className="capability-heading"><h2><bdi>{name(r)}</bdi></h2>{'logo' in r && r.logo?<img src={logoUrl(r.logo)} alt="" referrerPolicy="no-referrer"/>:<Icon size={18} aria-hidden/>}</div>
-                <p>{'group_id' in r ? (groups.find(g=>g.id===r.group_id)?.label[lang] ?? r.group_id)+' · ' : ''}{r.visible?t('Visible','ظاهر','Görünür'):t('Hidden','مخفي','Gizli')} · {r.position}</p>
+                <div className="capability-card-heading">
+                  <span className="capability-card-icon">{iconUrl?<img src={iconUrl} alt="" referrerPolicy="no-referrer"/>:<Icon size={19} aria-hidden/>}</span>
+                  <div><h2><bdi>{name(r)}</bdi></h2>{classification && <p>{classification}</p>}</div>
+                </div>
+                <div className="capability-meta">
+                  <span className="capability-status" data-visible={r.visible}>{r.visible?t('Visible','ظاهر','Görünür'):t('Hidden','مخفي','Gizli')}</span>
+                  <span>{orderLabel} <b>{r.position.toLocaleString(lang)}</b></span>
+                  {'id' in r && skillCounts && <span>{t('Skills','المهارات','Beceriler')} <b>{(skillCounts[r.id]??0).toLocaleString(lang)}</b></span>}
+                </div>
                 <div className="capability-actions">
                   <button className="action" onClick={()=>{setSelected(r); dialog.current?.showModal();}}>{t('Preview','معاينة','Önizle')}</button>
                   <button className="action" onClick={()=>setEdit(r)}>{t('Edit','تعديل','Düzenle')}</button>
@@ -237,8 +266,8 @@ function CapabilityForm({mode,row,groups,category,done,cancel}: {mode: Mode; row
         value={value[tab]} onChange={e=>change({...value,[tab]:e.target.value})}/>{v.note(key+'.'+tab)}</label>;
   }
   return <div className="capability-editor">
-    <form noValidate onChange={()=>setDirty(true)} onSubmit={save}>
-      <fieldset disabled={busy}>
+    <form className="capability-form" noValidate onChange={()=>setDirty(true)} onSubmit={save}>
+      <fieldset className="capability-copy" disabled={busy}>
         <legend>{t('Translations','الترجمات','Çeviriler')}</legend>
         <div className="capability-tabs">
           {languages.map(l=><button type="button" className={'action'+(l===tab?' visit':'')} aria-pressed={l===tab} key={l} onClick={()=>setTab(l)}>{l.toUpperCase()}{v.count(l)}</button>)}
@@ -249,7 +278,7 @@ function CapabilityForm({mode,row,groups,category,done,cancel}: {mode: Mode; row
           {mode!=='skill_groups' && localized('extra',mode==='spoken_languages'?t('Private notes','ملاحظات خاصة','Özel notlar'):t('Proficiency','المستوى','Yeterlilik'),extra,setExtra)}
         </div>
       </fieldset>
-      <fieldset disabled={busy}>
+      <fieldset className="capability-details" disabled={busy}>
         <legend>{t('Details','التفاصيل','Ayrıntılar')}</legend>
         <div className="capability-grid">
           <label><FieldLabel>{t('Display order','ترتيب العرض','Görüntüleme sırası')}</FieldLabel><input name="position" type="number" min="0" defaultValue={row?.position??0} required {...v.props('position')}/>{v.note('position')}</label>
@@ -257,22 +286,38 @@ function CapabilityForm({mode,row,groups,category,done,cancel}: {mode: Mode; row
           {mode==='skills' && <>
             <label><FieldLabel>{t('Category','الفئة','Kategori')}</FieldLabel><select name="group" required defaultValue={skill?.group_id??(category||groups[0]?.id)} {...v.props('group')}>{groups.map(g=><option key={g.id} value={g.id}>{g.label[lang]}</option>)}</select>{v.note('group')}</label>
             <label>{t('Official website','الموقع الرسمي','Resmî site')}<input type="url" dir="ltr" name="website" defaultValue={skill?.website??''} {...v.props('website')}/>{v.note('website')}</label>
+          </>}
+        </div>
+      </fieldset>
+      {mode==='skills' && <fieldset className="capability-logo" disabled={busy}>
+        <legend>{t('Skill logo','شعار المهارة','Beceri logosu')}</legend>
+        <div className="capability-grid">
             <label>{t('Public logo upload','رفع شعار عام','Herkese açık logo yükleme')}<input type="file" key={file ? "selected" : "empty"} accept="image/jpeg,image/png,image/webp,image/avif" {...v.props('logo')} onChange={e=>setFile(e.target.files?.[0])}/>{v.note('logo')}</label>
             {(file ? filePreview : logo) && <img src={file ? filePreview : logo ? logoUrl(logo) : undefined} alt="" referrerPolicy="no-referrer"/>}
             {file && <button className="action" type="button" onClick={()=>setFile(undefined)}>{t('Keep existing logo','الاحتفاظ بالشعار الحالي','Mevcut logoyu koru')}</button>}
             {logo && <button className="action" type="button" onClick={()=>{setLogo(null);setDirty(true);}}>{t('Remove current logo','إزالة الشعار الحالي','Mevcut logoyu kaldır')}</button>}
-          </>}
-          {mode==='spoken_languages' && <>
+        </div>
+      </fieldset>}
+      {mode==='spoken_languages' && <fieldset className="capability-proficiency" disabled={busy}>
+        <legend>{t('Language proficiency','إتقان اللغة','Dil yeterliliği')}</legend>
+        <div className="capability-grid">
             <label>{t('Native name','الاسم الأصلي','Yerel ad')}<input name="native" dir="auto" defaultValue={spoken?.native_name??''}/></label>
             <label>{t('Proficiency','المستوى','Yeterlilik')}<select name="proficiency" defaultValue={spoken?.proficiency??''}><option value="">{t('Unspecified','غير محدد','Belirtilmemiş')}</option><option value="native">{t('Native','اللغة الأم','Ana dil')}</option>{['A1','A2','B1','B2','C1','C2'].map(l=><option key={l}>{l}</option>)}</select></label>
+        </div>
+      </fieldset>}
+      {mode==='spoken_languages' && <fieldset className="capability-exam" disabled={busy}>
+        <legend>{t('Private examination information','بيانات الاختبار الخاصة','Özel sınav bilgileri')}</legend>
+        <div className="capability-grid">
             <label>{t('Exam or credential information (private)','بيانات الاختبار أو الشهادة (خاصة)','Sınav veya sertifika bilgisi (özel)')}<input name="exam" dir="auto" defaultValue={spoken?.exam??''}/></label>
             <label>{t('Existing credential (private reference)','شهادة موجودة (مرجع خاص)','Mevcut sertifika (özel bağlantı)')}<select name="credential" defaultValue={spoken?.credential_id??''}><option value="">{t('None','لا يوجد','Yok')}</option>{spoken?.credential_id && !credentials.some(c=>c.id===spoken.credential_id) && <option value={spoken.credential_id}>{spoken.credential_id}</option>}{credentials.map(c=><option key={c.id} value={c.id}>{c.title[lang]}</option>)}</select></label>
             <label>{t('Score','الدرجة','Puan')}<input name="score" type="number" min="0" step="any" defaultValue={spoken?.score??''}/></label>
             <label>{t('Score scale','مقياس الدرجة','Puan ölçeği')}<input name="scale" type="number" min="0" step="any" defaultValue={spoken?.score_scale??''}/></label>
             <label>{t('Exam date','تاريخ الاختبار','Sınav tarihi')}<input name="date" type="date" defaultValue={spoken?.exam_date??''}/></label>
-          </>}
         </div>
-        <div className="capability-actions"><label><input type="checkbox" name="visible" defaultChecked={row?.visible??false}/>{t('Visible','ظاهر','Görünür')}</label>
+      </fieldset>}
+      <fieldset className="capability-visibility" disabled={busy}>
+        <legend>{t('Visibility and display','الظهور والعرض','Görünürlük ve gösterim')}</legend>
+        <div className="capability-switches"><label><input type="checkbox" name="visible" defaultChecked={row?.visible??false}/>{t('Visible','ظاهر','Görünür')}</label>
           {mode!=='skill_groups' && <label><input type="checkbox" name="demo" defaultChecked={skill?.demo??spoken?.demo??false}/>{t('Demonstration','تجريبي','Gösterim')}</label>}</div>
       </fieldset>
       {error && <p role="alert">{error}</p>}
@@ -282,7 +327,7 @@ function CapabilityForm({mode,row,groups,category,done,cancel}: {mode: Mode; row
         {mode==='skills' && extra[tab] && <p>{extra[tab]}</p>}
         {(file ? filePreview : logo) && <img src={file ? filePreview : logo ? logoUrl(logo) : undefined} alt="" referrerPolicy="no-referrer"/>}
       </section>}
-      <div className="capability-actions">
+      <div className="capability-actions capability-form-actions">
         <button className="action visit" disabled={busy}>{busy?t('Saving…','جارٍ الحفظ…','Kaydediliyor…'):t('Save','حفظ','Kaydet')}</button>
         <button className="action" type="button" aria-expanded={draftPreview} onClick={()=>setDraftPreview(!draftPreview)}>{t('Draft preview','معاينة المسودة','Taslak önizleme')}</button>
         <button className="action" type="button" disabled={busy} onClick={()=>{if(!dirty||window.confirm(t('Discard unsaved changes?','تجاهل التغييرات غير المحفوظة؟','Kaydedilmemiş değişiklikler silinsin mi?')))cancel();}}>{t('Cancel','إلغاء','İptal')}</button>
