@@ -43,8 +43,19 @@ export async function overviewData(signal: AbortSignal) {
     if (error || count === null) throw Error('Count unavailable');
     return count;
   }
-  const [projects, achievements, photos, skills, subjects, background] = await Promise.all([
+  async function journeyCount() {
+    const result=await api.from('background').select('id,journey_category,journey_categories(visible)')
+      .eq('section','journey').eq('visible',true).eq('isDemo',false).abortSignal(signal)
+      .returns<{journey_category:string|null;journey_categories:{visible:boolean}|null}[]>();
+    if(!result.error)return result.data.filter(row=>!row.journey_category||row.journey_categories?.visible).length;
+    if(!['PGRST200','42703'].includes(result.error.code))return undefined;
+    const legacy=await api.from('background').select('id',{count:'exact',head:true})
+      .eq('section','journey').eq('visible',true).eq('isDemo',false).abortSignal(signal);
+    return legacy.count??undefined;
+  }
+  const [projects, achievements, photos, skills, subjects, background, journey] = await Promise.all([
     preview('projects'),preview('achievements'),total('achievements'),total('skills'),total('subjects'),total('background'),
+    journeyCount(),
   ]);
-  return {projects, achievements, photos, skills, subjects, background};
+  return {projects, achievements, photos, skills, subjects, background, journey};
 }

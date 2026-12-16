@@ -1,6 +1,7 @@
 import { content } from '../data/content';
 import { education, experience, leadership, skillGroups, journey } from './experience';
 import { profile } from './profile';
+import { compareJourney, type JourneyCategory } from './journey';
 import type { Localized } from './i18n';
 
 export const biography = {
@@ -51,4 +52,6 @@ export const technicalSkills = skillGroups.map(group => ({
 }));
 
 // Existing entries use a leading year. Keep records in their original source order.
-export const milestones = [...journey].sort((a, b) => a.period.localeCompare(b.period, 'en', { numeric: true }));
+export const milestones = [...journey].sort(compareJourney);
+export const journeyCategories=content('journeyCategories',[] as JourneyCategory[]);
+export const journeyManaged=content('journeyManaged',false);

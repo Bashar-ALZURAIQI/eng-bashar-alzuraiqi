@@ -14,7 +14,8 @@ import {
 import { useLanguage } from '@/providers/LanguageContext';
 import { backgroundPeriod } from '@/content/background';
 import { projectLink } from '@/content/projectLinks';
-import { background, biography, milestones, spokenLanguages, technicalSkills } from '@/content/about';
+import { background, biography, journeyCategories, journeyManaged, milestones, spokenLanguages, technicalSkills } from '@/content/about';
+import { journeyYear } from '@/content/journey';
 import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import './AboutPage.css';
 
@@ -87,7 +88,7 @@ function BackgroundGrid() {
   ];
 
   return (
-    <div className="about-background grid items-start gap-6 md:grid-cols-2 lg:gap-x-10">
+    <div id="background" className="about-background grid items-start gap-6 md:grid-cols-2 lg:gap-x-10">
       {cards.filter(card=>card.rows.length>0).map(({ id, icon: Icon, rows, heading }, index) => (
         <AboutReveal key={id} delay={(index % 2) * 0.12} className="min-w-0">
           <section className="about-panel about-surface rounded-2xl p-5 sm:p-6">
@@ -214,18 +215,26 @@ function useJourneyProgress() {
 }
 
 function Timeline() {
-  const { t, L } = useLanguage();
+  const { t, L, lang } = useLanguage();
+  const [category,setCategory]=useState('');
+  const available=journeyCategories.filter(c=>milestones.some(m=>m.journey_category===c.id));
+  const shownMilestones=milestones.filter(m=>!category||m.journey_category===category);
+  const copy=(en:string,ar:string,tr:string)=>({en,ar,tr}[lang]);
   const { track, progress, reached, reduce } = useJourneyProgress();
   return (
-    <section className="about-journey mt-14">
+    <section className="about-journey mt-14" id="journey">
       <AboutReveal>
         <h2 className="text-3xl font-bold sm:text-4xl">{t('about.timeline')}</h2>
         <p className="mt-2 text-ink-soft">{t('about.story')}</p>
       </AboutReveal>
+      {available.length>0&&<div className="mt-5 flex flex-wrap gap-2" role="group" aria-label={copy('Journey categories','فئات الرحلة','Yolculuk kategorileri')}>
+        <button className="rounded-lg border border-line px-3 py-2 aria-pressed:bg-accent/15" aria-pressed={!category} onClick={()=>setCategory('')}>{copy('All','الكل','Tümü')}</button>
+        {available.map(c=><button key={c.id} className="rounded-lg border border-line px-3 py-2 aria-pressed:bg-accent/15" aria-pressed={category===c.id} onClick={()=>setCategory(c.id)}>{L(c.label)}</button>)}
+      </div>}
       <div ref={track} className="about-track relative mt-7">
         <motion.span aria-hidden="true" className="about-progress" style={{ scaleY: reduce ? 1 : progress }} />
         <ol className="relative space-y-5 lg:space-y-2">
-          {milestones.map((entry, index) => (
+          {shownMilestones.map((entry, index) => (
             <li key={entry.id} data-reached={reduce || index < reached} className="relative ps-8 lg:grid lg:grid-cols-2 lg:gap-20 lg:ps-0">
               <span aria-hidden="true" className="about-node" />
               <motion.div
@@ -236,12 +245,18 @@ function Timeline() {
               >
                 <article className="about-panel card-glow rounded-2xl border border-line bg-surface-900 p-5 sm:p-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="font-display font-bold text-accent">{entry.period}</span>
-                    <SampleLabel />
+                    <span className="font-display font-bold text-accent">{backgroundPeriod(entry,lang,t('home.present'))}</span>
+                    {!journeyManaged&&<SampleLabel />}
+                    {entry.journey_featured&&<span className="text-sm text-accent">{copy('Featured','مميزة','Öne çıkan')}</span>}
                   </div>
+                  {journeyManaged&&journeyYear(entry)&&(!index||journeyYear(entry)!==journeyYear(shownMilestones[index-1]))&&<div className="mt-2 text-sm text-ink-soft">{journeyYear(entry)}</div>}
                   <h3 className="mt-3 text-lg font-semibold">{L(entry.title)}</h3>
                   <p className="mt-1 text-sm font-medium text-secondary">{L(entry.place)}</p>
                   <p className="mt-3 text-sm leading-relaxed text-ink-soft">{L(entry.description)}</p>
+                  {entry.location&&<p className="text-sm text-ink-soft">{L(entry.location)}</p>}
+                  {entry.journey_detail&&<p className="mt-2 text-sm text-ink-soft">{L(entry.journey_detail)}</p>}
+                  {entry.related&&<a className="mt-3 inline-block text-accent underline" href={entry.related.href}>{L(entry.related.title)}</a>}
+                  {projectLink(entry.website)&&<a className="ms-2 text-accent underline" href={projectLink(entry.website)} rel="noreferrer">{copy('External link','رابط خارجي','Harici bağlantı')}</a>}
                   {entry.image && (
                     <img className="mt-4 aspect-video w-full rounded-xl object-cover"
                       src={entry.image.src} alt={L(entry.image.alt)} loading="lazy" />

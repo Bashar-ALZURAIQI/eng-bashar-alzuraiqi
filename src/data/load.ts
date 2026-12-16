@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import type { JourneyCategory, JourneyLink } from '../content/journey';
 import type { Profile } from '../content/profile';
 import type { Language, Localized } from '../content/i18n';
 import type { SkillDisplay, SkillGroup, TimelineEntry } from '../content/experience';
@@ -22,6 +23,7 @@ interface Tables {
   subjects: { id: string; label: Localized };
   spoken_languages: { label: string; level: Localized; name?: Localized; native_name?: string; proficiency?: string; demo?: boolean };
   background: TimelineEntry & { section: string; category_id?:string };
+  journey_categories: JourneyCategory;
   background_categories: { id:string; label:Localized };
   skill_groups: Omit<SkillGroup, 'skills'>;
   skills: { group_id: string; skill: string } & SkillDisplay;
@@ -39,7 +41,7 @@ export async function loadPortfolio(client: SupabaseClient, signal: AbortSignal)
     const query = client.from(table).select(table==='spoken_languages'?'label,level,position,visible':'*').order('position');
     if (table==='skill_groups') query.order('id');
     if (table==='skills') query.order('skill').order('group_id');
-    if (table === 'background_categories' || table === 'background' || table === 'projects' || table === 'project_categories' || table === 'achievement_categories') query.order('id');
+    if (table === 'journey_categories' || table === 'background_categories' || table === 'background' || table === 'projects' || table === 'project_categories' || table === 'achievement_categories') query.order('id');
     const { data, error } = await query
       .abortSignal(signal).returns<(Tables[K] & { position: number; visible: boolean })[]>();
     if (error) throw new Error('Could not read ' + table);
@@ -79,6 +81,28 @@ export async function loadPortfolio(client: SupabaseClient, signal: AbortSignal)
     else for (const language of ['en', 'ar', 'tr'] as const) ui[language][key] = value[language];
   }
   const entries = (section: string) => background.filter(row => row.section === section);
+  const journeyManaged = background.some(row=>'journey_featured' in row);
+  const [journeyCategories, references] = journeyManaged ? await Promise.all([
+    read('journey_categories'),
+    client.from('journey_links').select('*').abortSignal(signal).returns<JourneyLink[]>(),
+  ]) : [[],null] as const;
+  if (references?.error) throw new Error('Could not read Journey references');
+  const journey = entries('journey').filter(row=>!row.isDemo).map(row=>{
+    const link=references?.data?.find(value=>value.milestone===row.id);
+    let related: TimelineEntry['related'];
+    if(link?.target==='project'){
+      const project=projects.find(p=>p.id===link.target_id&&!p.isDemo);
+      if(project) related={title:project.title,href:'/projects/'+encodeURIComponent(project.slug)};
+    } else if(link?.target==='achievement'){
+      const record=records.find(r=>r.id===link.target_id&&!r.isDemo);
+      if(record) related={title:record.title,href:'/achievements'};
+    } else if(link?.target==='background'){
+      const record=background.find(r=>r.section===link.target_section&&r.id===link.target_id&&!r.isDemo);
+      if(record)related={title:record.title,href:'/about#background'};
+    }
+    const image=row.image?.src.startsWith('journey/')?{...row.image,src:client.storage.from('portfolio-images').getPublicUrl(row.image.src).data.publicUrl}:row.image;
+    return {...row,image,related};
+  });
   const credentials = records.map(row => {
     const photos = images.filter(image => image.achievement_id === row.id);
     return { ...row, additionalImages: photos.map(image => image.src),
@@ -91,7 +115,7 @@ export async function loadPortfolio(client: SupabaseClient, signal: AbortSignal)
     education: entries('education').map(row => ({...row,degree:row.title,school:row.place,detail:row.description})),
     leadership: background.filter(row=>row.section==='leadership'||row.section==='volunteering')
       .map(row=>({...row,id:row.section==='volunteering'?'volunteering:'+row.id:row.id,role:row.title,org:row.place})),
-    experience: entries('experience'), journey: entries('journey'),
+    experience: entries('experience'), journey, journeyCategories, journeyManaged,
     skillGroups: groups.map(group => ({
       ...group, skills: skills.filter(s => s.group_id === group.id).map(s => s.skill),
       details: Object.fromEntries(skills.filter(s=>s.group_id===group.id).map(s=>[s.skill,{...s,logo:resolveSkillLogo(client,s.logo)}])),

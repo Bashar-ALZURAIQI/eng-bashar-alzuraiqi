@@ -1,0 +1,5 @@
+.journey-workspace textarea { border:var(--edge); border-radius:.55rem; padding:.45rem .6rem; inline-size:100%; min-inline-size:0; background:rgb(var(--c-bg)); color:inherit; }
+.journey-workspace textarea:focus-visible { outline:2px solid var(--tone); outline-offset:2px; }
+.journey-workspace .capability-tabs { margin-block-end:.65rem; }
+.journey-workspace .journey-year { grid-column:1/-1; color:var(--tone); padding-block-end:.35rem; border-block-end:var(--edge); }
+.journey-workspace .journey-image { inline-size:4rem; block-size:3rem; object-fit:cover; border-radius:.4rem; }

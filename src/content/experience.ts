@@ -1,5 +1,6 @@
 import { content } from '../data/content';
 import type { BackgroundMetadata } from './background';
+import type { JourneyFields } from './journey';
 import type { Localized } from './i18n';
 
 export interface SkillDisplay { name?: Localized; description?: Localized; proficiency?: Localized; logo?: string; website?: string; demo?: boolean }
@@ -13,7 +14,8 @@ export interface SkillGroup {
   details?: Record<string,SkillDisplay>;
 }
 
-export interface TimelineEntry extends BackgroundMetadata {
+export interface TimelineEntry extends BackgroundMetadata, JourneyFields {
+  related?: {title:Localized; href:string};
   image?: { src: string; alt: Localized };
   id: string;
   period: string;

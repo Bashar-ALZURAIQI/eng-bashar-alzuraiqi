@@ -38,6 +38,7 @@ export function Overview({ exit }: { exit: ReactNode }) {
     [Award, achievements, ready?.achievements.count],
     [Award, t('Background','التعليم والخبرات','Eğitim ve deneyim'), ready?.background],
     [Images,t('Gallery entries','سجلات المعرض','Galeri kayıtları'), ready?.photos],
+    [Award,t('My Journey','رحلتي','Yolculuğum'),ready?.journey],
     [Code2,t('Skills','المهارات','Beceriler'), ready?.skills],
     [Mail,t('Contact subjects','مواضيع التواصل','İletişim konuları'), ready?.subjects],
   ] as const;

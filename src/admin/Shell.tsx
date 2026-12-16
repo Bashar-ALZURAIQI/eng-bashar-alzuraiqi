@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { Languages, Code2, Award, ExternalLink, FolderKanban, House, Images, LayoutDashboard, Mail, Menu, PanelLeft, ShieldCheck, User, BookOpen, X } from 'lucide-react';
+import { Flag, Languages, Code2, Award, ExternalLink, FolderKanban, House, Images, LayoutDashboard, Mail, Menu, PanelLeft, ShieldCheck, User, BookOpen, X } from 'lucide-react';
 import { Brand } from '../components/Brand';
 import { Preferences } from './ui';
 import { useCopy } from './useCopy';
@@ -18,6 +18,7 @@ export function Shell({ children, title }: { children: ReactNode; title?: string
   const background = t('Background','التعليم والخبرات','Eğitim ve deneyim');
   const skills = t('Technical Skills','المهارات التقنية','Teknik beceriler');
   const languages = t('Languages','اللغات','Diller');
+  const journey = t('My Journey','رحلتي','Yolculuğum');
   const planned = [
 
     [House,t('Home content','محتوى الرئيسية','Ana sayfa')],
@@ -49,6 +50,7 @@ export function Shell({ children, title }: { children: ReactNode; title?: string
       </a>
       <a href="/admin/skills" aria-current={title===skills?'page':undefined} aria-label={skills} title={skills}><Code2/>{!small && skills}</a>
       <a href="/admin/languages" aria-current={title===languages?'page':undefined} aria-label={languages} title={languages}><Languages/>{!small && languages}</a>
+      <a href="/admin/journey" aria-current={title===journey?'page':undefined} aria-label={journey} title={journey}><Flag/>{!small && journey}</a>
       <a href="/admin/security" title={security} aria-label={security}><ShieldCheck/>{!small && security}</a>
       <div className="desk-divider">{!small && soon}</div>
       {planned.map(([Icon,label])=><span key={label} aria-disabled="true" title={label+' · '+soon}>
