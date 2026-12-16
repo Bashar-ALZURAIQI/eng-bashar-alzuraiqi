@@ -66,7 +66,7 @@ export function EmailComposer({ subject, setSubject, emailUrl }: { subject: stri
           aria-label={t('contact.message')} placeholder={t('contact.message')} />
         <span dir="ltr" className="absolute bottom-3 end-4 text-xs text-ink-soft">{count} / {limit}</span>
       </span>{v.note('message')}</label>
-      <button type="submit" className="inline-flex items-center justify-center gap-3 justify-self-start rounded-full bg-accent px-6 py-3 text-sm font-bold text-surface-950">
+      <button type="submit" className="inline-flex items-center justify-center gap-3 justify-self-start rounded-full bg-accent px-6 py-3 text-sm font-bold text-on-accent">
         <Send size={18} className="rtl:-scale-x-100" aria-hidden="true" />{t('contact.draft')}
       </button>
     </form>

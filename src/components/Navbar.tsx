@@ -4,7 +4,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, X, Globe, Moon, Sun, Star, MonitorSmartphone } from 'lucide-react';
 import { useLanguage } from '@/providers/LanguageContext';
 import { useTheme, themes } from '@/providers/ThemeContext';
-import { brandName, profile } from '@/content/profile';
 import { languages, languageMeta } from '@/content/i18n';
 import { Brand } from '@/components/Brand';
 import type { Theme } from '@/providers/ThemeContext';
@@ -68,7 +67,7 @@ function LangSwitch() {
             onClick={() => setLang(l)}
             aria-pressed={active}
             className={`relative rounded-full px-2.5 py-1 text-xs xl:text-sm font-semibold tracking-wide transition-colors ${
-              active ? 'text-surface-950' : 'text-ink-soft hover:text-accent'
+              active ? 'text-on-accent' : 'text-ink-soft hover:text-accent'
             }`}
           >
             {active && (
@@ -126,7 +125,7 @@ export function Navbar() {
         className="mx-auto flex max-w-[1672px] items-center justify-between px-5 sm:px-8 xl:ps-[6.7%] xl:pe-[3.8%]"
         aria-label={t('home.navigation')}
       >
-        <Link to="/" className={`nav-brand group flex items-center ${scrolled ? 'is-compact' : ''}`} aria-label={profile.brand + " " + brandName}>
+        <Link to="/" className={`nav-brand group flex items-center ${scrolled ? 'is-compact' : ''}`}>
           <Brand interactive />
         </Link>
 

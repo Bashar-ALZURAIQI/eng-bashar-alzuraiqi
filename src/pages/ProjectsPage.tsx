@@ -66,7 +66,7 @@ export function ProjectsPage() {
                   onClick={() => setCategory(c.id)}
                   className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
                     active
-                      ? 'border-accent bg-accent text-surface-950 shadow-[0_0_18px_rgb(var(--c-accent)/.22)]'
+                      ? 'border-accent bg-accent text-on-accent shadow-[0_0_18px_rgb(var(--c-accent)/.22)]'
                       : 'border-accent/20 text-ink-soft hover:border-accent/60 hover:text-accent'
                   }`}
                 >

@@ -20,6 +20,7 @@ export default {
           soft: 'rgb(var(--c-text-soft) / <alpha-value>)',
           dim: 'rgb(var(--c-text-dim) / <alpha-value>)',
         },
+        'on-accent': 'rgb(var(--c-on-accent, var(--c-bg)) / <alpha-value>)',
         line: 'rgb(var(--c-line) / <alpha-value>)',
         accent: {
           DEFAULT: 'rgb(var(--c-accent) / <alpha-value>)',

@@ -45,11 +45,11 @@ export function ProjectShowcase({ project, detail = false }: { project: Project;
           {project.technologies.map(tech => <li key={tech}>{tech}</li>)}
         </ul>
         {(!detail || demo || repo) && <div className="mt-1 flex flex-wrap gap-3">
-          {!detail && <Link className="project-action bg-accent text-surface-950" to={`/projects/${project.id}`}>
+          {!detail && <Link className="project-action bg-accent text-on-accent" to={`/projects/${project.id}`}>
             {t('projects.view')}<ArrowRight size={18} className="rtl:rotate-180" aria-hidden="true" />
           </Link>}
           {detail && demo && (
-            <a className="project-action bg-accent text-surface-950" href={demo} target="_blank" rel="noopener noreferrer">
+            <a className="project-action bg-accent text-on-accent" href={demo} target="_blank" rel="noopener noreferrer">
               {t('projects.live')}<ExternalLink size={16} aria-hidden="true" />
             </a>
           )}

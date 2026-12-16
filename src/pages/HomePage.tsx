@@ -284,7 +284,7 @@ export function HomePage() {
               <h2 className="text-2xl font-bold">{t('contact.title')}</h2>
               <p className="mt-2 text-sm leading-relaxed text-ink-soft">{t('home.contactNote')}</p>
             </div>
-            <Link to="/contact" className="group inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-surface-950 transition-colors hover:bg-accent-soft">
+            <Link to="/contact" className="group inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-soft">
               {t('hero.cta.contact')}
               <ArrowRight className="h-4 w-4 rtl:rotate-180" />
             </Link>

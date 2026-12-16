@@ -1,4 +1,4 @@
-.achievement-filter[aria-pressed=true] { @apply bg-accent text-surface-950; box-shadow: 0 0 14px rgb(var(--c-accent) / .25); }
+.achievement-filter[aria-pressed=true] { @apply bg-accent text-on-accent; box-shadow: 0 0 14px rgb(var(--c-accent) / .25); }
 
 .credential-card {
   background: linear-gradient(140deg, rgb(var(--c-accent) / .05), transparent 70%), rgb(var(--c-surface) / .8);
@@ -12,7 +12,7 @@
 .credential-sample { @apply text-xs font-medium text-amber-300; }
 .theme-light .credential-sample { @apply text-amber-800; }
 .achievement-pages button { @apply grid h-10 w-10 place-items-center rounded-full border border-accent/30 disabled:opacity-40; }
-.achievement-pages button[aria-current] { @apply bg-accent text-surface-950; }
+.achievement-pages button[aria-current] { @apply bg-accent text-on-accent; }
 
 .credential-dialog {
   width: min(65rem, 94vw);

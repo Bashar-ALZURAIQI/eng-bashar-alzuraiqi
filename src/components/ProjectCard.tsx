@@ -53,7 +53,6 @@ export function ProjectCard({ project, index = 0, variant = 'default' }: {
           className={`card-glow group relative ${home ? 'h-full' : ''} overflow-hidden rounded-3xl border border-line bg-surface-900 ${
             spotlight ? 'grid md:grid-cols-[46%_1fr]' : 'block'
           }`}
-          aria-label={project.isDemo ? L(project.title) + ' — ' + t('projects.demo') : L(project.title)}
         >
           <div className={`relative ${home ? 'aspect-video' : 'aspect-[16/10]'} overflow-hidden ${spotlight ? 'md:aspect-auto md:min-h-72' : ''}`}>
             <img

@@ -352,3 +352,7 @@
   .hero-socials::before { display: none; }
   .hero-channel :is(a, button) { width: 44px; height: 44px; }
 }
+
+.theme-light {
+  --c-on-accent: 8 20 33;
+}
