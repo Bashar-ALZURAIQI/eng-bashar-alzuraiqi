@@ -192,3 +192,21 @@ Mutation tests used disposable records and accounts locally. Direct insert, RPC 
 - Existing owner_session, MFA and Storage rules remain in force. The invoker RPC validates category membership and compares the original snapshot under a row lock. Category changes match all previously loaded fields. Only custom categories can be deleted through owner RLS. Custom translated fields must be complete or entirely blank when optional.
 - Before any authorized hosted run, confirm the personal project, ledger, constraints, existing data and policy fingerprints. Apply once in a transaction, compare every original background field excluding category_id, verify category assignments, grants, RLS and invoker checksum, then reload the API schema. Roll back on any mismatch. Do not drop categories after custom records have been created.
 - Without the migration the previous four editors remain available and no category request is necessary for the existing dataset. The new controls appear after the migration. Custom sections appear on About only. Built-in categories preserve specialized editors by ID even after renaming.
+
+#### 012 verification correction (local only, hosted retry not approved)
+
+The original transaction removed CR characters from the file before checking its MD5 and executing it. PostgreSQL stores the dollar-quoted function body in pg_proc.prosrc with its original line endings. Two expected digests had been measured on a Windows CRLF installation. Both comparisons necessarily failed for LF input. The old transaction returned one combined error, so no transient hosted catalog values survived rollback.
+
+| Function | Previous CRLF expectation | Exact LF replay | CR count |
+| --- | --- | --- | --- |
+| write_background | 42fcebc9786aceac2d0d1f2765a28fa3 | 4ebfd1e966cb9766cbf7aad9894a73b0 | 44 |
+| background_text_complete | 368e2e3f14e543606caca1652a56eb3f | d09e265018d40b7d3a6831dcb69c2e24 | 4 |
+
+Run [the read-only regression](tests/background_category_line_endings.sql) on a local 012 installation. The [source verification fragment](verification/20261216001200_sources.sql) is for the LF transaction only. It compares raw stored bytes and rejects missing or altered functions. It is not a migration or a complete deployment script.
+
+Proposed procedure after renewed approval:
+
+1. Verify target and history again. In a consistent snapshot capture fresh, ordered row counts and content fingerprints for the original 18 tables. Exclude only the generated category_id from background. Compare against the same environment, never another project's aggregate. Investigate any baseline change before proceeding.
+2. Keep the prior preconditions for 011, original constraints, RLS policies, and exact normalized migration MD5 0bfc8214b882a81cc1e25503b13eb646. Use a short lock timeout. Execute only the reviewed 012 text once in the transaction.
+3. Replace only the two new prosrc comparisons with the LF fragment before inserting the ledger row. Keep all other checks, including original owner_session raw bytes, invoker and role grants, RLS flags, full policy digest, four translated categories, restrictive FK and all original data. Report each assertion separately. Abort on false or null. Do not normalize or trim stored source when verifying it.
+4. Only after every check passes, record 012, notify PostgREST and commit. Verify history, permissions, anonymous reads and original fingerprints independently. Stop on discrepancies. Never automatically retry an ambiguous result.
