@@ -1,0 +1,6 @@
+.contact-workspace textarea { border:var(--edge); border-radius:.55rem; padding:.55rem; inline-size:100%; min-inline-size:0; background:rgb(var(--c-bg)); color:inherit; }
+.contact-workspace textarea:focus-visible { outline:2px solid var(--tone); outline-offset:2px; }
+.contact-admin-tabs { margin-block:.8rem; }
+.contact-copy-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); gap:.5rem; }
+.contact-copy-grid .action { border:var(--edge); background:var(--panel); justify-content:space-between; text-align:start; }
+.contact-copy-grid span { color:var(--soft); font-size:.8rem; }

@@ -3,12 +3,11 @@ import { useFormFields } from '../forms/useFormFields';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Mail, MessageCircle, Send, Tag, User } from 'lucide-react';
 import { subjects } from '@/content/publicPages';
-import { emailUrl } from '@/content/profile';
 import { useLanguage } from '@/providers/LanguageContext';
 
 const limit = 1000;
 
-export function EmailComposer({ subject, setSubject }: { subject: string; setSubject: (id: string) => void }) {
+export function EmailComposer({ subject, setSubject, emailUrl }: { subject: string; setSubject: (id: string) => void; emailUrl:string }) {
   const { L, t } = useLanguage();
   const [count, setCount] = useState(0);
 

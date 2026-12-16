@@ -15,7 +15,7 @@ export async function initializeContent() {
 export function content<T>(key: keyof Portfolio, local: T): T {
   if (!portfolio) return local;
   const value = portfolio[key];
-  if (key === 'ui' || key === 'contactCopy' || key === 'achievementCopy') {
+  if (key === 'ui' || key === 'achievementCopy' || (key==='contactCopy'&&!portfolio.contactManaged)) {
     const expected = key === 'ui' ? (local as Portfolio['ui']).en : local;
     const actual = key === 'ui' ? portfolio.ui.en : value;
     if (Object.keys(expected as object).some(k => !Object.prototype.hasOwnProperty.call(actual, k))) {

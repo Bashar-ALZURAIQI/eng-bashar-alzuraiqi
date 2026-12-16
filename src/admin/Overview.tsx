@@ -41,6 +41,10 @@ export function Overview({ exit }: { exit: ReactNode }) {
     [Award,t('My Journey','رحلتي','Yolculuğum'),ready?.journey],
     [Code2,t('Skills','المهارات','Beceriler'), ready?.skills],
     [Mail,t('Contact subjects','مواضيع التواصل','İletişim konuları'), ready?.subjects],
+    [Mail,t('Contact channels','قنوات التواصل','İletişim kanalları'), ready?.contact?.channels],
+    [Mail,t('Social links','الروابط الاجتماعية','Sosyal bağlantılar'), ready?.contact?.socials],
+    [Mail,t('Public contact items','عناصر التواصل العامة','Herkese açık iletişim öğeleri'), ready?.contact?.public],
+    [Mail,t('Private contact items','عناصر التواصل الخاصة','Özel iletişim öğeleri'), ready?.contact?.private],
   ] as const;
 
   return <Shell>

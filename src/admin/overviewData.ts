@@ -53,9 +53,20 @@ export async function overviewData(signal: AbortSignal) {
       .eq('section','journey').eq('visible',true).eq('isDemo',false).abortSignal(signal);
     return legacy.count??undefined;
   }
-  const [projects, achievements, photos, skills, subjects, background, journey] = await Promise.all([
+  async function contactCounts(){
+    const [channels,socials,publicItems]=await Promise.all([
+      api.from('contact_channels').select('id',{head:true,count:'exact'}).abortSignal(signal),
+      api.from('social_links').select('label',{head:true,count:'exact'}).abortSignal(signal),
+      api.rpc('contact_presentation').abortSignal(signal),
+    ]);
+    if(channels.error||socials.error||publicItems.error||channels.count===null||socials.count===null)return undefined;
+    const rows=(publicItems.data??[]) as {kind:string;id:string}[];
+    const total=new Set(rows.map(row=>row.kind+':'+row.id)).size;
+    return {channels:channels.count,socials:socials.count,public:total,private:channels.count+socials.count-total};
+  }
+  const [projects, achievements, photos, skills, subjects, background, journey, contact] = await Promise.all([
     preview('projects'),preview('achievements'),total('achievements'),total('skills'),total('subjects'),total('background'),
-    journeyCount(),
+    journeyCount(),contactCounts(),
   ]);
-  return {projects, achievements, photos, skills, subjects, background, journey};
+  return {projects, achievements, photos, skills, subjects, background, journey, contact};
 }

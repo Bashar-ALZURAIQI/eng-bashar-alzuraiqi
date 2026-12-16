@@ -2,20 +2,16 @@ import { content } from '../data/content';
 import portraitUrl from '@/assets/portrait.png';
 import type { Localized } from './i18n';
 
-type SocialName = 'GitHub' | 'LinkedIn' | 'X';
-
 export interface Profile {
   name: string;
   shortName: string;
   brand: string;
   portraitUrl: string;
-  email: string;
   location: Localized;
   role: Localized;
   tagline: Localized;
   about: Localized;
   aboutExtended: Localized;
-  socials: { label: SocialName; url: string | null }[];
 }
 
 const localProfile: Profile = {
@@ -23,7 +19,6 @@ const localProfile: Profile = {
   shortName: 'Bashar',
   brand: 'ENG.',
   portraitUrl,
-  email: 'eng.bashar.alzuraiqi@gmail.com',
   location: {
     en: 'Available on request',
     ar: 'الموقع متاح عند الطلب',
@@ -49,18 +44,6 @@ const localProfile: Profile = {
     ar: 'بدأت رحلتي في الهندسة بسؤال بسيط: كيف تعمل الأنظمة من حولنا فعلاً؟ هذا السؤال قادني إلى هندسة الحاسوب، حيث يلتقي العتاد بالبرمجيات. ومنذ ذلك الحين وأستكشف تطوير البرمجيات والذكاء الاصطناعي ومنهجية البحث — أتعلم دائماً عبر البناء. خارج الدراسة، أقضي وقتي في مشاريع شخصية وقراءة الأوراق البحثية والتطوع في المجتمعات التقنية.',
     tr: 'Mühendisliğe gidiş yolculuğum basit bir soruyla başladı: etrafımızdaki sistemler gerçekte nasıl çalışıyor? Bu soru beni donanım ile yazılımın buluştuğu Bilgisayar Mühendisliğine yönlendirdi. O günden beri yazılım geliştirme, yapay zeka ve araştırma metodolojisi keşfediyorum — her zaman inşa ederek öğreniyorum.',
   },
-  socials: [
-    { label: 'GitHub', url: 'https://github.com/Bashar-ALZURAIQI' },
-    { label: 'LinkedIn', url: 'https://www.linkedin.com/in/bashar-alzuraiqi/' },
-    { label: 'X', url: null },
-  ],
 };
 export const brandName = localProfile.name;
 export const profile = content('profile', localProfile);
-
-export const emailUrl = `mailto:${profile.email}`;
-
-export function contactUrl(channel: SocialName | 'Email') {
-  if (channel === 'Email') return emailUrl;
-  return profile.socials.find(({ label }) => label === channel)?.url ?? null;
-}

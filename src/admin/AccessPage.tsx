@@ -11,6 +11,7 @@ import { Projects } from './projects/Projects';
 import { ProfilePage } from './ProfilePage';
 import { Overview } from './Overview';
 import { Capabilities } from './capabilities/Capabilities';
+import { ContactWorkspace } from './contact/ContactWorkspace';
 import { Journey } from './journey/Journey';
 import { Background } from './background/Background';
 
@@ -18,10 +19,11 @@ import { Background } from './background/Background';
 const projectRoute = /^\/admin\/projects(?:\/new|\/[^/]+\/edit)?$/.test(location.pathname);
 const achievementRoute = /^\/admin\/achievements(?:\/gallery(?:\/new|\/[^/]+\/edit)?|\/categories|\/new|\/[^/]+\/edit)?$/.test(location.pathname);
 const backgroundRoute = location.pathname === '/admin/background';
+const contactRoute = location.pathname === '/admin/contact';
 const journeyRoute = location.pathname === '/admin/journey';
 const capabilityRoute = ['/admin/skills','/admin/languages'].includes(location.pathname);
 const spokenRoute = location.pathname === '/admin/languages';
-const destination = journeyRoute || capabilityRoute || backgroundRoute || achievementRoute || projectRoute || ['/admin/security', '/admin/profile'].includes(location.pathname) ? location.pathname : '/admin';
+const destination = contactRoute || journeyRoute || capabilityRoute || backgroundRoute || achievementRoute || projectRoute || ['/admin/security', '/admin/profile'].includes(location.pathname) ? location.pathname : '/admin';
 
 export function AccessPage() {
   const t = useCopy();
@@ -45,7 +47,7 @@ export function AccessPage() {
       }
       // A transient verification failure must lock the UI without losing editor state.
       setState(previous=>result==='unavailable' && (previous==='owner'||previous==='locked')
-        && (journeyRoute||capabilityRoute||backgroundRoute||achievementRoute||projectRoute||destination==='/admin/profile') ? 'locked' : result);
+        && (contactRoute||journeyRoute||capabilityRoute||backgroundRoute||achievementRoute||projectRoute||destination==='/admin/profile') ? 'locked' : result);
     }
     void verify();
     const listener = client?.auth.onAuthStateChange(event => {
@@ -125,9 +127,9 @@ export function AccessPage() {
       <div className="grid gap-4 text-center mt-6"><a href="/admin">{workspace}</a>{exit}</div>
     </Panel>;
   }
-  if ((state==='owner'||state==='locked') && (journeyRoute||capabilityRoute||backgroundRoute||achievementRoute||projectRoute||destination==='/admin/profile')) {
+  if ((state==='owner'||state==='locked') && (contactRoute||journeyRoute||capabilityRoute||backgroundRoute||achievementRoute||projectRoute||destination==='/admin/profile')) {
     return <>
-      <div hidden={state==='locked'}>{journeyRoute?<Journey/>:capabilityRoute?<Capabilities spoken={spokenRoute}/>:backgroundRoute?<Background/>:achievementRoute?<Achievements/>:projectRoute?<Projects/>:<ProfilePage/>}</div>
+      <div hidden={state==='locked'}>{contactRoute?<ContactWorkspace/>:journeyRoute?<Journey/>:capabilityRoute?<Capabilities spoken={spokenRoute}/>:backgroundRoute?<Background/>:achievementRoute?<Achievements/>:projectRoute?<Projects/>:<ProfilePage/>}</div>
       {state==='locked'&&<Panel title={title}>
         <p role="alert">{t('Session verification unavailable. Edits are paused.',
           'تعذر التحقق من الجلسة. أُوقف التحرير مؤقتًا.','Oturum doğrulanamadı. Düzenleme duraklatıldı.')}</p>

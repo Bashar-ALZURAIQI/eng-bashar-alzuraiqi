@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { JourneyCategory, JourneyLink } from '../content/journey';
+import { legacyContacts, type PublicContact } from '../content/contact';
 import type { Profile } from '../content/profile';
 import type { Language, Localized } from '../content/i18n';
 import type { SkillDisplay, SkillGroup, TimelineEntry } from '../content/experience';
@@ -17,8 +18,8 @@ interface ProjectItem {
   link: string;
 }
 interface Tables {
-  profile: Omit<Profile, 'socials'>;
-  social_links: Profile['socials'][number];
+  profile: Profile;
+  social_links: {label:string;url:string|null};
   page_content: PageText;
   subjects: { id: string; label: Localized };
   spoken_languages: { label: string; level: Localized; name?: Localized; native_name?: string; proficiency?: string; demo?: boolean };
@@ -38,7 +39,8 @@ interface Tables {
 // Row visibility is enforced by RLS. Keep optional database nulls out of the UI.
 export async function loadPortfolio(client: SupabaseClient, signal: AbortSignal) {
   async function read<K extends keyof Tables>(table: K) {
-    const query = client.from(table).select(table==='spoken_languages'?'label,level,position,visible':'*').order('position');
+    const columns=table==='profile'?'name,shortName,brand,portraitUrl,location,role,tagline,about,aboutExtended,position,visible':table==='spoken_languages'?'label,level,position,visible':'*';
+    const query = client.from(table).select(columns).order('position');
     if (table==='skill_groups') query.order('id');
     if (table==='skills') query.order('skill').order('group_id');
     if (table === 'journey_categories' || table === 'background_categories' || table === 'background' || table === 'projects' || table === 'project_categories' || table === 'achievement_categories') query.order('id');
@@ -52,9 +54,9 @@ export async function loadPortfolio(client: SupabaseClient, signal: AbortSignal)
     });
   }
 
-  const [profiles, socials, texts, subjects, legacyLanguages, background, groups, skills,
+  const [profiles, presentation, texts, subjects, legacyLanguages, background, groups, skills,
     projectCategories, projects, items, categories, records, images] = await Promise.all([
-    read('profile'), read('social_links'), read('page_content'), read('subjects'),
+    read('profile'), client.rpc('contact_presentation').abortSignal(signal), read('page_content'), read('subjects'),
     read('spoken_languages'), read('background'), read('skill_groups'), read('skills'),
     read('project_categories'), read('projects'), read('project_items'),
     read('achievement_categories'), read('achievements'), read('achievement_images'),
@@ -70,7 +72,19 @@ export async function loadPortfolio(client: SupabaseClient, signal: AbortSignal)
     : undefined;
   const owner = profiles[0];
   if (!owner || !texts.length) throw new Error('Missing portfolio content');
-  const profile: Profile = { ...owner, socials,
+  const contactManaged=!presentation.error;
+  let contactItems:PublicContact[];
+  if(contactManaged)contactItems=(presentation.data??[]) as PublicContact[];
+  else {
+    if(!['PGRST202','42883'].includes(presentation.error!.code))throw new Error('Could not read contact presentation');
+    const [email,socials]=await Promise.all([
+      client.from('profile').select('email').eq('id','owner').abortSignal(signal).maybeSingle(),
+      read('social_links'),
+    ]);
+    if(email.error)throw new Error('Could not read contact information');
+    contactItems=legacyContacts(email.data?.email,socials);
+  }
+  const profile: Profile = { ...owner,
     portraitUrl: owner.portraitUrl === 'bundled:portrait' ? portrait : owner.portraitUrl };
   const ui: Record<Language, Record<string, string>> = { en: {}, ar: {}, tr: {} };
   const contactCopy: Record<string, Localized> = {};
@@ -111,7 +125,7 @@ export async function loadPortfolio(client: SupabaseClient, signal: AbortSignal)
   });
 
   return {
-    managedBackground, profile, ui, contactCopy, achievementCopy, subjects, spokenLanguages,
+    managedBackground, profile, ui, contactCopy, contactItems, contactManaged, achievementCopy, subjects, spokenLanguages,
     education: entries('education').map(row => ({...row,degree:row.title,school:row.place,detail:row.description})),
     leadership: background.filter(row=>row.section==='leadership'||row.section==='volunteering')
       .map(row=>({...row,id:row.section==='volunteering'?'volunteering:'+row.id:row.id,role:row.title,org:row.place})),

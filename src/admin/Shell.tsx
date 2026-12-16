@@ -19,12 +19,12 @@ export function Shell({ children, title }: { children: ReactNode; title?: string
   const skills = t('Technical Skills','المهارات التقنية','Teknik beceriler');
   const languages = t('Languages','اللغات','Diller');
   const journey = t('My Journey','رحلتي','Yolculuğum');
+  const contact = t('Contact & Social Links','التواصل والروابط الاجتماعية','İletişim ve sosyal bağlantılar');
   const planned = [
 
     [House,t('Home content','محتوى الرئيسية','Ana sayfa')],
     [BookOpen,t('About','من أنا','Hakkımda')],
 
-    [Mail,t('Contact','التواصل','İletişim')],
     [Images,t('Media','الوسائط','Medya')],
   ] as const;
 
@@ -51,6 +51,7 @@ export function Shell({ children, title }: { children: ReactNode; title?: string
       <a href="/admin/skills" aria-current={title===skills?'page':undefined} aria-label={skills} title={skills}><Code2/>{!small && skills}</a>
       <a href="/admin/languages" aria-current={title===languages?'page':undefined} aria-label={languages} title={languages}><Languages/>{!small && languages}</a>
       <a href="/admin/journey" aria-current={title===journey?'page':undefined} aria-label={journey} title={journey}><Flag/>{!small && journey}</a>
+      <a href="/admin/contact" aria-current={title===contact?'page':undefined} aria-label={contact} title={contact}><Mail/>{!small && contact}</a>
       <a href="/admin/security" title={security} aria-label={security}><ShieldCheck/>{!small && security}</a>
       <div className="desk-divider">{!small && soon}</div>
       {planned.map(([Icon,label])=><span key={label} aria-disabled="true" title={label+' · '+soon}>

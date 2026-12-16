@@ -1,3 +1,4 @@
+import { HeroSocials } from '@/components/HeroSocials';
 import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll } from 'framer-motion';
 import {
   GraduationCap,
@@ -313,6 +314,7 @@ export function AboutPage() {
               {biography.extended && <p className="text-base leading-7 text-ink-soft">{L(biography.extended)}</p>}
             </div>
           </AboutReveal>
+          <HeroSocials placement="about" />
         </section>
         <BackgroundGrid />
         <TechnicalSkills />

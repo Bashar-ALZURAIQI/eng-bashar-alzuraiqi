@@ -44,7 +44,7 @@ const localContactCopy = {
   online: { en: 'Find Me Online', ar: 'حساباتي على الإنترنت', tr: 'Çevrimiçi Hesaplarım' },
   connect: { en: 'Connect and follow my work.', ar: 'تواصل معي وتابع أعمالي.', tr: 'Bağlantı kurun ve çalışmalarımı takip edin.' },
 } satisfies Record<string, Localized>;
-export const contactCopy = content('contactCopy', localContactCopy);
+export const contactCopy = content<Record<string,Localized>>('contactCopy', localContactCopy);
 
 const localSubjects = [
   { id: 'project', label: { en: 'Project Collaboration', ar: 'تعاون في مشروع', tr: 'Proje İş Birliği' } },
