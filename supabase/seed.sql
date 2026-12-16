@@ -1775,7 +1775,9 @@ insert into public.spoken_languages select * from jsonb_populate_recordset(null:
 ]
 $rows$) on conflict do nothing;
 
-insert into public.background select * from jsonb_populate_recordset(null::public.background,$rows$
+insert into public.background(position,visible,section,id,period,title,place,description,kind,image)
+select position,visible,section,id,period,title,place,description,kind,image
+from jsonb_populate_recordset(null::public.background,$rows$
 [
   {
     "position": 0,
