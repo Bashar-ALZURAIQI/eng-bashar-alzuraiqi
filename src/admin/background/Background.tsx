@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Localized } from '../../content/i18n';
+import { backgroundPeriod } from '../../content/background';
 import { useLanguage } from '../../providers/LanguageContext';
 import { client } from '../session';
 import { BackgroundEditor } from './BackgroundEditor';
@@ -43,7 +44,11 @@ export type Entry = {
 
 export function Background() {
   const t = useCopy();
-  const { lang } = useLanguage();
+  const { lang, t: translate } = useLanguage();
+  const summary = (row: Entry) => [
+    row.place[lang], row.location?.[lang],
+    backgroundPeriod(row, lang, translate('home.present')),
+  ].filter(Boolean).join(' · ');
   const [section,setSection] = useState<Section>('education');
   const [status,setStatus] = useState('all');
   const [notice,setNotice] = useState('');
@@ -165,7 +170,7 @@ export function Background() {
           {row.image?.src&&<img className="h-12 w-12 object-contain" src={row.image.src} alt=""/>}
           <div className="flex-1 basis-44 break-words">
             <strong>{row.title[lang]}</strong>
-            <p>{[row.place[lang],row.period].filter(Boolean).join(' · ')}</p>
+            <p>{summary(row)}</p>
             <small>{row.visible?shown:hidden} {row.ongoing?'· '+t('Ongoing','مستمر','Devam ediyor'):row.end_period?'· '+t('Completed','مكتمل','Tamamlandı'):''} · {t('Order','الترتيب','Sıra')} {row.position}</small>
           </div>
           <button className="action" onClick={()=>setEditing(row)}>{t("Edit","تعديل","Düzenle")}</button>
@@ -178,7 +183,7 @@ export function Background() {
     <dialog ref={dialog} aria-labelledby="background-preview-title"
       className="desk-box max-w-lg text-start" onClose={()=>setPreview(undefined)}>
       <h2 id="background-preview-title">{preview?.title[lang]}</h2>
-      <p>{preview?.place[lang]} · {preview?.period}</p>
+      <p>{preview && summary(preview)}</p>
       <p className="whitespace-pre-wrap break-words">{preview?.description[lang]}</p>
       <form method="dialog"><button className="action">{t('Close','إغلاق','Kapat')}</button></form>
     </dialog>

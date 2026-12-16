@@ -1,8 +1,8 @@
 import type { Language, Localized } from './i18n';
 
 export interface BackgroundMetadata {
-  start_period?: string;
-  end_period?: string;
+  start_period?: string | null;
+  end_period?: string | null;
   ongoing?: boolean;
   expected_end?: boolean;
   isDemo?: boolean;
@@ -17,7 +17,9 @@ export interface BackgroundMetadata {
   position?: number;
 }
 
-export function backgroundPeriod(row:BackgroundMetadata & {period:string}, locale:Language, present:string) {
+type Period = Pick<BackgroundMetadata, 'start_period' | 'end_period' | 'ongoing' | 'expected_end'> & {period:string};
+
+export function backgroundPeriod(row:Period, locale:Language, present:string) {
   if(!row.start_period&&!row.end_period&&!row.ongoing) return row.period.replace('present',present);
   function format(value:string) {
     const [year,month]=value.split('-').map(Number);

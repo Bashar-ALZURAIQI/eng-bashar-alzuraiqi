@@ -66,7 +66,7 @@ function BackgroundGrid() {
         id: entry.id,
         title: L(entry.title),
         detail: L(entry.place),
-                period: backgroundPeriod(entry,lang,t('home.present')),
+        period: backgroundPeriod(entry,lang,t('home.present')),
         image: entry.image,
         location: entry.location ? L(entry.location) : '',
         specialization: entry.specialization ? L(entry.specialization) : '',
@@ -101,7 +101,7 @@ function BackgroundGrid() {
                   {row.image?.src&&<img src={row.image.src} alt="" className="h-8 w-8 object-contain" loading="lazy"/>}
                   <div className="min-w-0 flex-1 basis-40">
                     <p className="font-semibold leading-snug"><bdi>{row.title}</bdi></p>
-                                        {row.period && <p className="mt-1 text-sm text-ink-soft">
+                    {(row.period || row.website) && <p className="mt-1 text-sm text-ink-soft">
                       {row.website?<a href={row.website} target="_blank" rel="noopener noreferrer">{row.detail}</a>:row.detail}
                     </p>}
                     {(row.specialization||row.location)&&<p className="mt-1 text-sm text-ink-soft">
@@ -109,7 +109,7 @@ function BackgroundGrid() {
                     </p>}
                     {row.demo&&<SampleLabel/>}
                   </div>
-                  <span className="text-sm font-medium tabular-nums text-ink-soft">{row.period || row.detail}</span>
+                  {(row.period || !row.website) && <span className="text-sm font-medium tabular-nums text-ink-soft">{row.period || row.detail}</span>}
                 </li>
               ))}
             </ul>

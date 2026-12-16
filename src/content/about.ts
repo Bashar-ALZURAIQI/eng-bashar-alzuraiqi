@@ -30,7 +30,7 @@ export const background = [
     entries: [
       ...leadership.map(entry => ({...entry,title:entry.role,place:entry.org})),
       ...experience.filter(entry => entry.kind === 'activity'),
-    ],
+      ].sort((a,b) => (a.position ?? 0) - (b.position ?? 0)),
   },
 ] as const;
 
