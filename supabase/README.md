@@ -163,3 +163,13 @@ Migration 20261216001000 adds nullable localized alt text to achievement_images 
 Use null prior to create, a full prior snapshot with images ordered by position to edit, and null draft to delete. The function locks and compares the parent and children before replacing the ordered image links. A stale snapshot raises 40001. Position zero must match the cover. Private Storage links are rejected. The existing FK cascade removes links on parent deletion, without touching Storage.
 
 Only public-approved uploads go under gallery/<record-id>/<random-id> in portfolio-images. The client attempts cleanup of fresh random uploads before submission or on definite database rejection. Network uncertainty requires reconciliation. For a hidden album the public client cannot select its record or image rows. A public object URL remains accessible independently.
+
+### Phase 09.5 hosted verification
+
+Applied and recorded `20261216001000_gallery_write` once on the verified personal Free project. Preflight found neither the column nor the function. The transaction compared existing achievements, image rows excluding the new column, categories, projects, Storage object metadata, RLS flags and policy fingerprints before and after the migration. The resulting counts were 5 achievements, 3 gallery entries, 1 image row, 4 achievement categories and 6 projects.
+
+The hosted catalog confirmed a nullable `public.translation` column, a security-invoker `write_gallery` function, and execution limited to `authenticated` among the API roles. The function requires the existing owner-session gate. The hosted gate checks ownership, a live session and verified TOTP at AAL2 for owner access, with separate recovery handling. RLS remained enabled on achievements, their images and Storage objects. The three Storage policies and existing bucket visibility stayed in place. Hosted public REST reads returned HTTP 200 for the new image projection and existing gallery, category and project projections.
+
+The isolated local stack already had the schema effects of `20261215000800`, `20261215000900` and `20261216001000`. After checking the affected function definitions and grants, document policies and exact gallery column type, only the three missing local history entries were recorded. Existing schema and rows were preserved.
+
+Hiding a gallery entry removes it and its image rows from public queries. A previously uploaded public image remains accessible through its direct Storage URL. Use only images approved for public distribution.
