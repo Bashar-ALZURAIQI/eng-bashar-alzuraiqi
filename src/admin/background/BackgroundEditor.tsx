@@ -3,7 +3,9 @@ import { languages, type Localized } from '../../content/i18n';
 import { FieldLabel } from '../../forms/FieldLabel';
 import { positionIssue, translations, useValidation, type Issues } from '../../forms/validation';
 import { useLanguage } from '../../providers/LanguageContext';
-import { client } from '../session';
+import { linkIssue } from '../../content/projectLinks';
+import { validPhoto } from '../photo';
+import { saveBackground } from './save';
 import { useCopy } from '../useCopy';
 import type { Entry, Section } from './Background';
 
@@ -25,10 +27,14 @@ export function BackgroundEditor({original,section,onClose,onSaved}: {
   const [tab,setTab]=useState(lang);
   const [baseline]=useState(()=>original??initial(section));
   const [draft,setDraft]=useState(baseline);
+  const [photo,setPhoto]=useState<File>();
+  const [photoPreview,setPhotoPreview]=useState('');
+  const [checkingPhoto,setCheckingPhoto]=useState(false);
+  const [invalidPhoto,setInvalidPhoto]=useState(false);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState('');
   const submitting=useRef(false);
-  const dirty=JSON.stringify(draft)!==JSON.stringify(baseline);
+  const dirty=Boolean(photo)||JSON.stringify(draft)!==JSON.stringify(baseline);
   const education=section==='education';
   const labels={
     title:education?t('Degree or qualification','الدرجة أو المؤهل','Derece veya yeterlilik'):t('Position or role','المنصب أو الدور','Pozisyon veya görev'),
@@ -51,7 +57,8 @@ export function BackgroundEditor({original,section,onClose,onSaved}: {
     if(draft.start_period.slice(0,shared)>draft.end_period.slice(0,shared))issues.end_period='dateOrder';
   }
   if(draft.expected_end&&!draft.end_period)issues.end_period='required';
-  if(draft.website&&(!/^https:\/\/[^/@\s]+(?:[/?#]|$)/.test(draft.website)))issues.website='https';
+  if(draft.website)issues.website=linkIssue(draft.website);
+  if(invalidPhoto)issues.logo='image';
   if(draft.academic_result!==null&&draft.academic_result!==undefined&&
     (!Number.isFinite(draft.academic_result)||draft.academic_result<0||draft.academic_result>100))issues.academic_result='academic';
   const validation=useValidation(issues);
@@ -62,28 +69,35 @@ export function BackgroundEditor({original,section,onClose,onSaved}: {
     return ()=>window.removeEventListener('beforeunload',warn);
   },[dirty]);
 
+  useEffect(()=>{
+    if(!photo)return;
+    const url=URL.createObjectURL(photo);
+    setPhotoPreview(url);
+    return ()=>URL.revokeObjectURL(url);
+  },[photo]);
+
   function update<K extends keyof Entry>(key:K,value:Entry[K]) {
     setDraft(current=>({...current,[key]:value}));
   }
   function leave(reset=false){
     if(dirty&&!confirm(t('Discard unsaved changes?','هل تريد تجاهل التغييرات غير المحفوظة؟','Kaydedilmemiş değişiklikler silinsin mi?')))return;
-    if(reset){setDraft(baseline);validation.reset();setError('');}
+    if(reset){setDraft(baseline);setPhoto(undefined);setPhotoPreview("");setInvalidPhoto(false);validation.reset();setError('');}
     else onClose();
   }
   async function save(event:FormEvent<HTMLFormElement>){
     event.preventDefault();
-    if(submitting.current||!validation.check(event.currentTarget,setTab))return;
+    if(submitting.current||checkingPhoto||!validation.check(event.currentTarget,setTab))return;
     if(draft.visible&&!baseline.visible&&!confirm(t('Make this record public?','هل تريد إظهار هذا السجل للعامة؟','Bu kayıt herkese açık olsun mu?')))return;
+    if(photo&&!confirm(t('Upload this logo to public Storage? Anyone with its URL can view it.',
+      'هل تريد رفع هذا الشعار إلى التخزين العام؟ يمكن لأي شخص يملك الرابط عرضه.',
+      'Bu logo herkese açık depoya yüklensin mi? Bağlantıyı bilen herkes görebilir.')))return;
     const changed=draft.start_period!==baseline.start_period||draft.end_period!==baseline.end_period||
       draft.ongoing!==baseline.ongoing||draft.expected_end!==baseline.expected_end;
     const period=changed?[draft.start_period,draft.end_period].filter(Boolean).join(' – '):draft.period;
     submitting.current=true;
     setBusy(true);setError('');
     try {
-      if(!client)throw Error();
-      const {data,error}=await client.rpc('write_background',{prior:original??null,draft:{...draft,period}});
-      if(error)throw error;
-      if(data!==draft.id)throw Error();
+      await saveBackground(original??null,{...draft,period},photo);
       onSaved();
     } catch(error) {
       setError((error as {code?:string}).code==='40001'?
@@ -159,6 +173,34 @@ export function BackgroundEditor({original,section,onClose,onSaved}: {
             {validation.note('position')}
           </label>
         </div>
+        <div className="grid gap-2">
+          <label><FieldLabel optional>{t('Organization logo','شعار المؤسسة','Kuruluş logosu')}</FieldLabel>
+            <input type="file" accept="image/jpeg,image/png,image/webp,image/avif" disabled={checkingPhoto}
+              {...validation.props('logo')} onChange={async event=>{
+                const input=event.currentTarget;
+                const selected=input.files?.[0];
+                input.value='';
+                if(!selected)return;
+                setCheckingPhoto(true);
+                try{
+                  const valid=await validPhoto(selected);
+                  setInvalidPhoto(!valid);
+                  if(valid)setPhoto(selected);
+                  else validation.setLive({logo:'image'});
+                  if(valid)validation.setLive({});
+                }finally{setCheckingPhoto(false);}
+              }}/>
+            {validation.note('logo')}
+          </label>
+          <small>{t('Public image, up to 5 MiB. Uploaded on save.','صورة عامة حتى 5 ميبيبايت. تُرفع عند الحفظ.','Herkese açık görsel, en fazla 5 MiB. Kaydederken yüklenir.')}</small>
+          {(photo||draft.image)&&<>
+            {(photo?photoPreview:draft.image?.src)&&<img src={photo?photoPreview:draft.image?.src}
+              alt={draft.place[lang]} className="h-20 w-20 object-contain"/>}
+            <button type="button" className="action justify-self-start" onClick={()=>{
+              setPhoto(undefined);setPhotoPreview('');setInvalidPhoto(false);validation.setLive({});update('image',null);
+            }}>{t('Remove logo','إزالة الشعار','Logoyu kaldır')}</button>
+          </>}
+        </div>
         {original?.period&&!original.start_period&&<p>{t('Original date','التاريخ الأصلي','Özgün tarih')} · <bdi>{original.period}</bdi></p>}
         <div className="project-tools">
           <label><input type="checkbox" checked={draft.ongoing} onChange={event=>{
@@ -177,9 +219,9 @@ export function BackgroundEditor({original,section,onClose,onSaved}: {
       </fieldset>
       {error&&<p role="alert">{error}</p>}
       <div className="project-tools">
-        <button className="primary" disabled={busy}>{busy?t('Saving…','جارٍ الحفظ…','Kaydediliyor…'):t('Save','حفظ','Kaydet')}</button>
-        <button type="button" className="action" disabled={busy} onClick={()=>leave(true)}>{t('Reset','إعادة ضبط','Sıfırla')}</button>
-        <button type="button" className="action" disabled={busy} onClick={()=>leave()}>{t('Cancel','إلغاء','İptal')}</button>
+        <button className="primary" disabled={busy||checkingPhoto}>{busy?t('Saving…','جارٍ الحفظ…','Kaydediliyor…'):t('Save','حفظ','Kaydet')}</button>
+        <button type="button" className="action" disabled={busy||checkingPhoto} onClick={()=>leave(true)}>{t('Reset','إعادة ضبط','Sıfırla')}</button>
+        <button type="button" className="action" disabled={busy||checkingPhoto} onClick={()=>leave()}>{t('Cancel','إلغاء','İptal')}</button>
       </div>
     </form>
   </section>;

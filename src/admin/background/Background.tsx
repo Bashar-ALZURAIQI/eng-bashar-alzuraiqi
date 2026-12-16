@@ -4,6 +4,7 @@ import { useLanguage } from '../../providers/LanguageContext';
 import { client } from '../session';
 import { BackgroundEditor } from './BackgroundEditor';
 import { Shell } from '../Shell';
+import { deleteBackground } from './save';
 import { useCopy } from '../useCopy';
 
 const sections = [
@@ -24,7 +25,7 @@ export type Entry = {
   period: string;
   position: number;
   visible: boolean;
-  image: unknown;
+  image: {src:string;alt:Localized} | null;
   start_period?: string | null;
   end_period?: string | null;
   ongoing?: boolean;
@@ -44,6 +45,10 @@ export function Background() {
   const t = useCopy();
   const { lang } = useLanguage();
   const [section,setSection] = useState<Section>('education');
+  const [status,setStatus] = useState('all');
+  const [notice,setNotice] = useState('');
+  const [deleting,setDeleting] = useState(false);
+  const deleteLock = useRef(false);
   const [filter,setFilter] = useState('all');
   const [search,setSearch] = useState('');
   const [revision,setRevision] = useState(0);
@@ -82,6 +87,24 @@ export function Background() {
     setRevision(value=>value+1);
   }
 
+  async function erase(row:Entry){
+    if(deleteLock.current||!confirm(row.title[lang]+' · '+row.place[lang]+'\n\n'+t(
+      'Delete this record? Stored media will remain.',
+      'هل تريد حذف هذا السجل؟ ستبقى الوسائط المخزنة.',
+      'Bu kayıt silinsin mi? Depolanan dosyalar kalır.')))return;
+    deleteLock.current=true;
+    setDeleting(true); setNotice('');
+    try{
+      await deleteBackground(row);
+      setNotice(t('Record deleted.','حُذف السجل.','Kayıt silindi.'));
+      refresh();
+    }catch(error){
+      setNotice((error as {code?:string}).code==='40001'?
+        t('The record changed elsewhere. Refresh before deleting.','تغيّر السجل. حدّثه قبل الحذف.','Kayıt değişti. Silmeden önce yenileyin.'):
+        t('Deletion was not confirmed. Refresh to check.','لم يتأكد الحذف. حدّث القائمة للتحقق.','Silme doğrulanmadı. Yenileyip kontrol edin.'));
+    }finally{deleteLock.current=false;setDeleting(false);}
+  }
+
   function openPreview(row:Entry) {
     setPreview(row);
     dialog.current?.showModal();
@@ -93,13 +116,14 @@ export function Background() {
     const group = row.section==='experience' && row.kind==='activity' ? 'leadership' : row.section;
     return group===section &&
       (filter==='all'||row.visible===(filter==='visible')) &&
+      (status==='all'||(status==='ongoing'?row.ongoing:!row.ongoing&&!!row.end_period)) &&
       [row.period,...Object.values(row.title),...Object.values(row.place)]
         .some(value=>value.toLocaleLowerCase(lang).includes(term));
   });
 
   if(editing) return <Shell title={title}>
     <BackgroundEditor original={editing==='new'?undefined:editing} section={section}
-      onClose={()=>setEditing(undefined)} onSaved={()=>{setEditing(undefined);refresh();}}/>
+      onClose={()=>setEditing(undefined)} onSaved={()=>{setEditing(undefined);setNotice(t("Record saved.","حُفظ السجل.","Kayıt kaydedildi."));refresh();}}/>
   </Shell>;
 
   return <Shell title={title}>
@@ -112,6 +136,7 @@ export function Background() {
       {sections.map(([key,en,ar,tr])=><button key={key} type="button" className="action"
         aria-pressed={key===section} onClick={()=>setSection(key)}>{t(en,ar,tr)}</button>)}
     </nav>
+    {notice&&<p role="status">{notice}</p>}
     <section className="desk-box grid gap-4">
       <div className="project-tools">
         <label className="flex-1">{t('Search','بحث','Ara')}
@@ -125,20 +150,29 @@ export function Background() {
           </select>
         </label>
       </div>
+      <label>{t('Status','الحالة','Durum')}
+        <select value={status} onChange={event=>setStatus(event.target.value)}>
+          <option value="all">{t('All','الكل','Tümü')}</option>
+          <option value="ongoing">{t('Ongoing','مستمر','Devam ediyor')}</option>
+          <option value="completed">{t('Completed','مكتمل','Tamamlandı')}</option>
+        </select>
+      </label>
       {!matches ? <p role={failed?'alert':'status'}>{failed?
         t('Could not load records. Refresh to retry.','تعذّر تحميل السجلات. حدّث القائمة لإعادة المحاولة.','Kayıtlar yüklenemedi. Yeniden deneyin.'):
         t('Loading records…','جارٍ تحميل السجلات…','Kayıtlar yükleniyor…')}</p>:
         matches.length===0 ? <p role="status">{t('No matching records','لا توجد سجلات مطابقة','Eşleşen kayıt yok')}</p>:
         <ul>{matches.map(row=><li className="project-tools border-t border-line py-4" key={row.section+':'+row.id}>
+          {row.image?.src&&<img className="h-12 w-12 object-contain" src={row.image.src} alt=""/>}
           <div className="flex-1 basis-44 break-words">
             <strong>{row.title[lang]}</strong>
             <p>{[row.place[lang],row.period].filter(Boolean).join(' · ')}</p>
-            <small>{row.visible?shown:hidden} · {t('Order','الترتيب','Sıra')} {row.position}</small>
+            <small>{row.visible?shown:hidden} {row.ongoing?'· '+t('Ongoing','مستمر','Devam ediyor'):row.end_period?'· '+t('Completed','مكتمل','Tamamlandı'):''} · {t('Order','الترتيب','Sıra')} {row.position}</small>
           </div>
-          {<button className="action" onClick={()=>setEditing(row)}>{t("Edit","تعديل","Düzenle")}</button>}
+          <button className="action" onClick={()=>setEditing(row)}>{t("Edit","تعديل","Düzenle")}</button>
           <button className="action" type="button" aria-haspopup="dialog" onClick={()=>openPreview(row)}>
             {t('Preview','معاينة','Önizle')}
           </button>
+          <button className="action remove" type="button" disabled={deleting} onClick={()=>void erase(row)}>{t("Delete","حذف","Sil")}</button>
         </li>)}</ul>}
     </section>
     <dialog ref={dialog} aria-labelledby="background-preview-title"
