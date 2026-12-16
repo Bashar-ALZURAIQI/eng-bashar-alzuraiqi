@@ -1,3 +1,4 @@
+import { CategoryForm } from './CategoryForm';
 import { Award, BookOpen, Flag, FlaskConical, GraduationCap, Images, RefreshCw, Trophy, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useLanguage } from '../../providers/LanguageContext';
@@ -21,6 +22,8 @@ export function Navigation(){
 export function Categories(){
   const {lang}=useLanguage();
   const t=useCopy();
+  const [adding,setAdding]=useState(false);
+  const [notice,setNotice]=useState('');
   const [groups,setGroups]=useState<Group[]>();
   const [revision,setRevision]=useState(0);
   const [error,setError]=useState(false);
@@ -37,10 +40,16 @@ export function Categories(){
   const ordinary=t('Achievements','الإنجازات','Başarılar');
   const gallery=t('Gallery records','سجلات المعرض','Galeri kayıtları');
   const matches=groups?.filter(c=>[c.id,c.slug,...Object.values(c.label)].some(x=>x.toLowerCase().includes(query.trim().toLowerCase())));
+  if(adding&&groups)return <><Navigation/><CategoryForm groups={groups} close={saved=>{
+    setAdding(false);
+    if(saved){setQuery('');refresh();setNotice(t('Category saved','تم حفظ التصنيف','Kategori kaydedildi'));}
+  }}/></>;
   return <>
+    {notice&&<p role="status">{notice}</p>}
     <Navigation/>
     <div className="project-tools">
       <h1 className="flex-1">{t('Manage categories','إدارة التصنيفات','Kategorileri yönet')}</h1>
+      <button className="action visit" disabled={!groups} onClick={()=>{setNotice('');setAdding(true);}}>{t('Add category','إضافة تصنيف','Kategori ekle')}</button>
       <button className="action" disabled={!groups&&!error} onClick={refresh}><RefreshCw/>{t('Refresh','تحديث','Yenile')}</button>
     </div>
     <section className="desk-box grid gap-4">

@@ -6,6 +6,7 @@ import './validation.css';
 const messages = {
   required: ['Fill in this field.', 'أكمل هذا الحقل.', 'Bu alanı doldurun.'],
   translation: ['Enter this translation.', 'أدخل ترجمة هذا الحقل.', 'Bu çeviriyi girin.'],
+  categoryName: ['Choose a different name. This label is reserved or already used.', 'اختر اسمًا آخر. هذا الاسم محجوز أو مستخدم.', 'Başka bir ad seçin. Bu ad ayrılmış veya kullanılıyor.'],
   category: ['Choose a category.', 'اختر تصنيفًا.', 'Kategori seçin.'],
   year: ['Enter a four-digit year.', 'أدخل السنة بأربعة أرقام.', 'Dört basamaklı bir yıl girin.'],
   position: ['Use a whole number from 0 to 2147483647.', 'أدخل عددًا صحيحًا من 0 إلى 2147483647.', '0 ile 2147483647 arasında bir tam sayı girin.'],
