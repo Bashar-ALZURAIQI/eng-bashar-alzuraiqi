@@ -35,7 +35,7 @@ interface Tables {
 export async function loadPortfolio(client: SupabaseClient, signal: AbortSignal) {
   async function read<K extends keyof Tables>(table: K) {
     const query = client.from(table).select('*').order('position');
-    if (table === 'projects' || table === 'project_categories' || table === 'achievement_categories') query.order('id');
+    if (table === 'background' || table === 'projects' || table === 'project_categories' || table === 'achievement_categories') query.order('id');
     const { data, error } = await query
       .abortSignal(signal).returns<(Tables[K] & { position: number; visible: boolean })[]>();
     if (error) throw new Error('Could not read ' + table);
@@ -75,10 +75,9 @@ export async function loadPortfolio(client: SupabaseClient, signal: AbortSignal)
 
   return {
     profile, ui, contactCopy, achievementCopy, subjects, spokenLanguages,
-    education: entries('education').map(({ id, period, title, place, description }) =>
-      ({ id, period, degree: title, school: place, detail: description })),
-    leadership: entries('leadership').map(({ id, period, title, place, description }) =>
-      ({ id, period, role: title, org: place, description })),
+    education: entries('education').map(row => ({...row,degree:row.title,school:row.place,detail:row.description})),
+    leadership: background.filter(row=>row.section==='leadership'||row.section==='volunteering')
+      .map(row=>({...row,id:row.section==='volunteering'?'volunteering:'+row.id:row.id,role:row.title,org:row.place})),
     experience: entries('experience'), journey: entries('journey'),
     skillGroups: groups.map(group => ({
       ...group, skills: skills.filter(s => s.group_id === group.id).map(s => s.skill),

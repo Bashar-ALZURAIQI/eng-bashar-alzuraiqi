@@ -36,6 +36,7 @@ export function Overview({ exit }: { exit: ReactNode }) {
   const counts = [
     [FolderKanban, projects, ready?.projects.count],
     [Award, achievements, ready?.achievements.count],
+    [Award, t('Background','التعليم والخبرات','Eğitim ve deneyim'), ready?.background],
     [Images,t('Gallery entries','سجلات المعرض','Galeri kayıtları'), ready?.photos],
     [Code2,t('Skills','المهارات','Beceriler'), ready?.skills],
     [Mail,t('Contact subjects','مواضيع التواصل','İletişim konuları'), ready?.subjects],

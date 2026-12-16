@@ -15,6 +15,7 @@ import {
 import { useLanguage } from '@/providers/LanguageContext';
 import { profile } from '@/content/profile';
 import { projects } from '@/content/projects';
+import { backgroundPeriod } from "@/content/background";
 import { skillGroups, education, experience, leadership } from '@/content/experience';
 import { achievements, achievementCategories, achievementKindLabels } from '@/content/achievements';
 import { Reveal, StaggerGroup, StaggerItem, SectionBadge } from '@/components/Reveal';
@@ -152,24 +153,24 @@ function SkillsStrip() {
 }
 
 function JourneyHighlights() {
-  const { t, L } = useLanguage();
+  const { t, L, lang } = useLanguage();
   const items = [
     ...education.slice(0, 1).map((e) => ({
       icon: GraduationCap,
       title: L(e.degree),
-      meta: e.period,
+      meta: backgroundPeriod(e,lang,t("home.present")),
       body: L(e.detail),
     })),
-    ...experience.slice(0, 1).map((e) => ({
+    ...experience.filter(entry=>entry.kind==="experience").slice(0, 1).map((e) => ({
       icon: Briefcase,
       title: L(e.title),
-      meta: e.period,
+      meta: backgroundPeriod(e,lang,t("home.present")),
       body: L(e.description),
     })),
     ...leadership.slice(0, 1).map((e) => ({
       icon: Users,
       title: L(e.role),
-      meta: e.period,
+      meta: backgroundPeriod(e,lang,t("home.present")),
       body: L(e.description),
     })),
   ];

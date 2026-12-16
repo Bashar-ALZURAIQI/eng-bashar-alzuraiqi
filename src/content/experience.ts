@@ -1,4 +1,5 @@
 import { content } from '../data/content';
+import type { BackgroundMetadata } from './background';
 import type { Localized } from './i18n';
 
 export interface SkillGroup {
@@ -8,7 +9,7 @@ export interface SkillGroup {
   skills: string[];
 }
 
-export interface TimelineEntry {
+export interface TimelineEntry extends BackgroundMetadata {
   image?: { src: string; alt: Localized };
   id: string;
   period: string;
@@ -18,7 +19,7 @@ export interface TimelineEntry {
   kind: 'education' | 'experience' | 'activity';
 }
 
-export interface LeadershipEntry {
+export interface LeadershipEntry extends BackgroundMetadata {
   id: string;
   role: Localized;
   org: Localized;
@@ -26,7 +27,7 @@ export interface LeadershipEntry {
   description: Localized;
 }
 
-export interface EducationEntry {
+export interface EducationEntry extends BackgroundMetadata {
   id: string;
   degree: Localized;
   school: Localized;

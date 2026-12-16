@@ -12,6 +12,8 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useLanguage } from '@/providers/LanguageContext';
+import { backgroundPeriod } from '@/content/background';
+import { projectLink } from '@/content/projectLinks';
 import { background, biography, milestones, spokenLanguages, technicalSkills } from '@/content/about';
 import { useCallback, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import './AboutPage.css';
@@ -55,7 +57,7 @@ function SampleLabel() {
 }
 
 function BackgroundGrid() {
-  const { t, L } = useLanguage();
+  const { t, L, lang } = useLanguage();
   const cards = [
     ...background.map(({ id, entries }) => ({
       id,
@@ -64,21 +66,26 @@ function BackgroundGrid() {
         id: entry.id,
         title: L(entry.title),
         detail: L(entry.place),
-        period: entry.period.replace('present', t('home.present')),
+                period: backgroundPeriod(entry,lang,t('home.present')),
+        image: entry.image,
+        location: entry.location ? L(entry.location) : '',
+        specialization: entry.specialization ? L(entry.specialization) : '',
+        website: projectLink(entry.website),
+        demo: entry.isDemo,
       })),
     })),
     {
       id: 'languages',
       icon: Languages,
       rows: spokenLanguages.map(({ label, level }) => ({
-        id: label, title: label, detail: L(level), period: '',
+        id: label, title: label, detail: L(level), period: '', image:undefined, location:'',specialization:'',website:undefined,demo:false,
       })),
     },
   ];
 
   return (
     <div className="about-background grid items-start gap-6 md:grid-cols-2 lg:gap-x-10">
-      {cards.map(({ id, icon: Icon, rows }, index) => (
+      {cards.filter(card=>card.rows.length>0).map(({ id, icon: Icon, rows }, index) => (
         <AboutReveal key={id} delay={(index % 2) * 0.12} className="min-w-0">
           <section className="about-panel about-surface rounded-2xl p-5 sm:p-6">
             <div className="flex flex-wrap items-center gap-3">
@@ -91,9 +98,16 @@ function BackgroundGrid() {
             <ul className="mt-5 space-y-4">
               {rows.map(row => (
                 <li key={row.id} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+                  {row.image?.src&&<img src={row.image.src} alt="" className="h-8 w-8 object-contain" loading="lazy"/>}
                   <div className="min-w-0 flex-1 basis-40">
                     <p className="font-semibold leading-snug"><bdi>{row.title}</bdi></p>
-                    {row.period && <p className="mt-1 text-sm text-ink-soft">{row.detail}</p>}
+                                        {row.period && <p className="mt-1 text-sm text-ink-soft">
+                      {row.website?<a href={row.website} target="_blank" rel="noopener noreferrer">{row.detail}</a>:row.detail}
+                    </p>}
+                    {(row.specialization||row.location)&&<p className="mt-1 text-sm text-ink-soft">
+                      {[row.specialization,row.location].filter(Boolean).join(' · ')}
+                    </p>}
+                    {row.demo&&<SampleLabel/>}
                   </div>
                   <span className="text-sm font-medium tabular-nums text-ink-soft">{row.period || row.detail}</span>
                 </li>

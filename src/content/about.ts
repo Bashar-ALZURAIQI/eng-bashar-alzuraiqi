@@ -19,7 +19,7 @@ export const spokenLanguages = content('spokenLanguages', localSpokenLanguages);
 export const background = [
   {
     id: 'education',
-    entries: education.map(({ id, degree, school, period }) => ({ id, title: degree, place: school, period })),
+    entries: education.map(entry => ({...entry,title:entry.degree,place:entry.school,description:entry.detail})),
   },
   {
     id: 'experience',
@@ -28,7 +28,7 @@ export const background = [
   {
     id: 'leadership',
     entries: [
-      ...leadership.map(({ id, role, org, period }) => ({ id, title: role, place: org, period })),
+      ...leadership.map(entry => ({...entry,title:entry.role,place:entry.org})),
       ...experience.filter(entry => entry.kind === 'activity'),
     ],
   },

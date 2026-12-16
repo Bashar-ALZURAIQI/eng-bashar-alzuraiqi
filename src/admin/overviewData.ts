@@ -16,8 +16,9 @@ export async function overviewData(signal: AbortSignal) {
     if (error || count === null) throw Error('Preview unavailable');
     return {data,count};
   }
-  async function total(table: 'skills' | 'achievements' | 'subjects') {
+  async function total(table: 'skills' | 'achievements' | 'subjects' | 'background') {
     const query = api.from(table).select('*',{head:true,count:'exact'}).eq('visible',true);
+    if(table==='background')query.in('section',['education','experience','leadership','volunteering']);
     if (table === 'achievements') {
       const result=await api.from('achievements').select('id,achievement_categories!inner(visible)',{head:true,count:'exact'})
         .eq('gallery',true).eq('visible',true).eq('achievement_categories.visible',true).abortSignal(signal);
@@ -28,8 +29,8 @@ export async function overviewData(signal: AbortSignal) {
     if (error || count === null) throw Error('Count unavailable');
     return count;
   }
-  const [projects, achievements, photos, skills, subjects] = await Promise.all([
-    preview('projects'),preview('achievements'),total('achievements'),total('skills'),total('subjects'),
+  const [projects, achievements, photos, skills, subjects, background] = await Promise.all([
+    preview('projects'),preview('achievements'),total('achievements'),total('skills'),total('subjects'),total('background'),
   ]);
-  return {projects, achievements, photos, skills, subjects};
+  return {projects, achievements, photos, skills, subjects, background};
 }
