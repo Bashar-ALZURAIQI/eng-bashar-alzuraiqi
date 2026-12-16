@@ -147,3 +147,11 @@ documents were uploaded. The original approved image references are unchanged.
 Migration 20261215000800 adds public.write_project(prior jsonb, draft jsonb). This SECURITY INVOKER function requires the authenticated role and an owner session, with existing RLS active. Pass null prior for create or null draft for deletion. An update locks the parent, checks the prior row and child snapshot, then updates the parent and replaces ordered children in a single transaction. A stale snapshot raises 40001. Cascade deletion removes related items only. Storage operations are outside the transaction.
 
 Test mutations only on isolated local fixtures. The public web_link domain requires HTTPS. Local Chrome tests adapt the loopback Storage URL to HTTPS on the RPC boundary and serve the same object over local HTTP. No production exception to the URL constraint is needed.
+
+## Achievement transactions
+
+Migration 20261215000900 adds three invoker functions. Only authenticated callers can execute them through the API. Each requires a normal owner session with MFA. Keep portfolio_private outside exposed schemas. Schema usage does not grant access to site_owner. Restrictive and permissive owner policies protect document rows. Never select private paths in public queries.
+
+achievement_documents reads private references for a single non-gallery record. write_achievement locks the parent and checks its prior full snapshot including ordered images and document paths. SQLSTATE 40001 indicates a stale snapshot. Updates and deletes transact with child rows and private references. A caption on the cover uses the same source in the image collection, deduplicated in the public modal.
+
+Storage is separate. Each upload uses a new UUID. Keep ambiguous uploads for reconciliation. unused_certificate checks owner identity, managed public PDF path, Storage ownership and references across content tables including hidden rows. Removal through Storage follows a positive check after the transaction. Avoid concurrent edits during removal. The check cannot detect external sharing, and deletion cannot invalidate prior copies. Verify the old URL separately.

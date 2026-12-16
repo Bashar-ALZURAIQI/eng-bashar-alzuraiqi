@@ -90,3 +90,13 @@ Use `/admin/projects/new` or `/admin/projects/:id/edit`. The editor uses the sta
 Choose a cover, optional second image and screenshots up to 5 MiB each. Save confirmation uploads selected images to public Storage. Replacing or deleting a project never revokes existing file URLs. Rejected writes attempt to clean only fresh uploads. Network uncertainty may leave an orphan. Reload to verify before retrying.
 
 New projects become visible on confirmation. Existing visibility flags are preserved. Lower positions sort first with ID as tie-breaker. The homepage shows the first three featured projects. Reload open public tabs after saving. A stale project must be reopened before retrying.
+
+## Achievements and certificates
+
+Use /admin/achievements after owner MFA. The list excludes gallery entries and pages every eight matches. Add via /admin/achievements/new or edit via /admin/achievements/:id/edit. Categories and gallery management are unavailable in this phase.
+
+Supply title, issuer and description in English, Arabic and Turkish, then choose a category, year and display order. Complete all translations for each optional caption, date or duration you start. Keep test entries marked Demo. Saving a new record makes it visible. Credential IDs and all public links are visible to visitors. A verification link alone does not verify a credential.
+
+The first image is the cover. Images are public, including after removal from the record. Use JPEG, PNG, WebP or AVIF up to 5 MiB each. Selecting a PDF (10 MiB maximum) resets public consent. A private upload replaces the first private attachment. To publish the selected file, explicitly enable public download and confirm. Disabling downloads clears the public PDF reference on save. If offered, request permanent removal of the managed, unshared PDF before saving. Removing links and deleting records do not otherwise erase Storage objects. External links, screenshots, cached copies and prior downloads can persist.
+
+Use the preview link to open the public modal. Refresh already open pages after saving. After an uncertain response, verify the list in another tab before retrying. Reload stale records before editing again.
