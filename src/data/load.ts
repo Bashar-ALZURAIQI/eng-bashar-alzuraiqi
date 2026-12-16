@@ -1,9 +1,10 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { Profile } from '../content/profile';
 import type { Language, Localized } from '../content/i18n';
-import type { SkillGroup, TimelineEntry } from '../content/experience';
+import type { SkillDisplay, SkillGroup, TimelineEntry } from '../content/experience';
 import type { Project, ProjectCategory } from '../content/projects';
 import type { AchievementCategory, GalleryPhoto } from '../content/achievements';
+import { resolveSkillLogo } from './skillLogo';
 import portrait from '@/assets/portrait.png';
 
 interface PageText { page: string; key: string; value: Localized }
@@ -19,11 +20,11 @@ interface Tables {
   social_links: Profile['socials'][number];
   page_content: PageText;
   subjects: { id: string; label: Localized };
-  spoken_languages: { label: string; level: Localized };
+  spoken_languages: { label: string; level: Localized; name?: Localized; native_name?: string; proficiency?: string; demo?: boolean };
   background: TimelineEntry & { section: string; category_id?:string };
   background_categories: { id:string; label:Localized };
   skill_groups: Omit<SkillGroup, 'skills'>;
-  skills: { group_id: string; skill: string };
+  skills: { group_id: string; skill: string } & SkillDisplay;
   project_categories: { id: ProjectCategory | 'all'; label: Localized };
   projects: Project & { slug: string };
   project_items: ProjectItem;
@@ -35,7 +36,9 @@ interface Tables {
 // Row visibility is enforced by RLS. Keep optional database nulls out of the UI.
 export async function loadPortfolio(client: SupabaseClient, signal: AbortSignal) {
   async function read<K extends keyof Tables>(table: K) {
-    const query = client.from(table).select('*').order('position');
+    const query = client.from(table).select(table==='spoken_languages'?'label,level,position,visible':'*').order('position');
+    if (table==='skill_groups') query.order('id');
+    if (table==='skills') query.order('skill').order('group_id');
     if (table === 'background_categories' || table === 'background' || table === 'projects' || table === 'project_categories' || table === 'achievement_categories') query.order('id');
     const { data, error } = await query
       .abortSignal(signal).returns<(Tables[K] & { position: number; visible: boolean })[]>();
@@ -47,13 +50,16 @@ export async function loadPortfolio(client: SupabaseClient, signal: AbortSignal)
     });
   }
 
-  const [profiles, socials, texts, subjects, spokenLanguages, background, groups, skills,
+  const [profiles, socials, texts, subjects, legacyLanguages, background, groups, skills,
     projectCategories, projects, items, categories, records, images] = await Promise.all([
     read('profile'), read('social_links'), read('page_content'), read('subjects'),
     read('spoken_languages'), read('background'), read('skill_groups'), read('skills'),
     read('project_categories'), read('projects'), read('project_items'),
     read('achievement_categories'), read('achievements'), read('achievement_images'),
   ]);
+  const languageView = await client.from('language_presentation').select('*').order('position').order('label').abortSignal(signal).returns<Tables['spoken_languages'][]>();
+  if (languageView.error && !['PGRST205','42P01'].includes(languageView.error.code)) throw new Error('Could not read languages');
+  const spokenLanguages = languageView.data ?? legacyLanguages;
   // Pre-migration projects omit category_id. Journey rows always have a null category.
   const managedBackground = background.some(row=>row.category_id)
     ? (await read('background_categories')).map(({id,label})=>({
@@ -88,7 +94,8 @@ export async function loadPortfolio(client: SupabaseClient, signal: AbortSignal)
     experience: entries('experience'), journey: entries('journey'),
     skillGroups: groups.map(group => ({
       ...group, skills: skills.filter(s => s.group_id === group.id).map(s => s.skill),
-    })),
+      details: Object.fromEntries(skills.filter(s=>s.group_id===group.id).map(s=>[s.skill,{...s,logo:resolveSkillLogo(client,s.logo)}])),
+    })).filter(group=>group.skills.length),
     achievementCategories: categories.map(category => ({ ...category, order: category.position })),
     achievements: credentials.filter(row => !row.gallery),
     galleryPhotos: credentials.filter(row => row.gallery),

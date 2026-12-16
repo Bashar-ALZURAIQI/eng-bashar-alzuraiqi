@@ -1,0 +1,24 @@
+.capability-workspace { max-width:76rem; margin-inline:auto; padding:clamp(1rem,3vw,2rem); }
+.capability-heading,.capability-actions,.capability-tabs,.capability-filters { display:flex; align-items:center; gap:.65rem; flex-wrap:wrap; }
+.capability-heading { justify-content:space-between; }
+.capability-heading h1 { font-size:clamp(1.55rem,4vw,2.2rem); font-weight:700; }
+.capability-heading h2 { font-weight:650; overflow-wrap:anywhere; }
+.capability-tabs,.capability-filters { margin-block:1rem; }
+.capability-grid { display:grid; gap:1rem; grid-template-columns:repeat(auto-fit,minmax(min(100%,15rem),1fr)); }
+.capability-list { display:grid; gap:1rem; margin-block:1rem; padding:0; list-style:none; }
+.capability-list.capability-grid { grid-template-columns:repeat(auto-fit,minmax(min(100%,17rem),1fr)); }
+.capability-list li,.capability-editor fieldset,.capability-dialog { border:var(--edge); border-radius:.9rem; padding:1rem; min-inline-size:0; }
+.capability-list li > p { margin-block:.65rem; }
+.capability-workspace img { inline-size:2.5rem; block-size:2.5rem; object-fit:contain; }
+.capability-filters label { display:flex; align-items:center; gap:.5rem; }
+.capability-workspace input:not([type=checkbox]),.capability-workspace select { border:var(--edge); border-radius:.5rem; background:rgb(var(--c-bg)); color:inherit; padding:.5rem; inline-size:100%; min-inline-size:0; }
+.capability-filters select { inline-size:auto; max-inline-size:100%; }
+.capability-editor form { display:grid; gap:1rem; margin-block:1rem; }
+.capability-editor legend { padding-inline:.4rem; font-weight:650; }
+.capability-editor label { display:grid; gap:.35rem; min-inline-size:0; }
+.capability-editor .capability-actions label { display:flex; align-items:center; margin-block-start:.8rem; }
+.desk dialog.capability-dialog { margin:auto; inline-size:min(90vw,28rem); max-block-size:90vh; background:var(--panel); color:inherit; }
+.capability-dialog > * { margin:.35rem; }
+.capability-dialog::backdrop { background:#0009; }
+.capability-workspace input:focus-visible { outline:2px solid var(--tone); outline-offset:2px; }
+.capability-tabs .action[aria-pressed=true] { color:var(--tone); border-color:var(--tone); background:rgb(var(--c-accent) / .1); }

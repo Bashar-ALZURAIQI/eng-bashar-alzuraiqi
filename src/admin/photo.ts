@@ -28,5 +28,5 @@ export async function uploadPhoto(file: File, folder = 'profile') {
   const path = folder+'/'+crypto.randomUUID()+'.'+formats[file.type];
   const {error} = await bucket.upload(path,file,{contentType:file.type,upsert:false});
   if (error) throw error;
-  return {url:bucket.getPublicUrl(path).data.publicUrl, discard:()=>bucket.remove([path])};
+  return {path,url:bucket.getPublicUrl(path).data.publicUrl, discard:()=>bucket.remove([path])};
 }

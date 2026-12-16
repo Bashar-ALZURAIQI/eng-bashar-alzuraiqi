@@ -128,7 +128,7 @@ function SkillsStrip() {
                         key={s}
                         className="rounded-full bg-surface-800 px-2.5 py-0.5 text-xs font-medium text-ink-soft"
                       >
-                        {skillKeys[s] ? t(skillKeys[s]) : <bdi>{s}</bdi>}
+                        {group.details?.[s]?.name ? L(group.details[s].name!) : skillKeys[s] ? t(skillKeys[s]) : <bdi>{s}</bdi>}
                       </span>
                     ))}
                   </div>

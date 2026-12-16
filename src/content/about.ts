@@ -9,7 +9,7 @@ export const biography = {
   location: profile.location,
 };
 
-const localSpokenLanguages: { label: string; level: Localized }[] = [
+const localSpokenLanguages: { label: string; level: Localized; name?: Localized; native_name?: string; proficiency?: string; demo?: boolean }[] = [
   { label: 'العربية', level: { en: 'Native', ar: 'اللغة الأم', tr: 'Ana dil' } },
   { label: 'English', level: { en: 'Professional', ar: 'احترافي', tr: 'Profesyonel' } },
   { label: 'Türkçe', level: { en: 'Conversational', ar: 'محادثة', tr: 'Konuşma' } },
@@ -47,7 +47,7 @@ const skillTranslations: Record<string, string> = {
 
 export const technicalSkills = skillGroups.map(group => ({
   ...group,
-  skills: group.skills.map(name => ({ name, translation: skillTranslations[name] })),
+  skills: group.skills.map(name => ({ name, translation: skillTranslations[name], detail:group.details?.[name] })),
 }));
 
 // Existing entries use a leading year. Keep records in their original source order.

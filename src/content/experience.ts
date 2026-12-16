@@ -2,11 +2,15 @@ import { content } from '../data/content';
 import type { BackgroundMetadata } from './background';
 import type { Localized } from './i18n';
 
+export interface SkillDisplay { name?: Localized; description?: Localized; proficiency?: Localized; logo?: string; website?: string; demo?: boolean }
+
 export interface SkillGroup {
   id: string;
   label: Localized;
   icon: 'code' | 'cpu' | 'brain' | 'tool';
   skills: string[];
+  description?: Localized;
+  details?: Record<string,SkillDisplay>;
 }
 
 export interface TimelineEntry extends BackgroundMetadata {

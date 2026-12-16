@@ -78,8 +78,10 @@ function BackgroundGrid() {
     {
       id: 'languages', heading:t('about.languages'),
       icon: Languages,
-      rows: spokenLanguages.map(({ label, level }) => ({
-        id: label, title: label, detail: L(level), period: '', image:undefined, location:'',specialization:'',website:undefined,demo:false,
+      rows: spokenLanguages.map(({ label, level, name, native_name, proficiency, demo }) => ({
+        id: label, title: name ? L(name) : label,
+        detail: [native_name, proficiency==='native'?({en:'Native',ar:'اللغة الأم',tr:'Ana dil'}[lang]):proficiency, L(level)].filter(Boolean).join(' · '),
+        period: '', image:undefined, location:'',specialization:'',website:undefined,demo,
       })),
     },
   ];
@@ -141,9 +143,14 @@ function TechnicalSkills() {
                 {L(group.label)}
               </h3>
               <ul className="mt-3 text-[15px] leading-7 text-ink-soft">
-                {group.skills.map(({ name, translation }) => (
+                {group.skills.map(({ name, translation, detail }) => (
                   <li key={name} className="inline">
-                    <bdi>{translation ? t(translation) : name}</bdi>
+                    <bdi>{detail?.name ? L(detail.name) : translation ? t(translation) : name}</bdi>
+                    {detail?.logo && <img className="inline-block size-4 object-contain ms-1" src={detail.logo} alt="" referrerPolicy="no-referrer"/>}
+                    {detail?.proficiency && <span className="ms-1">· {L(detail.proficiency)}</span>}
+                    {detail?.demo && <span className="ms-1">· {t('about.demo')}</span>}
+                    {detail?.description && <span className="block">{L(detail.description)}</span>}
+                    {detail?.website && projectLink(detail.website) && <a className="block underline" href={projectLink(detail.website)} rel="noreferrer">{projectLink(detail.website)}</a>}
                   </li>
                 ))}
               </ul>
