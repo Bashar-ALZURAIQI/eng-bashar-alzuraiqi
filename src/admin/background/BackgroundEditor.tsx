@@ -29,16 +29,19 @@ export function BackgroundEditor({original,section,onClose,onSaved}: {
   const [error,setError]=useState('');
   const submitting=useRef(false);
   const dirty=JSON.stringify(draft)!==JSON.stringify(baseline);
+  const education=section==='education';
   const labels={
-    title:t('Degree or qualification','الدرجة أو المؤهل','Derece veya yeterlilik'),
-    place:t('Institution','المؤسسة التعليمية','Eğitim kurumu'),
+    title:education?t('Degree or qualification','الدرجة أو المؤهل','Derece veya yeterlilik'):t('Position or role','المنصب أو الدور','Pozisyon veya görev'),
+    place:education?t('Institution','المؤسسة التعليمية','Eğitim kurumu'):t('Organization','المؤسسة','Kuruluş'),
     specialization:t('Field of study','مجال الدراسة','Çalışma alanı'),
     level:t('Academic level','المستوى الأكاديمي','Akademik düzey'),
     location:t('City and country','المدينة والدولة','Şehir ve ülke'),
     description:t('Description','الوصف','Açıklama'),
+    responsibilities:t('Responsibilities','المسؤوليات','Sorumluluklar'),
     contributions:t('Achievements and activities','الإنجازات والأنشطة','Başarılar ve etkinlikler'),
   };
-  const fields=Object.keys(labels) as (keyof typeof labels)[];
+  const fields=(Object.keys(labels) as (keyof typeof labels)[]).filter(key=>
+    education?key!=='responsibilities':key!=='specialization'&&key!=='level');
   const issues:Issues={position:positionIssue(draft.position)};
   for(const key of fields)translations(issues,key,draft[key]??null,key!=='title'&&key!=='place');
   if(draft.start_period&&!datePattern.test(draft.start_period))issues.start_period='period';
@@ -93,7 +96,9 @@ export function BackgroundEditor({original,section,onClose,onSaved}: {
     } finally {submitting.current=false;setBusy(false);}
   }
   return <section className="desk-box">
-    <h1>{original?t('Edit education','تحرير التعليم','Eğitimi düzenle'):t('Add education','إضافة تعليم','Eğitim ekle')}</h1>
+    <h1>{education
+      ? original?t('Edit education','تحرير التعليم','Eğitimi düzenle'):t('Add education','إضافة تعليم','Eğitim ekle')
+      : original?t('Edit experience','تحرير الخبرة','Deneyimi düzenle'):t('Add experience','إضافة خبرة','Deneyim ekle')}</h1>
     <form noValidate onSubmit={save} aria-busy={busy} className="grid gap-4">
       <fieldset disabled={busy} className="grid gap-4">
         <nav className="project-tools" aria-label={t('Translations','الترجمات','Çeviriler')}>
@@ -108,7 +113,7 @@ export function BackgroundEditor({original,section,onClose,onSaved}: {
               onChange:(event:React.ChangeEvent<HTMLInputElement|HTMLTextAreaElement>)=>
                 update(key,{...(draft[key]??blank()),[tab]:event.target.value})};
             return <label key={key}><FieldLabel optional={!required}>{labels[key]}</FieldLabel>
-              {key==='description'||key==='contributions'?<textarea {...props} rows={3}/>:<input {...props}/>}
+              {key==='description'||key==='contributions'||key==='responsibilities'?<textarea {...props} rows={3}/>:<input {...props}/>}
               {validation.note(field)}
             </label>;
           })}
@@ -126,11 +131,21 @@ export function BackgroundEditor({original,section,onClose,onSaved}: {
               onChange={event=>update('end_period',event.target.value||null)}/>
             {validation.note('end_period')}
           </label>
-          <label><FieldLabel optional>{t('Academic result','النتيجة الأكاديمية','Akademik sonuç')}</FieldLabel>
+          {education&&<label><FieldLabel optional>{t('Academic result','النتيجة الأكاديمية','Akademik sonuç')}</FieldLabel>
             <input type="number" min="0" max="100" step="any" {...validation.props('academic_result')}
               value={draft.academic_result??''} onChange={event=>update('academic_result',event.target.value===''?null:event.target.valueAsNumber)}/>
             {validation.note('academic_result')}
-          </label>
+          </label>}
+          {section==='experience'&&<label><FieldLabel optional>{t('Experience type','نوع الخبرة','Deneyim türü')}</FieldLabel>
+            <select value={draft.experience_type??''} onChange={event=>update('experience_type',event.target.value||null)}>
+              <option value="">{t('Not specified','غير محدد','Belirtilmemiş')}</option>
+              <option value="employment">{t('Employment','عمل','İstihdam')}</option>
+              <option value="internship">{t('Internship','تدريب عملي','Staj')}</option>
+              <option value="training">{t('Training','تدريب مهني','Mesleki eğitim')}</option>
+              <option value="research">{t('Research','بحث','Araştırma')}</option>
+              <option value="other">{t('Other','أخرى','Diğer')}</option>
+            </select>
+          </label>}
           <label><FieldLabel optional>{t('Institution website','موقع المؤسسة','Kurum web sitesi')}</FieldLabel>
             <input type="url" dir="ltr" {...validation.props('website')} value={draft.website??''}
               onChange={event=>update('website',event.target.value||null)}/>
@@ -146,9 +161,11 @@ export function BackgroundEditor({original,section,onClose,onSaved}: {
         <div className="project-tools">
           <label><input type="checkbox" checked={draft.ongoing} onChange={event=>{
             const ongoing=event.target.checked;
-            setDraft(row=>({...row,ongoing,expected_end:ongoing&&!!row.end_period}));
-          }}/>{t('Currently studying','أدرس حاليًا','Eğitim sürüyor')}</label>
-          {draft.ongoing&&<label><input type="checkbox" checked={draft.expected_end} onChange={event=>{
+            if(!education&&ongoing&&draft.end_period&&!confirm(t('Clear the end date for this ongoing role?','هل تريد مسح تاريخ انتهاء هذا الدور المستمر؟','Devam eden bu görevin bitiş tarihi temizlensin mi?')))return;
+            setDraft(row=>({...row,ongoing,expected_end:education&&ongoing&&!!row.end_period,
+              end_period:!education&&ongoing?null:row.end_period}));
+          }}/>{education?t('Currently studying','أدرس حاليًا','Eğitim sürüyor'):t('Ongoing role','دور مستمر','Devam eden görev')}</label>
+          {education&&draft.ongoing&&<label><input type="checkbox" checked={draft.expected_end} onChange={event=>{
             const expected_end=event.target.checked;
             setDraft(row=>({...row,expected_end,end_period:expected_end?row.end_period:null}));
           }}/>{t('Use an expected graduation date','تحديد تاريخ تخرج متوقع','Beklenen mezuniyet tarihi kullan')}</label>}
