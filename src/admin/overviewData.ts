@@ -17,8 +17,21 @@ export async function overviewData(signal: AbortSignal) {
     return {data,count};
   }
   async function total(table: 'skills' | 'achievements' | 'subjects' | 'background') {
+    if(table==='background'){
+      // Keep the previous schema working until the category migration is approved.
+      const sample=await api.from(table).select('*').neq('section','journey')
+        .eq('visible',true).limit(1).abortSignal(signal);
+      if(sample.error)throw Error('Count unavailable');
+      if(!sample.data.length)return 0;
+      const managed='category_id' in sample.data[0];
+      const countQuery=api.from(table).select(managed?'id,background_categories!inner(visible)':'id',
+        {head:true,count:'exact'}).neq('section','journey').eq('visible',true);
+      if(managed)countQuery.eq('background_categories.visible',true);
+      const result=await countQuery.abortSignal(signal);
+      if(result.error||result.count===null)throw Error('Count unavailable');
+      return result.count;
+    }
     const query = api.from(table).select('*',{head:true,count:'exact'}).eq('visible',true);
-    if(table==='background')query.in('section',['education','experience','leadership','volunteering']);
     if (table === 'achievements') {
       const result=await api.from('achievements').select('id,achievement_categories!inner(visible)',{head:true,count:'exact'})
         .eq('gallery',true).eq('visible',true).eq('achievement_categories.visible',true).abortSignal(signal);

@@ -25,7 +25,7 @@ const groupIcon: Record<string, LucideIcon> = {
   tool: Wrench,
 };
 
-const backgroundIcons = { education: GraduationCap, experience: Briefcase, leadership: HeartHandshake };
+const backgroundIcons:Record<string,LucideIcon> = { education: GraduationCap, experience: Briefcase, leadership: HeartHandshake };
 
 const entrance = { duration: 0.9, ease: [0.22, 1, 0.36, 1] as const };
 const hidden = { opacity: 0, y: 30 };
@@ -59,9 +59,10 @@ function SampleLabel() {
 function BackgroundGrid() {
   const { t, L, lang } = useLanguage();
   const cards = [
-    ...background.map(({ id, entries }) => ({
+    ...background.map(({ id, entries, label }) => ({
       id,
-      icon: backgroundIcons[id],
+      heading: label ? L(label) : t('about.'+id),
+      icon: backgroundIcons[id] ?? HeartHandshake,
       rows: entries.map(entry => ({
         id: entry.id,
         title: L(entry.title),
@@ -75,7 +76,7 @@ function BackgroundGrid() {
       })),
     })),
     {
-      id: 'languages',
+      id: 'languages', heading:t('about.languages'),
       icon: Languages,
       rows: spokenLanguages.map(({ label, level }) => ({
         id: label, title: label, detail: L(level), period: '', image:undefined, location:'',specialization:'',website:undefined,demo:false,
@@ -85,21 +86,21 @@ function BackgroundGrid() {
 
   return (
     <div className="about-background grid items-start gap-6 md:grid-cols-2 lg:gap-x-10">
-      {cards.filter(card=>card.rows.length>0).map(({ id, icon: Icon, rows }, index) => (
+      {cards.filter(card=>card.rows.length>0).map(({ id, icon: Icon, rows, heading }, index) => (
         <AboutReveal key={id} delay={(index % 2) * 0.12} className="min-w-0">
           <section className="about-panel about-surface rounded-2xl p-5 sm:p-6">
             <div className="flex flex-wrap items-center gap-3">
               <span className="rounded-xl bg-accent/10 p-2.5 text-accent">
                 <Icon className="h-6 w-6" aria-hidden="true" />
               </span>
-              <h2 className="text-xl font-bold sm:text-2xl">{t('about.' + id)}</h2>
-              <SampleLabel />
+              <h2 className="min-w-0 break-words text-xl font-bold sm:text-2xl">{heading}</h2>
+              {!id.startsWith('custom-')&&<SampleLabel />}
             </div>
             <ul className="mt-5 space-y-4">
               {rows.map(row => (
                 <li key={row.id} className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
                   {row.image?.src&&<img src={row.image.src} alt="" className="h-8 w-8 object-contain" loading="lazy"/>}
-                  <div className="min-w-0 flex-1 basis-40">
+                  <div className="min-w-0 flex-1 basis-40 break-words">
                     <p className="font-semibold leading-snug"><bdi>{row.title}</bdi></p>
                     {(row.period || row.website) && <p className="mt-1 text-sm text-ink-soft">
                       {row.website?<a href={row.website} target="_blank" rel="noopener noreferrer">{row.detail}</a>:row.detail}

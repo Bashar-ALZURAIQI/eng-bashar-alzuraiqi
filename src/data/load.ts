@@ -20,7 +20,8 @@ interface Tables {
   page_content: PageText;
   subjects: { id: string; label: Localized };
   spoken_languages: { label: string; level: Localized };
-  background: TimelineEntry & { section: string };
+  background: TimelineEntry & { section: string; category_id?:string };
+  background_categories: { id:string; label:Localized };
   skill_groups: Omit<SkillGroup, 'skills'>;
   skills: { group_id: string; skill: string };
   project_categories: { id: ProjectCategory | 'all'; label: Localized };
@@ -35,7 +36,7 @@ interface Tables {
 export async function loadPortfolio(client: SupabaseClient, signal: AbortSignal) {
   async function read<K extends keyof Tables>(table: K) {
     const query = client.from(table).select('*').order('position');
-    if (table === 'background' || table === 'projects' || table === 'project_categories' || table === 'achievement_categories') query.order('id');
+    if (table === 'background_categories' || table === 'background' || table === 'projects' || table === 'project_categories' || table === 'achievement_categories') query.order('id');
     const { data, error } = await query
       .abortSignal(signal).returns<(Tables[K] & { position: number; visible: boolean })[]>();
     if (error) throw new Error('Could not read ' + table);
@@ -53,6 +54,12 @@ export async function loadPortfolio(client: SupabaseClient, signal: AbortSignal)
     read('project_categories'), read('projects'), read('project_items'),
     read('achievement_categories'), read('achievements'), read('achievement_images'),
   ]);
+  // Pre-migration projects omit category_id. Journey rows always have a null category.
+  const managedBackground = background.some(row=>row.category_id)
+    ? (await read('background_categories')).map(({id,label})=>({
+        id,label,entries:background.filter(row=>row.category_id===id),
+      })).filter(group=>group.entries.length)
+    : undefined;
   const owner = profiles[0];
   if (!owner || !texts.length) throw new Error('Missing portfolio content');
   const profile: Profile = { ...owner, socials,
@@ -74,7 +81,7 @@ export async function loadPortfolio(client: SupabaseClient, signal: AbortSignal)
   });
 
   return {
-    profile, ui, contactCopy, achievementCopy, subjects, spokenLanguages,
+    managedBackground, profile, ui, contactCopy, achievementCopy, subjects, spokenLanguages,
     education: entries('education').map(row => ({...row,degree:row.title,school:row.place,detail:row.description})),
     leadership: background.filter(row=>row.section==='leadership'||row.section==='volunteering')
       .map(row=>({...row,id:row.section==='volunteering'?'volunteering:'+row.id:row.id,role:row.title,org:row.place})),

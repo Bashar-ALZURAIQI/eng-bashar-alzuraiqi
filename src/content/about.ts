@@ -16,7 +16,7 @@ const localSpokenLanguages: { label: string; level: Localized }[] = [
 ];
 export const spokenLanguages = content('spokenLanguages', localSpokenLanguages);
 
-export const background = [
+const originalBackground = [
   {
     id: 'education',
     entries: education.map(entry => ({...entry,title:entry.degree,place:entry.school,description:entry.detail})),
@@ -33,6 +33,10 @@ export const background = [
       ].sort((a,b) => (a.position ?? 0) - (b.position ?? 0)),
   },
 ] as const;
+
+export const background = content('managedBackground', undefined as
+  { id:string; label:Localized; entries:typeof experience }[] | undefined)
+  ?? originalBackground.map(group=>({...group,label:undefined}));
 
 const skillTranslations: Record<string, string> = {
   'NLP fundamentals': 'home.nlp',
