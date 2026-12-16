@@ -18,7 +18,12 @@ export async function overviewData(signal: AbortSignal) {
   }
   async function total(table: 'skills' | 'achievements' | 'subjects') {
     const query = api.from(table).select('*',{head:true,count:'exact'}).eq('visible',true);
-    if (table === 'achievements') query.eq('gallery',true);
+    if (table === 'achievements') {
+      const result=await api.from('achievements').select('id,achievement_categories!inner(visible)',{head:true,count:'exact'})
+        .eq('gallery',true).eq('visible',true).eq('achievement_categories.visible',true).abortSignal(signal);
+      if(result.error||result.count===null)throw Error('Count unavailable');
+      return result.count;
+    }
     const {count,error} = await query.abortSignal(signal);
     if (error || count === null) throw Error('Count unavailable');
     return count;

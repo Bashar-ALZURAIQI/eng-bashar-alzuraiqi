@@ -19,12 +19,12 @@
 .desk-nav>span {color:var(--soft);opacity:.8}
 .desk-nav svg:not([role]),.desk :is(button,.action) svg {width:19px;height:19px;flex:none}
 .desk-divider {margin:1rem 0 .25rem;border-top:var(--edge);padding-inline:.75rem;padding-top:1rem;font-size:.8rem;color:var(--soft)}
-.desk dialog {margin:0;margin-inline-end:auto;background:var(--panel);color:inherit;width:min(20rem,95vw);max-height:none}
+.desk dialog:where(:not(.credential-dialog)) {margin:0;margin-inline-end:auto;background:var(--panel);color:inherit;width:min(20rem,95vw);max-height:none}
 .desk dialog::backdrop {background:#020812aa;backdrop-filter:blur(5px)}
-.desk dialog button {position:absolute;inset-inline-end:.25rem;top:.25rem;z-index:1}
+.desk dialog:where(:not(.credential-dialog)) button {position:absolute;inset-inline-end:.25rem;top:.25rem;z-index:1}
 .desk header {display:flex;align-items:center;gap:.65rem;padding:.85rem clamp(.75rem,3vw,3rem);border-bottom:var(--edge);background:var(--panel)}
-.desk :is(header,dialog) button {width:42px;height:42px;place-items:center;border-radius:.65rem}
-.desk dialog button {display:grid}
+.desk :is(header,dialog:where(:not(.credential-dialog))) button {width:42px;height:42px;place-items:center;border-radius:.65rem}
+.desk dialog:where(:not(.credential-dialog)) button {display:grid}
 .desk select {border:var(--edge);background:var(--panel);border-radius:.65rem;padding:.5rem;font-size:.9rem;min-height:42px}
 .desk :is(a,button,select):focus-visible {outline:2px solid var(--tone);outline-offset:2px}
 .desk :is(a:hover,button:enabled:hover,[aria-current]) {color:var(--tone);background:rgb(var(--c-accent)/.1)}
@@ -34,8 +34,8 @@
   .desk :is(a,button) {transition:background-color .18s,color .18s}
 }
 .desk.compact aside .desk-nav>:is(a,span) {justify-content:center;padding-inline:0}
-.desk dialog .desk-brand {margin-top:1rem}
-.desk dialog .desk-nav {position:static}
+.desk dialog:where(:not(.credential-dialog)) .desk-brand {margin-top:1rem}
+.desk dialog:where(:not(.credential-dialog)) .desk-nav {position:static}
 @media(max-width:359px){
   .desk header {gap:.3rem;padding-inline:.5rem}
   .desk select {padding-inline:.25rem}

@@ -28,7 +28,7 @@ interface Tables {
   project_items: ProjectItem;
   achievement_categories: AchievementCategory;
   achievements: GalleryPhoto & { gallery: boolean };
-  achievement_images: { achievement_id: string; src: string; caption?: Localized };
+  achievement_images: { achievement_id: string; src: string; alt?: Localized; caption?: Localized };
 }
 
 // Row visibility is enforced by RLS. Keep optional database nulls out of the UI.
@@ -69,6 +69,7 @@ export async function loadPortfolio(client: SupabaseClient, signal: AbortSignal)
   const credentials = records.map(row => {
     const photos = images.filter(image => image.achievement_id === row.id);
     return { ...row, additionalImages: photos.map(image => image.src),
+      alternatives: Object.fromEntries(photos.filter(image => image.alt).map(image => [image.src, image.alt])),
       captions: Object.fromEntries(photos.filter(image => image.caption).map(image => [image.src, image.caption])) };
   });
 

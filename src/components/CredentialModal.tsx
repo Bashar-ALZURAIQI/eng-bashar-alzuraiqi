@@ -4,6 +4,7 @@ import {
   Calendar, ChevronLeft, ChevronRight, Clock, Download, ExternalLink, FileText,
   ImageOff, Landmark, Maximize2, Minimize2, ShieldCheck, X,
 } from 'lucide-react';
+import type { Localized } from '@/content/i18n';
 import { achievementCategories, galleryPhotos, type GalleryPhoto, type Achievement } from '@/content/achievements';
 import { useLanguage } from '@/providers/LanguageContext';
 
@@ -43,7 +44,7 @@ function CredentialActions({ item }: { item: Achievement | GalleryPhoto }) {
   );
 }
 
-export function CredentialModal({ item, onClose }: { item: Achievement | GalleryPhoto; onClose: () => void }) {
+export function CredentialModal({ item, onClose, previewLabel }: { item: Achievement | GalleryPhoto; onClose: () => void; previewLabel?: Localized }) {
   const { t, L } = useLanguage();
   const dialog = useRef<HTMLDialogElement>(null);
   const [index, setIndex] = useState(0);
@@ -51,6 +52,7 @@ export function CredentialModal({ item, onClose }: { item: Achievement | Gallery
   const reduce = useReducedMotion();
   const images = [...new Set([item.image, ...(item.additionalImages ?? [])].filter((src): src is string => !!src?.trim()))];
   const category = achievementCategories.find(entry => entry.id === item.kind)!;
+  const alt = 'alternatives' in item && item.alternatives?.[images[index]];
   const caption = 'captions' in item && item.captions?.[images[index]];
   const title = L(item.title);
 
@@ -73,6 +75,12 @@ export function CredentialModal({ item, onClose }: { item: Achievement | Gallery
       initial={reduce ? false : { opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: reduce ? 0 : 8 }}
       transition={{ duration: reduce ? 0 : .2 }}
+      onKeyDown={event=>{
+        if(images.length<2||!['ArrowRight','ArrowLeft'].includes(event.key))return;
+        event.preventDefault();
+        const next=(event.key==='ArrowRight')!==(document.documentElement.dir==='rtl');
+        setIndex(i=>(i+images.length+(next?1:-1))%images.length);
+      }}
       onCancel={event => { event.preventDefault(); onClose(); }}
       onClick={event => { if (event.target === event.currentTarget) onClose(); }}>
       <div className="relative p-4 sm:p-7">
@@ -87,7 +95,7 @@ export function CredentialModal({ item, onClose }: { item: Achievement | Gallery
                 aria-label={t(large ? 'achievements.restore' : 'achievements.zoom')} aria-pressed={large}
                 onClick={() => setLarge(!large)}>
                 <motion.img key={images[index]} initial={reduce ? false : { opacity: .4 }} animate={{ opacity: 1 }} transition={{ duration: .2 }}
-                  src={images[index]} alt={caption ? L(caption) : title} className={large
+                  src={images[index]} alt={alt ? L(alt) : caption ? L(caption) : title} className={large
                   ? 'h-[80dvh] w-full object-contain'
                   : 'h-[32dvh] w-full rounded-xl object-contain md:h-[min(49dvh,28rem)]'} />
                 <span className="absolute bottom-3 end-3 rounded-full bg-black/75 p-2 text-white">
@@ -123,21 +131,25 @@ export function CredentialModal({ item, onClose }: { item: Achievement | Gallery
           {!large && (
             <div className="min-w-0 md:py-5">
               <span className="inline-block rounded-full border border-accent/30 bg-accent/10 px-3 py-1 text-xs font-semibold text-accent">
-                {L(category.singular ?? category.label)}
+                {L(previewLabel ?? category?.singular ?? category?.label ?? item.title)}
               </span>
               <h2 className="mt-4 text-2xl font-bold leading-snug">{title}</h2>
               {item.issuer && <p className="mt-3 flex items-center gap-2 text-sm font-semibold text-accent">
                 <Landmark className="shrink-0" size={17} aria-hidden="true" />{L(item.issuer)}
               </p>}
-              {'people' in item && !!item.people?.length && <p className="mt-3">{item.people.join(' · ')}</p>}
+              {'event' in item && item.event && <p className="mt-3">{L(item.event)}</p>}
+              {'people' in item && !!item.people?.length && <p className="mt-3">{item.people.map((person,i)=>{
+                const role=item.roles?.[i];
+                return role?person+' — '+L(role):person;
+              }).join(' · ')}</p>}
               {'location' in item && item.location && <p className="mt-3">{L(item.location)}</p>}
               {(item.issueDate || item.year || item.duration) && <div className="mt-4 flex flex-wrap gap-4 text-sm">
                 {(item.issueDate || item.year) && <span className="flex items-center gap-2"><Calendar size={16} aria-hidden="true" />{item.issueDate ? L(item.issueDate) : item.year}</span>}
                 {item.duration && <span className="flex items-center gap-2"><Clock size={16} aria-hidden="true" />{L(item.duration)}</span>}
               </div>}
               {item.credentialId && <p className="mt-3 text-sm">{t('achievements.id')} <bdi>{item.credentialId}</bdi></p>}
-              <p className="mt-4 leading-relaxed text-ink-soft">{L(item.description)}</p>
-              {item.isDemo && <p className="credential-sample mt-4">{t(galleryPhotos.some(photo => photo.id === item.id) ? 'achievements.photoDemo' : 'achievements.demo')}</p>}
+              {L(item.description) && <p className="mt-4 leading-relaxed text-ink-soft">{L(item.description)}</p>}
+              {item.isDemo && <p className="credential-sample mt-4">{t(previewLabel || galleryPhotos.some(photo => photo.id === item.id) ? 'achievements.photoDemo' : 'achievements.demo')}</p>}
               <CredentialActions item={item} />
             </div>
           )}

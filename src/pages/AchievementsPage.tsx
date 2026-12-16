@@ -39,7 +39,10 @@ export function AchievementsPage() {
   const { t, L } = useLanguage();
   // null selects photographs across several categories.
   const [kind, setKind] = useState<string | null>('all');
-  const [selected, setSelected] = useState<Achievement | GalleryPhoto | null>(()=>achievements.find(a=>a.id===new URLSearchParams(location.search).get("achievement"))??null);
+  const [selected, setSelected] = useState<Achievement | GalleryPhoto | null>(() => {
+    const params = new URLSearchParams(location.search);
+    return galleryPhotos.find(a => a.id === params.get('album')) ?? achievements.find(a => a.id === params.get('achievement')) ?? null;
+  });
 
   const [query, setQuery] = useState('');
   const populated = new Set([...achievements, ...galleryPhotos].map(item => item.kind));
@@ -61,7 +64,8 @@ export function AchievementsPage() {
 
   const matches = (item: Achievement | GalleryPhoto) =>
     (kind === null || kind === 'all' || item.kind === kind) &&
-    [item.title, item.issuer, item.description].some(field =>
+    [item.title, item.issuer, item.description, ...('event' in item ? [item.event] : []),
+      ...('location' in item ? [item.location] : []), ...('people' in item ? [item.people] : [])].some(field =>
       Object.values(field ?? {}).some(value => searchText(value).includes(term))
     );
   const filtered = kind === null ? [] : achievements.filter(matches);
@@ -183,7 +187,7 @@ export function AchievementsPage() {
                       <img className="aspect-video w-full object-cover motion-safe:transition-[filter] motion-safe:duration-500 group-hover:brightness-110" src={item.image} alt="" loading="lazy" />
                       <span className="flex w-full flex-1 flex-col gap-2 p-4">
                         <span className="font-bold text-accent">{L(item.title)}</span>
-                        <span className="text-sm text-ink-soft">{L(item.description)}</span>
+                        {L(item.description) && <span className="text-sm text-ink-soft">{L(item.description)}</span>}
                         {(item.issueDate || item.year || item.location) && (
                           <span className="flex flex-wrap justify-between gap-2 text-xs text-ink-soft">
                             {(item.issueDate || item.year) && <span>{item.issueDate ? L(item.issueDate) : item.year}</span>}
@@ -202,7 +206,7 @@ export function AchievementsPage() {
       </main>
 
       <AnimatePresence>
-        {selected && <CredentialModal item={selected} onClose={() => {setSelected(null); const url=new URL(location.href);url.searchParams.delete("achievement");history.replaceState(history.state,"",url);}} />}
+        {selected && <CredentialModal item={selected} onClose={() => {setSelected(null); const url=new URL(location.href);url.searchParams.delete("achievement");url.searchParams.delete("album");history.replaceState(history.state,"",url);}} />}
       </AnimatePresence>
     </>
   );

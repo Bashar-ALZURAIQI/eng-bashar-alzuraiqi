@@ -1,15 +1,18 @@
+import { CredentialModal } from '../../components/CredentialModal';
+import '../../pages/Achievements.css';
 import { GalleryEditor } from './GalleryEditor';
 import { useEffect, useState } from 'react';
 import { RefreshCw } from 'lucide-react';
 import { useLanguage } from '../../providers/LanguageContext';
 import { useCopy } from '../useCopy';
 import { Navigation } from './Categories';
-import { galleryRoot, frames, library, type Library } from './galleryData';
+import { galleryRoot, frames, library, type Album, type Library } from './galleryData';
 
 export function Gallery(){
   const t=useCopy();
   const {lang}=useLanguage();
   const [data,setData]=useState<Library>();
+  const [preview,setPreview]=useState<Album>();
   const [failed,setFailed]=useState(false);
   const [revision,setRevision]=useState(0);
   const [query,setQuery]=useState('');
@@ -39,6 +42,16 @@ export function Gallery(){
   }
   return <>
     <Navigation/>
+    {preview&&<CredentialModal previewLabel={data?.categories.find(c=>c.id===preview.kind)?.label}
+      onClose={()=>setPreview(undefined)} item={{
+        id:preview.id,title:preview.title,kind:preview.kind,image:preview.image,isDemo:preview.isDemo,
+        description:preview.description,issuer:preview.issuer??undefined,location:preview.location??undefined,
+        event:preview.event??undefined,people:preview.people??undefined,roles:preview.roles??undefined,
+        year:preview.year??undefined,issueDate:preview.issueDate??undefined,
+        additionalImages:frames(preview).map(p=>p.src),
+        captions:Object.fromEntries(frames(preview).flatMap(p=>p.caption?[[p.src,p.caption]]:[])),
+        alternatives:Object.fromEntries(frames(preview).flatMap(p=>p.alt?[[p.src,p.alt]]:[])),
+      }}/>}
     <div className="project-tools">
       <h1 className="flex-1">{title}</h1>
       <a className="action visit" href={galleryRoot+'/new'}>{t('Add gallery entry','إضافة سجل للمعرض','Galeri kaydı ekle')}</a>
@@ -69,6 +82,8 @@ export function Gallery(){
               <small className="text-accent">{[visible?t('Visible','ظاهر','Görünür'):t('Hidden','مخفي','Gizli'),row.isDemo&&t('Demo','تجريبي','Demo'),order+' '+row.position].filter(Boolean).join(' · ')}</small>
             </div>
             <a className="action" href={galleryRoot+'/'+encodeURIComponent(row.id)+'/edit'}>{t('Edit','تعديل','Düzenle')}</a>
+            <button className="action" aria-haspopup="dialog" onClick={()=>setPreview(row)}>{t('Preview','معاينة','Önizle')}</button>
+            {visible&&<a className="action" href={'/achievements?album='+encodeURIComponent(row.id)} target="_blank" rel="noopener noreferrer">{t('View public','عرض عام','Sitede gör')}</a>}
           </li>;
         })}</ul>
         {matches.length>8&&<div className="project-tools">

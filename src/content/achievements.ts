@@ -183,6 +183,9 @@ export interface GalleryPhoto extends Omit<Achievement, 'issuer' | 'year' | 'ima
   issuer?: Localized;
   year?: string;
   people?: string[];
+  roles?: (Localized|null)[];
+  event?: Localized;
+  alternatives?: Record<string, Localized>;
   location?: Localized;
   captions?: Record<string, Localized>;
 }

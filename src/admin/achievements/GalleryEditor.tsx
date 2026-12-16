@@ -75,7 +75,8 @@ export function GalleryEditor({data,original}:{data:Library;original?:Album}){
       'Seçili tüm görseller herkese açık yüklensin mi? Kayıt gizlense bile bağlantıyı bilenler erişebilir. Yalnızca paylaşma izniniz olan görselleri yükleyin.'):
       t('Save changes?','حفظ التغييرات؟','Değişiklikler kaydedilsin mi?');
     const detached=frames(start).some(p=>!photos.some(next=>next.src===p.src));
-    if(!confirm(message+(detached?t(' Removed photos will be detached. Stored files remain public.',
+    const publish=row.visible&&!original?.visible?t(' Publish this entry?',' نشر هذا السجل؟',' Bu kayıt yayımlansın mı?'):'';
+    if(!confirm(message+publish+(detached?t(' Removed photos will be detached. Stored files remain public.',
       ' ستُفصل الصور المحذوفة وتبقى ملفاتها عامة.',' Kaldırılan görsellerin dosyaları herkese açık kalır.'):'')))return;
     setBusy(true);setError('');
     let index=0;
@@ -145,6 +146,13 @@ export function GalleryEditor({data,original}:{data:Library;original?:Album}){
           </div>;
         })}
         <button className="action justify-self-start" type="button" onClick={()=>setRow({...row,people:[...people,''],roles:[...roles,null]})}>{t('Add person','إضافة شخص','Kişi ekle')}</button>
+      </section>
+      <section className="desk-box profile-editor">
+        <label><input name="visible" type="checkbox" checked={row.visible} onChange={e=>setRow({...row,visible:e.target.checked})}/>
+          {t('Show on the public website','إظهار في الموقع العام','Sitede göster')}</label>
+        <p>{t('Hiding removes the entry from the site. Uploaded images remain public by URL. Downloads and cached copies may persist.',
+          'الإخفاء يزيل السجل من الموقع. الصور المرفوعة تبقى عامة عبر روابطها وقد تبقى النسخ المحمّلة والمخزنة.',
+          'Gizleme kaydı siteden kaldırır. Yüklenen görseller bağlantıyla herkese açıktır. İndirilen ve önbellekteki kopyalar kalabilir.')}</p>
       </section>
       <AlbumImages photos={photos} change={setPhotos} tab={tab} v={v} checking={setChecking} invalid={invalid} reject={reason=>{
         setInvalid(reason);v.setLive(reason?{images:reason==='repeat'?'repeat':'image'}:{});
