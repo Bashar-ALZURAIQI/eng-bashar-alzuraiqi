@@ -43,3 +43,13 @@
 .project-form .action.visit:disabled {background:rgb(var(--c-raised));color:var(--soft);opacity:1}
 .project-categories:not(:has(button[aria-expanded=true])) {justify-self:start;background:none;border:none;padding:0}
 .project-form .profile-editor .project-tools {row-gap:.5rem}
+
+.desk dialog.album-preview {
+  margin:auto;
+  width:min(92vw,72rem);
+  max-height:94dvh;
+  padding:1rem;
+  border:var(--edge);
+  border-radius:1rem;
+}
+.desk dialog.album-preview button {position:static;width:auto;margin-inline-start:auto}

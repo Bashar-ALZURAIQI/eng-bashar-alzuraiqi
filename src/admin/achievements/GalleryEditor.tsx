@@ -1,3 +1,4 @@
+import { AlbumImages } from './AlbumImages';
 import { useEffect, useState } from 'react';
 import { languages, type Language } from '../../content/i18n';
 import { FieldLabel } from '../../forms/FieldLabel';
@@ -5,7 +6,7 @@ import { positionIssue, translations, useValidation, type Issues } from '../../f
 import { useLanguage } from '../../providers/LanguageContext';
 import { useCopy } from '../useCopy';
 import { blank } from './save';
-import { galleryRoot, type Album, type Library } from './galleryData';
+import { frames, galleryRoot, type Album, type Library } from './galleryData';
 
 function initial(data:Library):Album{
   return {
@@ -22,6 +23,9 @@ export function GalleryEditor({data,original}:{data:Library;original?:Album}){
   const [tab,setTab]=useState<Language>(lang);
   const [start]=useState(()=>original??initial(data));
   const [row,setRow]=useState(start);
+  const [photos,setPhotos]=useState(()=>frames(start));
+  const [checking,setChecking]=useState(false);
+  const [invalid,setInvalid]=useState<string>();
   const [busy]=useState(false);
   const [saved]=useState(false);
   const labels={
@@ -41,8 +45,14 @@ export function GalleryEditor({data,original}:{data:Library;original?:Album}){
     if(!name.trim())issues['person'+i]='required';
     translations(issues,'role'+i,row.roles?.[i]??null,true);
   });
+  if(!photos.length)issues.images='cover';
+  if(invalid)issues.images=invalid==='repeat'?'repeat':'image';
+  photos.forEach((p,i)=>{
+    translations(issues,'caption'+i,p.caption,true);
+    translations(issues,'alt'+i,p.alt,true);
+  });
   const v=useValidation(issues);
-  const dirty=!saved&&JSON.stringify(row)!==JSON.stringify(start);
+  const dirty=!saved&&(JSON.stringify(row)!==JSON.stringify(start)||JSON.stringify(photos)!==JSON.stringify(frames(start)));
   useEffect(()=>{
     if(!dirty)return;
     const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue=true;};
@@ -58,7 +68,7 @@ export function GalleryEditor({data,original}:{data:Library;original?:Album}){
       <h1 className="flex-1">{original?t('Edit gallery entry','تعديل سجل المعرض','Galeri kaydını düzenle'):t('Add gallery entry','إضافة سجل للمعرض','Galeri kaydı ekle')}</h1>
       <a href={galleryRoot} className="action">{t('Cancel','إلغاء','İptal')}</a>
     </div>
-    <fieldset disabled={busy} className="profile-editor">
+    <fieldset disabled={busy||checking} className="profile-editor">
       <div className="project-tabs project-tools">
         {languages.map(l=><button type="button" className="action" aria-pressed={l===tab} key={l} onClick={()=>setTab(l)}>{l.toUpperCase()}{v.count(l)}</button>)}
       </div>
@@ -106,6 +116,9 @@ export function GalleryEditor({data,original}:{data:Library;original?:Album}){
         })}
         <button className="action justify-self-start" type="button" onClick={()=>setRow({...row,people:[...people,''],roles:[...roles,null]})}>{t('Add person','إضافة شخص','Kişi ekle')}</button>
       </section>
+      <AlbumImages photos={photos} change={setPhotos} tab={tab} v={v} checking={setChecking} invalid={invalid} reject={reason=>{
+        setInvalid(reason);v.setLive(reason?{images:reason==='repeat'?'repeat':'image'}:{});
+      }}/>
       <button className="action visit" type="submit">{t('Check fields','فحص الحقول','Alanları denetle')}</button>
     </fieldset>
   </form>;
