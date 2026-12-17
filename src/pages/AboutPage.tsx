@@ -55,7 +55,8 @@ function AboutReveal({ children, className, delay = 0 }: {
 
 function SampleLabel() {
   const { t } = useLanguage();
-  return <span className="about-sample">{t('about.demo')}</span>;
+  const label = t('about.demo');
+  return label ? <span className="about-sample">{label}</span> : null;
 }
 
 function BackgroundGrid() {
@@ -82,7 +83,7 @@ function BackgroundGrid() {
       icon: Languages,
       rows: spokenLanguages.map(({ label, level, name, native_name, proficiency, demo }) => ({
         id: label, title: name ? L(name) : label,
-        detail: [native_name, proficiency==='native'?({en:'Native',ar:'اللغة الأم',tr:'Ana dil'}[lang]):proficiency, L(level)].filter(Boolean).join(' · '),
+        detail: [native_name, proficiency==='native'?t('about.native'):proficiency, L(level)].filter(Boolean).join(' · '),
         period: '', image:undefined, location:'',specialization:'',website:undefined,demo,
       })),
     },
@@ -127,6 +128,7 @@ function BackgroundGrid() {
 
 function TechnicalSkills() {
   const { t, L } = useLanguage();
+  const demoLabel = t('about.demo');
   return (
     <section className="about-skills mt-14">
       <AboutReveal>
@@ -150,7 +152,7 @@ function TechnicalSkills() {
                     <bdi>{detail?.name ? L(detail.name) : translation ? t(translation) : name}</bdi>
                     {detail?.logo && <img className="inline-block size-4 object-contain ms-1" src={detail.logo} alt="" referrerPolicy="no-referrer"/>}
                     {detail?.proficiency && <span className="ms-1">· {L(detail.proficiency)}</span>}
-                    {detail?.demo && <span className="ms-1">· {t('about.demo')}</span>}
+                    {detail?.demo && demoLabel && <span className="ms-1">· {demoLabel}</span>}
                     {detail?.description && <span className="block">{L(detail.description)}</span>}
                     {detail?.website && projectLink(detail.website) && <a className="block underline" href={projectLink(detail.website)} rel="noreferrer">{projectLink(detail.website)}</a>}
                   </li>
@@ -220,16 +222,16 @@ function Timeline() {
   const [category,setCategory]=useState('');
   const available=journeyCategories.filter(c=>milestones.some(m=>m.journey_category===c.id));
   const shownMilestones=milestones.filter(m=>!category||m.journey_category===category);
-  const copy=(en:string,ar:string,tr:string)=>({en,ar,tr}[lang]);
+  const story=t('about.story');
   const { track, progress, reached, reduce } = useJourneyProgress();
   return (
     <section className="about-journey mt-14" id="journey">
       <AboutReveal>
         <h2 className="text-3xl font-bold sm:text-4xl">{t('about.timeline')}</h2>
-        <p className="mt-2 text-ink-soft">{t('about.story')}</p>
+        {story && <p className="mt-2 text-ink-soft">{story}</p>}
       </AboutReveal>
-      {available.length>0&&<div className="mt-5 flex flex-wrap gap-2" role="group" aria-label={copy('Journey categories','فئات الرحلة','Yolculuk kategorileri')}>
-        <button className="rounded-lg border border-line px-3 py-2 aria-pressed:bg-accent/15" aria-pressed={!category} onClick={()=>setCategory('')}>{copy('All','الكل','Tümü')}</button>
+      {available.length>0&&<div className="mt-5 flex flex-wrap gap-2" role="group" aria-label={t('about.categories')}>
+        <button className="rounded-lg border border-line px-3 py-2 aria-pressed:bg-accent/15" aria-pressed={!category} onClick={()=>setCategory('')}>{t('about.all')}</button>
         {available.map(c=><button key={c.id} className="rounded-lg border border-line px-3 py-2 aria-pressed:bg-accent/15" aria-pressed={category===c.id} onClick={()=>setCategory(c.id)}>{L(c.label)}</button>)}
       </div>}
       <div ref={track} className="about-track relative mt-7">
@@ -248,7 +250,7 @@ function Timeline() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-display font-bold text-accent">{backgroundPeriod(entry,lang,t('home.present'))}</span>
                     {!journeyManaged&&<SampleLabel />}
-                    {entry.journey_featured&&<span className="text-sm text-accent">{copy('Featured','مميزة','Öne çıkan')}</span>}
+                    {entry.journey_featured&&<span className="text-sm text-accent">{t('about.featured')}</span>}
                   </div>
                   {journeyManaged&&journeyYear(entry)&&(!index||journeyYear(entry)!==journeyYear(shownMilestones[index-1]))&&<div className="mt-2 text-sm text-ink-soft">{journeyYear(entry)}</div>}
                   <h3 className="mt-3 text-lg font-semibold">{L(entry.title)}</h3>
@@ -257,7 +259,7 @@ function Timeline() {
                   {entry.location&&<p className="text-sm text-ink-soft">{L(entry.location)}</p>}
                   {entry.journey_detail&&<p className="mt-2 text-sm text-ink-soft">{L(entry.journey_detail)}</p>}
                   {entry.related&&<a className="mt-3 inline-block text-accent underline" href={entry.related.href}>{L(entry.related.title)}</a>}
-                  {projectLink(entry.website)&&<a className="ms-2 text-accent underline" href={projectLink(entry.website)} rel="noreferrer">{copy('External link','رابط خارجي','Harici bağlantı')}</a>}
+                  {projectLink(entry.website)&&<a className="ms-2 text-accent underline" href={projectLink(entry.website)} rel="noreferrer">{t('about.external')}</a>}
                   {entry.image && (
                     <img className="mt-4 aspect-video w-full rounded-xl object-cover"
                       src={entry.image.src} alt={L(entry.image.alt)} loading="lazy" />
@@ -296,7 +298,7 @@ export function AboutPage() {
           <h1 className="mt-2 font-bold tracking-tight rtl:tracking-normal">
             {title.join(' ')}<span className="text-accent">{accent && ' ' + accent}.</span>
           </h1>
-          <p className="mt-2 text-sm text-ink-soft sm:text-lg">{t('about.focus')}</p>
+          {t('about.focus') && <p className="mt-2 text-sm text-ink-soft sm:text-lg">{t('about.focus')}</p>}
         </AboutReveal>
       </header>
       <div className="public-container">

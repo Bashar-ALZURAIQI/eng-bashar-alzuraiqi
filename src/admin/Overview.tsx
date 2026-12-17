@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Award, CheckCircle2, Code2, ExternalLink, FolderKanban, Images, Mail, RefreshCw, ShieldCheck, User } from 'lucide-react';
+import { Award, CheckCircle2, Code2, ExternalLink, FolderKanban, Images, Mail, RefreshCw, ShieldCheck, Type, User } from 'lucide-react';
 import { useLanguage } from '../providers/LanguageContext';
 import { useCopy } from './useCopy';
 import { overviewData } from './overviewData';
@@ -27,11 +27,6 @@ export function Overview({ exit }: { exit: ReactNode }) {
   const projects = t('Projects','المشاريع','Projeler');
   const achievements = t('Achievements','الإنجازات','Başarılar');
   const refresh = t('Refresh data','تحديث البيانات','Verileri yenile');
-  const actions = [
-
-
-    [Mail,t('Edit contact','تعديل التواصل','İletişimi düzenle')],
-  ] as const;
   const ready = data && data !== 'error' ? data : null;
   const counts = [
     [FolderKanban, projects, ready?.projects.count],
@@ -45,6 +40,7 @@ export function Overview({ exit }: { exit: ReactNode }) {
     [Mail,t('Social links','الروابط الاجتماعية','Sosyal bağlantılar'), ready?.contact?.socials],
     [Mail,t('Public contact items','عناصر التواصل العامة','Herkese açık iletişim öğeleri'), ready?.contact?.public],
     [Mail,t('Private contact items','عناصر التواصل الخاصة','Özel iletişim öğeleri'), ready?.contact?.private],
+    [Type,t('Website texts','نصوص الموقع','Site metinleri'), ready?.texts],
   ] as const;
 
   return <Shell>
@@ -73,13 +69,13 @@ export function Overview({ exit }: { exit: ReactNode }) {
     <div className="desk-columns">
       <section className="desk-box">
         <h2>{t('Quick actions','إجراءات سريعة','Hızlı işlemler')}</h2>
-        <p className="my-3">{t('More tools coming soon','المزيد من الأدوات قريبًا','Diğer araçlar yakında')}</p>
-        <div className="grid sm:grid-cols-2 gap-2">
+        <div className="grid sm:grid-cols-2 gap-2 mt-3">
           <a className="action" href="/admin/projects/new"><FolderKanban/>{t('Add project','إضافة مشروع','Proje ekle')}</a>
           <a className="action" href="/admin/achievements/new"><Award/>{t('Add achievement','إضافة إنجاز','Başarı ekle')}</a>
           <a className="action" href="/admin/achievements/gallery/new"><Images/>{t('Add photo','إضافة صورة','Fotoğraf ekle')}</a>
           <a className="action" href="/admin/profile"><User/>{t('Edit profile','تعديل الملف','Profili düzenle')}</a>
-          {actions.map(([Icon,label])=><button key={label} disabled className="action"><Icon/>{label}</button>)}
+          <a className="action" href="/admin/contact"><Mail/>{t('Edit contact','تعديل التواصل','İletişimi düzenle')}</a>
+          <a className="action" href="/admin/website-texts"><Type/>{t('Edit website texts','تعديل نصوص الموقع','Site metinlerini düzenle')}</a>
           <a className="action" href="/admin/security"><ShieldCheck/>{security}</a>
         </div>
       </section>

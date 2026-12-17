@@ -159,7 +159,7 @@ export function AchievementsPage() {
                   <Images className="h-14 w-14 shrink-0 rounded-2xl bg-accent/10 p-3 text-accent" aria-hidden="true" />
                   <div>
                     <h2 className="text-2xl font-bold sm:text-3xl">{photoHeading.join(' ')} <span className="text-accent">{photoAccent}.</span></h2>
-                    <p className="mt-1 text-sm text-ink-soft">{L(copy.photoIntro)}</p>
+                    {L(copy.photoIntro).trim() && <p className="mt-1 text-sm text-ink-soft">{L(copy.photoIntro)}</p>}
                   </div>
                 </div>
                 {kind === 'all' && (

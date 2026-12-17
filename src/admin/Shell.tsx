@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { Flag, Languages, Code2, Award, ExternalLink, FolderKanban, House, Images, LayoutDashboard, Mail, Menu, PanelLeft, ShieldCheck, User, BookOpen, X } from 'lucide-react';
+import { Flag, Languages, Code2, Award, ExternalLink, FolderKanban, LayoutDashboard, Mail, Menu, PanelLeft, ShieldCheck, Type, User, BookOpen, X } from 'lucide-react';
 import { Brand } from '../components/Brand';
 import { Preferences } from './ui';
 import { useCopy } from './useCopy';
@@ -11,7 +11,6 @@ export function Shell({ children, title }: { children: ReactNode; title?: string
   const drawer = useRef<HTMLDialogElement>(null);
   const overview = t('Overview','نظرة عامة','Genel bakış');
   const menu = t('Navigation','التنقل','Gezinme');
-  const soon = t('Coming soon','قريبًا','Yakında');
   const profile = t('Profile','الملف الشخصي','Profil');
   const achievements=t('Achievements','الإنجازات','Başarılar');
   const projects = t('Projects','المشاريع','Projeler');
@@ -20,13 +19,7 @@ export function Shell({ children, title }: { children: ReactNode; title?: string
   const languages = t('Languages','اللغات','Diller');
   const journey = t('My Journey','رحلتي','Yolculuğum');
   const contact = t('Contact & Social Links','التواصل والروابط الاجتماعية','İletişim ve sosyal bağlantılar');
-  const planned = [
-
-    [House,t('Home content','محتوى الرئيسية','Ana sayfa')],
-    [BookOpen,t('About','من أنا','Hakkımda')],
-
-    [Images,t('Media','الوسائط','Medya')],
-  ] as const;
+  const websiteTexts = t('Website texts','نصوص الموقع','Site metinleri');
 
   function navigation(small: boolean) {
     const security = t('Security','الأمان','Güvenlik');
@@ -52,11 +45,9 @@ export function Shell({ children, title }: { children: ReactNode; title?: string
       <a href="/admin/languages" aria-current={title===languages?'page':undefined} aria-label={languages} title={languages}><Languages/>{!small && languages}</a>
       <a href="/admin/journey" aria-current={title===journey?'page':undefined} aria-label={journey} title={journey}><Flag/>{!small && journey}</a>
       <a href="/admin/contact" aria-current={title===contact?'page':undefined} aria-label={contact} title={contact}><Mail/>{!small && contact}</a>
+      <a href="/admin/website-texts" aria-current={title===websiteTexts?'page':undefined} aria-label={websiteTexts} title={websiteTexts}><Type/>{!small && websiteTexts}</a>
       <a href="/admin/security" title={security} aria-label={security}><ShieldCheck/>{!small && security}</a>
-      <div className="desk-divider">{!small && soon}</div>
-      {planned.map(([Icon,label])=><span key={label} aria-disabled="true" title={label+' · '+soon}>
-        <Icon/>{small ? <span className="sr-only">{label} · {soon}</span> : label}
-      </span>)}
+      <div className="desk-divider" aria-hidden="true" />
       <a href="/" title={visit} aria-label={visit} className="mt-auto"><ExternalLink/>{!small && visit}</a>
     </nav>;
   }

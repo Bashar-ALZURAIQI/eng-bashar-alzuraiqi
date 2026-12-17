@@ -49,7 +49,7 @@ export function ProjectsPage() {
           <h1 className="text-[clamp(2.75rem,6vw,5rem)] font-bold leading-tight tracking-tight rtl:tracking-normal">
             {heading.join(' ')}<span className="text-accent">{accent && ' ' + accent}.</span>
           </h1>
-          <p className="mt-2 max-w-2xl text-ink-soft sm:text-lg">{t('projects.subtitle')}</p>
+          {t('projects.subtitle') && <p className="mt-2 max-w-2xl text-ink-soft sm:text-lg">{t('projects.subtitle')}</p>}
         </ProjectReveal>
       </header>
       <div className="public-container">

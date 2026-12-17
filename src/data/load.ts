@@ -7,6 +7,7 @@ import type { SkillDisplay, SkillGroup, TimelineEntry } from '../content/experie
 import type { Project, ProjectCategory } from '../content/projects';
 import type { AchievementCategory, GalleryPhoto } from '../content/achievements';
 import { resolveSkillLogo } from './skillLogo';
+import { achievementTextKeys, uiTextPage } from '../content/websiteTextRegistry';
 import portrait from '@/assets/portrait.png';
 
 interface PageText { page: string; key: string; value: Localized }
@@ -54,9 +55,14 @@ export async function loadPortfolio(client: SupabaseClient, signal: AbortSignal)
     });
   }
 
+  // Website copy is optional at runtime: missing rows or a failed copy read fall back locally.
+  async function readTexts() {
+    try { return await read('page_content'); } catch { return []; }
+  }
+
   const [profiles, presentation, texts, subjects, legacyLanguages, background, groups, skills,
     projectCategories, projects, items, categories, records, images] = await Promise.all([
-    read('profile'), client.rpc('contact_presentation').abortSignal(signal), read('page_content'), read('subjects'),
+    read('profile'), client.rpc('contact_presentation').abortSignal(signal), readTexts(), read('subjects'),
     read('spoken_languages'), read('background'), read('skill_groups'), read('skills'),
     read('project_categories'), read('projects'), read('project_items'),
     read('achievement_categories'), read('achievements'), read('achievement_images'),
@@ -71,7 +77,7 @@ export async function loadPortfolio(client: SupabaseClient, signal: AbortSignal)
       })).filter(group=>group.entries.length)
     : undefined;
   const owner = profiles[0];
-  if (!owner || !texts.length) throw new Error('Missing portfolio content');
+  if (!owner) throw new Error('Missing portfolio content');
   const contactManaged=!presentation.error;
   let contactItems:PublicContact[];
   if(contactManaged)contactItems=(presentation.data??[]) as PublicContact[];
@@ -91,8 +97,11 @@ export async function loadPortfolio(client: SupabaseClient, signal: AbortSignal)
   const achievementCopy: Record<string, Localized> = {};
   for (const { page, key, value } of texts) {
     if (page === 'contactCopy') contactCopy[key] = value;
-    else if (page === 'achievementCopy') achievementCopy[key] = value;
-    else for (const language of ['en', 'ar', 'tr'] as const) ui[language][key] = value[language];
+    else if (page === 'achievementCopy') {
+      if (achievementTextKeys.has(key)) achievementCopy[key] = value;
+    } else if (uiTextPage.get(key) === page) {
+      for (const language of ['en', 'ar', 'tr'] as const) ui[language][key] = value[language];
+    }
   }
   const entries = (section: string) => background.filter(row => row.section === section);
   const journeyManaged = background.some(row=>'journey_featured' in row);

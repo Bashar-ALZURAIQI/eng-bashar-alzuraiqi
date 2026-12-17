@@ -1,7 +1,7 @@
 import { content } from '../data/content';
 import type { Localized } from './i18n';
 
-const localAchievementCopy = {
+export const localAchievementCopy = {
   heading: { en: 'My Achievements', ar: 'إنجازاتي', tr: 'Başarılarım' },
   intro: {
     en: 'Certificates, awards, research, and memorable moments from my academic and professional journey.',

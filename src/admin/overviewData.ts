@@ -1,5 +1,6 @@
 import { client } from './session';
 import type { Localized } from '../content/i18n';
+import { websiteTextDefinitions } from '../content/websiteTextRegistry';
 
 type Preview = { id: string; title: Localized; isDemo: boolean };
 
@@ -64,9 +65,13 @@ export async function overviewData(signal: AbortSignal) {
     const total=new Set(rows.map(row=>row.kind+':'+row.id)).size;
     return {channels:channels.count,socials:socials.count,public:total,private:channels.count+socials.count-total};
   }
+  async function websiteTextCount(){
+    return websiteTextDefinitions.length;
+  }
   const [projects, achievements, photos, skills, subjects, background, journey, contact] = await Promise.all([
     preview('projects'),preview('achievements'),total('achievements'),total('skills'),total('subjects'),total('background'),
     journeyCount(),contactCounts(),
   ]);
-  return {projects, achievements, photos, skills, subjects, background, journey, contact};
+  const texts = await websiteTextCount();
+  return {projects, achievements, photos, skills, subjects, background, journey, contact, texts};
 }

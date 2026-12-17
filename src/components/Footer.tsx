@@ -9,6 +9,9 @@ export function Footer() {
   const { t, L } = useLanguage();
   const entries=placementItems('footer');
   const year = new Date().getFullYear();
+  const copyright = t('footer.copyright').split('{year}').join(String(year)).split('{name}').join(profile.name);
+  const rights = t('footer.rights');
+  const built = t('footer.built');
 
   return (
     <footer className="relative border-t border-line">
@@ -36,10 +39,8 @@ export function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col items-center justify-between gap-3 border-t border-line pt-6 text-xs text-ink-dim sm:flex-row">
-          <p>
-            © {year} {profile.name}. {t('footer.rights')}
-          </p>
-          <p>{t('footer.built')}</p>
+          <p>{[copyright, rights].filter(Boolean).join(' ')}</p>
+          {built && <p>{built}</p>}
         </div>
       </div>
     </footer>

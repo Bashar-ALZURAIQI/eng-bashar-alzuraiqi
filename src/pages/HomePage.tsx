@@ -103,13 +103,14 @@ const skillKeys: Record<string, string> = {
 
 function SkillsStrip() {
   const { t, L } = useLanguage();
+  const samples = t('home.samples');
   return (
     <section className="relative scroll-mt-20 py-8 sm:py-10">
       <div className="public-container">
         <Reveal>
           <SectionBadge>{t('home.skills.badge')}</SectionBadge>
           <h2 className="mt-4 text-3xl font-bold sm:text-4xl">{t('home.skills.title')}</h2>
-          <p className="mt-3 max-w-xl text-sm text-ink-dim">{t('home.samples')}</p>
+          {samples && <p className="mt-3 max-w-xl text-sm text-ink-dim">{samples}</p>}
         </Reveal>
 
         <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -154,6 +155,7 @@ function SkillsStrip() {
 
 function JourneyHighlights() {
   const { t, L, lang } = useLanguage();
+  const samples = t('home.samples');
   const items = [
     ...education.slice(0, 1).map((e) => ({
       icon: GraduationCap,
@@ -183,7 +185,7 @@ function JourneyHighlights() {
           <h2 className="mt-4 text-3xl font-bold sm:text-4xl">{t('home.journey.title')}</h2>
         </Reveal>
 
-        <p className="mt-2 text-sm text-ink-soft">{t('home.samples')}</p>
+        {samples && <p className="mt-2 text-sm text-ink-soft">{samples}</p>}
         <div className="mt-6 grid gap-5 md:grid-cols-3">
           {items.map(({ icon: Icon, title, meta, body }, i) => (
             <Reveal key={title} delay={i * 0.07} className="rounded-2xl border border-line bg-surface-900 p-5">
@@ -282,7 +284,7 @@ export function HomePage() {
           <Reveal className="flex flex-wrap items-center justify-between gap-5 rounded-3xl border border-line bg-gradient-to-br from-accent/10 to-violet2/10 p-6 sm:p-8">
             <div className="max-w-xl">
               <h2 className="text-2xl font-bold">{t('contact.title')}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-ink-soft">{t('home.contactNote')}</p>
+              {t('home.contactNote') && <p className="mt-2 text-sm leading-relaxed text-ink-soft">{t('home.contactNote')}</p>}
             </div>
             <Link to="/contact" className="group inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-soft">
               {t('hero.cta.contact')}

@@ -38,7 +38,7 @@ export function HeroSocials({labeled=false,placement=labeled?'contact':'home'}:{
     {entries.map(item=>{
       const href=contactHref(item.kind,item.value);
       const name=item.label&&L(item.label)||item.name||item.value;
-      const title=t('hero.open').replace('{name}',name);
+      const title=t('hero.open').split('{name}').join(name);
       return <span key={item.kind+':'+item.id} className="hero-channel"
         onPointerEnter={e=>{if(e.pointerType==='mouse'&&!e.buttons&&document.hasFocus())setActive(item.kind+':'+item.id);}}
         onPointerLeave={()=>setActive(undefined)} onPointerDown={()=>setActive(undefined)} onClick={()=>setActive(undefined)}

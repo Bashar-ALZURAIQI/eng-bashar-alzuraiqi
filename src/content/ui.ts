@@ -3,7 +3,7 @@ import type { Language } from './i18n';
 
 type Dict = Record<string, string>;
 
-const localUi: Record<Language, Dict> = {
+export const localUi: Record<Language, Dict> = {
   en: {
     'nav.home': 'Home',
     'nav.about': 'About',
@@ -53,6 +53,11 @@ const localUi: Record<Language, Dict> = {
     'about.skills': 'Technical skills',
     'about.timeline': 'My Journey',
     'about.story': 'Every milestone is part of the story.',
+    'about.categories': 'Journey categories',
+    'about.all': 'All',
+    'about.featured': 'Featured',
+    'about.external': 'External link',
+    'about.native': 'Native',
     'projects.title': 'Projects',
     'projects.overview': 'Overview',
     'projects.results': 'Key Results',
@@ -126,6 +131,7 @@ const localUi: Record<Language, Dict> = {
       'Note: this form-free page connects you directly — no message is stored or simulated.',
     'footer.rights': 'All rights reserved.',
     'footer.built': 'Designed & built with care.',
+    'footer.copyright': '© {year} {name}.',
     'theme.dark': 'Dark',
     'theme.light': 'Light',
     'theme.midnight': 'Midnight',
@@ -188,6 +194,11 @@ const localUi: Record<Language, Dict> = {
     'about.skills': 'المهارات التقنية',
     'about.timeline': 'رحلتي',
     'about.story': 'كل محطة جزء من الحكاية.',
+    'about.categories': 'فئات الرحلة',
+    'about.all': 'الكل',
+    'about.featured': 'مميزة',
+    'about.external': 'رابط خارجي',
+    'about.native': 'اللغة الأم',
     'projects.title': 'المشاريع',
     'projects.overview': 'نظرة عامة',
     'projects.results': 'النتائج الرئيسية',
@@ -260,6 +271,7 @@ const localUi: Record<Language, Dict> = {
     'contact.note': 'ملاحظة: هذه الصفحة تصل بك مباشرة — لا يتم تخزين رسائل أو محاكاتها.',
     'footer.rights': 'جميع الحقوق محفوظة.',
     'footer.built': 'صُمم وبني بعناية.',
+    'footer.copyright': '© {year} {name}.',
     'theme.dark': 'داكن',
     'theme.light': 'فاتح',
     'theme.midnight': 'منتصف الليل',
@@ -322,6 +334,11 @@ const localUi: Record<Language, Dict> = {
     'about.skills': 'Teknik beceriler',
     'about.timeline': 'Yolculuğum',
     'about.story': 'Her dönüm noktası hikâyenin bir parçası.',
+    'about.categories': 'Yolculuk kategorileri',
+    'about.all': 'Tümü',
+    'about.featured': 'Öne çıkan',
+    'about.external': 'Harici bağlantı',
+    'about.native': 'Ana dil',
     'projects.title': 'Projeler',
     'projects.overview': 'Genel Bakış',
     'projects.results': 'Temel Sonuçlar',
@@ -395,6 +412,7 @@ const localUi: Record<Language, Dict> = {
       'Not: Bu form içermeyen sayfa sizi doğrudan bağlar — hiçbir mesaj saklanmaz veya simüle edilmez.',
     'footer.rights': 'Tüm hakları saklıdır.',
     'footer.built': 'Özenle tasarlandı ve geliştirildi.',
+    'footer.copyright': '© {year} {name}.',
     'theme.dark': 'Koyu',
     'theme.light': 'Açık',
     'theme.midnight': 'Gece Yarısı',
