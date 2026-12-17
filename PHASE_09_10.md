@@ -62,7 +62,7 @@ Storage policy evaluation requires the live owner session for writes across all 
 
 ## Roadmap decision
 
-The original Phase 10 Direct Editing plan is cancelled. The replacement Phase 10 is **Website Content & Text Management**, an administration module for currently fixed headings, introductions, subtitles, button labels, footer phrases and copyright text. It will reuse existing content management wherever appropriate. This is a roadmap decision only.
+The original Phase 10 Direct Editing plan is cancelled. The replacement Phase 10 is **Website Content & Text Management**, an administration module for currently fixed headings, introductions, subtitles, button labels, footer phrases and copyright text. It will reuse existing content management wherever appropriate. The replacement is implemented and verified locally in [PHASE_10.md](PHASE_10.md); Direct Editing remains cancelled and hosted migration 018 still requires separate explicit owner authorization. This is a roadmap decision only.
 
 ### Browser, accessibility and performance evidence
 
