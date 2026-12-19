@@ -100,7 +100,8 @@ export function Gallery(){
             <div className="flex-1 basis-44 break-words">
               <strong>{row.title[lang]}</strong>
               <p>{[cat?.label[lang],row.issueDate?.[lang]||row.year,photos+' '+frames(row).length].filter(Boolean).join(' · ')}</p>
-              <small className="text-accent">{[visible?t('Visible','ظاهر','Görünür'):t('Hidden','مخفي','Gizli'),row.isDemo&&t('Demo','تجريبي','Demo'),order+' '+row.position].filter(Boolean).join(' · ')}</small>
+              <small className="text-accent">{[row.visible?t('Visible','ظاهر','Görünür'):t('Hidden','مخفي','Gizli'),
+                  !cat?.visible&&t('Category hidden','التصنيف مخفي','Kategori gizli'),row.isDemo&&t('Demo','تجريبي','Demo'),order+' '+row.position].filter(Boolean).join(' · ')}</small>
             </div>
             <a className="action" href={galleryRoot+'/'+encodeURIComponent(row.id)+'/edit'}>{t('Edit','تعديل','Düzenle')}</a>
             <button className="action" aria-haspopup="dialog" onClick={()=>setPreview(row)}>{t('Preview','معاينة','Önizle')}</button>

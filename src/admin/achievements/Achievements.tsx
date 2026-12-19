@@ -95,7 +95,8 @@ function Records() {
               {r.image&&<img className="rounded-lg w-20 h-16 object-contain" src={r.image} alt=""/>}
               <div><strong>{r.title[lang]}</strong><p className="line-clamp-2 text-sm">{r.issuer[lang]}</p>
                 <small className="text-accent">{[r.documents.length>0&&t('Private PDF','ملف خاص','Özel PDF'),(r.fileUrl||r.url||r.credentialUrl)&&t('Document','مستند','Belge'),r.verifyUrl&&t('Verification link','رابط التحقق','Doğrulama bağlantısı'),r.isDemo&&t('Demo','تجريبي','Demo'),
-                  (!r.visible||!cat?.visible)&&t('Hidden','مخفي','Gizli')].filter(Boolean).join(' · ')}</small>
+                  r.visible?t('Visible','ظاهر','Görünür'):t('Hidden','مخفي','Gizli'),
+                  !cat?.visible&&t('Category hidden','التصنيف مخفي','Kategori gizli')].filter(Boolean).join(' · ')}</small>
               </div>
             </div></td>
             <td><span className="project-category">{cat?.label[lang]}</span></td><td>{r.year}</td><td>#{r.position}</td>

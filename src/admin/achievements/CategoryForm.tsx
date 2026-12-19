@@ -1,3 +1,4 @@
+import { Visibility } from '../Visibility';
 import { useEffect, useState, type FormEvent } from 'react';
 import { languages } from '../../content/i18n';
 import { FieldLabel } from '../../forms/FieldLabel';
@@ -100,7 +101,7 @@ export function CategoryForm({groups,close,original}:{original?:Group;groups:Gro
             value={draft[key]?.[tab]??''} onChange={e=>{v.setLive({});setDraft({...draft,[key]:{...blank(),...draft[key],[tab]:e.target.value}});}}/>{v.note(field)}
         </label>;
       })}
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-2">
         <label><FieldLabel>{t('Unique slug','المعرّف النصي الفريد','Benzersiz kısa ad')}</FieldLabel>
           <input name="slug" readOnly={!!original} dir="ltr" required placeholder="demo-094" {...v.props('slug')} value={draft.slug}
             onChange={e=>{v.setLive({});setDraft({...draft,slug:e.target.value});}}/>{v.note('slug')}
@@ -109,6 +110,7 @@ export function CategoryForm({groups,close,original}:{original?:Group;groups:Gro
           <input name="position" type="number" required min="0" {...v.props('position')} value={Number.isNaN(draft.position)?'':draft.position}
             onChange={e=>setDraft({...draft,position:e.target.valueAsNumber})}/>{v.note('position')}
         </label>
+        <Visibility value={draft.visible} onChange={visible=>setDraft({...draft,visible})}/>
         <label><FieldLabel optional>{t('Icon','الأيقونة','Simge')}</FieldLabel>
           <select name="icon" value={draft.icon??''} onChange={e=>setDraft({...draft,icon:(e.target.value||null) as Entry['icon']})}>
             <option value="">—</option>

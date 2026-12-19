@@ -69,6 +69,12 @@ export async function write(prior:Row|null,row:Row|null,pictures:Slide[]=[],pdf?
   const api=client;
   const discard:(()=>Promise<unknown>)[]=[];
   let sent=false;
+  async function changeVisibility(id:string,from:boolean,to:boolean){
+    const {data,error}=await api.from('achievements').update({visible:to})
+      .eq('id',id).eq('gallery',false).eq('visible',from).select('visible').maybeSingle();
+    if(error)throw error;
+    if(data?.visible!==to)throw Object.assign(new Error('Stale achievement visibility'),{code:'40001'});
+  }
   try{
     const draft=row&&{...row,documents:[...row.documents],achievement_images:[] as Picture[]};
     if(draft){
@@ -98,14 +104,22 @@ export async function write(prior:Row|null,row:Row|null,pictures:Slide[]=[],pdf?
       if(!draft.allowDownload)draft.fileUrl=null;
       draft.allowDownload=!!draft.fileUrl;
     }
+    // The edit RPC checks the prior snapshot, but does not update visibility.
+    // Hide before saving any edits and reveal only after the content save succeeds.
+    let snapshot=prior;
+    if(prior?.visible&&draft&&!draft.visible){
+      await changeVisibility(prior.id,true,false);
+      snapshot={...prior,visible:false};
+    }
     sent=true;
-    const {data,error,status}=await api.rpc('write_achievement',{prior,draft});
+    const {data,error,status}=await api.rpc('write_achievement',{prior:snapshot,draft});
     if(error){
       // Only discard unique files after an explicit PostgreSQL rejection.
       if(status>=400&&status<500&&/^(22|23|40|42|P0)/.test(error.code))sent=false;
       throw error;
     }
     if(data!==(prior??row)?.id)throw Error();
+    if(prior&&!prior.visible&&draft?.visible)await changeVisibility(prior.id,false,true);
     if(!draft){
       const check=await api.from('achievements').select('id').eq('id',data);
       if(check.error||check.data.length||(await api.rpc('owner_session')).data!=='owner')throw Error();

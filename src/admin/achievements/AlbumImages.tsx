@@ -1,3 +1,4 @@
+import { Visibility } from '../Visibility';
 import { Order } from '../projects/Details';
 import { useEffect, useRef, useState } from 'react';
 import type { Language } from '../../content/i18n';
@@ -84,11 +85,17 @@ export function AlbumImages({photos,change,tab,v,checking,invalid,reject}:Props)
       </button>
       <div className="project-tools sm:col-span-2">
         {i===0?<strong className="text-accent">{t('Cover','الغلاف','Kapak')}</strong>:
-          <button className="action" type="button" onClick={()=>change([photo,...photos.filter(p=>p!==photo)])}>{t('Set cover','تعيين غلاف','Kapak yap')}</button>}
+          <button className="action" type="button" disabled={!photo.visible} onClick={()=>change([photo,...photos.filter(p=>p!==photo)])}>{t('Set cover','تعيين غلاف','Kapak yap')}</button>}
+        {i>0&&<Visibility name={'image'+i+'Visibility'} value={photo.visible}
+          onChange={visible=>change(photos.map((p,j)=>i===j?{...p,visible}:p))}/>}
         <Order index={i} count={photos.length} move={to=>{
           const next=[...photos];
           next.splice(i,1);
           if(to>=0)next.splice(to,0,photo);
+          if(next[0]&&!next[0].visible){
+            alert(t('Show the image before making it the cover.','أظهر الصورة قبل جعلها غلافًا.','Kapak yapmadan önce görseli görünür yapın.'));
+            return;
+          }
           change(next);
         }}/>
       </div>

@@ -67,7 +67,7 @@ export function Categories(){
             <Icon className="text-accent" aria-hidden/>
             <div className="flex-1 basis-52 break-words">
               <strong>{c.label[lang]}</strong>
-              {!c.visible&&<small> · {t('Hidden','مخفي','Gizli')}</small>}
+              <small> · {c.visible?t('Visible','ظاهر','Görünür'):t('Hidden','مخفي','Gizli')}</small>
               <p className="text-sm break-all"><bdi>{c.slug}</bdi> · ID <bdi>{c.id}</bdi></p>
             </div>
             <div className="grid text-sm sm:basis-48">

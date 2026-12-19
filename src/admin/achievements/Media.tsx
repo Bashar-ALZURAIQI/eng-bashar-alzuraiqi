@@ -1,3 +1,4 @@
+import { Visibility } from '../Visibility';
 import { useEffect, useRef, useState } from 'react';
 import type { Language } from '../../content/i18n';
 import { FieldLabel } from '../../forms/FieldLabel';
@@ -83,6 +84,7 @@ export function Media({row,setRow,pictures,setPictures,pdf,setPdf,invalid,setInv
             <input name={'caption'+i} lang={tab} dir={tab==='ar'?'rtl':'ltr'} {...v.props(key)} required={required} value={p.caption?.[tab]??''}
               onChange={e=>setPictures(pictures.map((pic,j)=>j===i?{...pic,caption:{...blank(),...pic.caption,[tab]:e.target.value}}:pic))}/>{v.note(key)}
           </label>
+          <Visibility name={'image'+i+'Visibility'} value={p.visible} onChange={visible=>setPictures(pictures.map((pic,j)=>i===j?{...pic,visible}:pic))}/>
           <Order index={i} count={pictures.length} move={to=>{
             const next=[...pictures];
             next.splice(i,1);

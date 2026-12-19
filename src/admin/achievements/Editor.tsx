@@ -1,3 +1,4 @@
+import { Visibility } from '../Visibility';
 import { FieldLabel } from '../../forms/FieldLabel';
 import { useValidation } from '../../forms/validation';
 import { blank, managed, revoke, validate, write, type Slide } from './save';
@@ -47,8 +48,11 @@ export function Editor({data,original}:{data:Catalog;original?:Row}) {
     event.preventDefault();
     setError('');
     if(busy||checking||saved||!v.check(event.currentTarget,setTab))return;
-    const message=t('Save? Images and public fields will be accessible to everyone.',
-      'حفظ؟ الصور والحقول العامة متاحة للجميع.','Kaydedilsin mi? Görseller ve genel alanlar herkese açık olacak.');
+    const message=row.visible
+      ?t('Save as visible? Public images and eligible fields can be viewed by anyone.',
+        'حفظ كإنجاز ظاهر؟ يمكن للجميع عرض الصور العامة والحقول المؤهلة.','Görünür olarak kaydedilsin mi? Herkese açık görselleri ve uygun alanları herkes görebilir.')
+      :t('Save as hidden? Public image and file links remain accessible.',
+        'حفظ كإنجاز مخفي؟ تظل روابط الصور والملفات العامة متاحة.','Gizli olarak kaydedilsin mi? Herkese açık görsel ve dosya bağlantıları erişilebilir kalır.');
     if(!confirm(message+(pdf&&row.allowDownload?t(' Publish this PDF too?',' نشر ملف PDF أيضًا؟',' PDF de yayımlansın mı?'):'')
       +(removing?t(' Permanently delete the unshared public PDF?',' حذف الملف العام غير المشترك نهائيًا؟',' Paylaşılmayan PDF kalıcı olarak silinsin mi?'):'')))return;
     setBusy(true);
@@ -84,11 +88,12 @@ export function Editor({data,original}:{data:Catalog;original?:Row}) {
   // Empty visible categories remain assignable, even when absent from public filters.
   const selectable=data.categories.filter(c=>c.visible||c.id===original?.kind);
   const locale={lang:tab,dir:tab==='ar'?'rtl':'ltr'};
+  const visibility=(visible:boolean)=>visible?t('Visible','ظاهر','Görünür'):t('Hidden','مخفي','Gizli');
   if(saved)return <section className="desk-box grid gap-4">
-    <p role="status">{t('Achievement saved','تم حفظ الإنجاز','Başarı kaydedildi')}</p>
+    <p role="status">{t('Achievement saved','تم حفظ الإنجاز','Başarı kaydedildi')} · {visibility(row.visible)}</p>
     {error&&<p role="alert">{error}</p>}
     {!busy&&<a className="action" href={root}>{t('Achievements','الإنجازات','Başarılar')}</a>}
-    {row.visible&&<a className="action" href={'/achievements?achievement='+encodeURIComponent(row.id)} target="_blank" rel="noopener noreferrer">{t('View','عرض','Görüntüle')}</a>}
+    {row.visible&&data.categories.some(c=>c.id===row.kind&&c.visible)&&<a className="action" href={'/achievements?achievement='+encodeURIComponent(row.id)} target="_blank" rel="noopener noreferrer">{t('View','عرض','Görüntüle')}</a>}
   </section>;
   return <form noValidate className="project-form" onSubmit={submit}>
     <div className="project-tools">
@@ -119,6 +124,7 @@ export function Editor({data,original}:{data:Catalog;original?:Row}) {
           </label>
           <label><FieldLabel>{t('Year','السنة','Yıl')}</FieldLabel><input {...v.props('year')} name="year" required pattern="[0-9]{4}" value={row.year} onChange={e=>setRow({...row,year:e.target.value})}/>{v.note('year')}</label>
           <label><FieldLabel>{t('Display order','ترتيب العرض','Sıralama')}</FieldLabel><input {...v.props('position')} name="position" type="number" required min="0" max="2147483647" value={Number.isNaN(row.position)?'':row.position} onChange={e=>setRow({...row,position:e.target.valueAsNumber})}/>{v.note('position')}</label>
+          <Visibility value={row.visible} onChange={visible=>setRow({...row,visible})}/>
         </div>
 
         <label><input type="checkbox" checked={row.isDemo} onChange={e=>setRow({...row,isDemo:e.target.checked})}/>{t('Demo','تجريبي','Demo')}</label>
