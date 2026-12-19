@@ -126,6 +126,7 @@ export function ContactWorkspace() {
      </div></div>
      <div className="capability-meta">
        <span className="capability-status" data-visible={isPublic(item)}>{isPublic(item)?t('Public','عام','Herkese açık'):t('Private','خاص','Özel')}</span>
+       <span>{item.row.visible?t('Visible','ظاهر','Görünür'):t('Hidden','مخفي','Gizli')}</span>
        <span>{t('Order','الترتيب','Sıra')} {item.row.position}</span>
        <span>{ready(item)?t('Ready for public display','جاهز للعرض','Yayıma hazır'):t('Incomplete','غير مكتمل','Eksik')}</span>
        {'draft' in item.row&&item.row.draft&&<span>{t('Draft','مسودة','Taslak')}</span>}
@@ -155,7 +156,9 @@ export function ContactWorkspace() {
        {tab==='content'&&<div className="contact-copy-grid">{fields.map(([key,en,ar,tr])=>{
          const row=copy.find(c=>c.key===key);
          return <button key={key} className="action" onClick={()=>setEditor({type:'copy',field:key,item:row?{type:'copy',row}:undefined})}>
-           <strong>{t(en,ar,tr)}</strong><span>{row?.visible&&copyReady(row.value,true)?t('Public','عام','Herkese açık'):t('Not public','غير منشور','Herkese açık değil')}</span>
+           <strong>{t(en,ar,tr)}</strong>
+           {row&&<span>{row.visible?t('Visible','ظاهر','Görünür'):t('Hidden','مخفي','Gizli')}</span>}
+           <span>{row?.visible&&copyReady(row.value,true)?t('Public','عام','Herkese açık'):t('Not public','غير منشور','Herkese açık değil')}</span>
          </button>;
        })}</div>}
        <div className="capability-toolbar"><div className="capability-filters">

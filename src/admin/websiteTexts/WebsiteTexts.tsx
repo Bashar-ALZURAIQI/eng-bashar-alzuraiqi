@@ -1,3 +1,4 @@
+import { Visibility } from '../Visibility';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { CheckCircle2, Edit3, Languages, RotateCcw, Save, Search, Type, X } from 'lucide-react';
 import { languages, languageMeta, type Language, type Localized } from '../../content/i18n';
@@ -285,7 +286,8 @@ function Editor({ def, defaultValue, original, position, cancel, done }: {
   const lock = useRef(false);
   const resetDialog = useRef<HTMLDialogElement>(null);
   const initial = original ? original.value : defaultValue;
-  const dirty = !sameCopy(draft, initial);
+  const [visible, setVisible] = useState(original?.visible ?? true);
+  const dirty = !sameCopy(draft, initial) || visible !== (original?.visible ?? true);
   const trimmed: Localized = { en: draft.en.trim(), ar: draft.ar.trim(), tr: draft.tr.trim() };
   const label = defaultValue[lang] || defaultValue.en || def.key;
 
@@ -321,20 +323,21 @@ function Editor({ def, defaultValue, original, position, cancel, done }: {
     setError('');
     try {
       if (!client || await access() !== 'owner') throw new Error('AUTH');
+      const nextVisible = mode === 'reset' ? original?.visible ?? true : visible;
       const result = original
-        ? await client.from('page_content').update({ value })
+        ? await client.from('page_content').update({ value, visible: nextVisible })
           .eq('page', original.page).eq('key', original.key)
           .eq('visible', original.visible).eq('position', original.position)
           .eq('value', JSON.stringify(original.value))
           .select('page,key,value,position,visible').maybeSingle()
         : await client.from('page_content').insert({
-          page: def.page, key: def.key, value, position, visible: true,
+          page: def.page, key: def.key, value, position, visible: nextVisible,
         }).select('page,key,value,position,visible').maybeSingle();
       if (result.error) {
         if (result.error.code === '23505') throw new Error('STALE');
         throw new Error('SAVE');
       }
-      if (!result.data) throw new Error('STALE');
+      if (result.data?.visible !== nextVisible) throw new Error('STALE');
       done(mode === 'reset'
         ? t('Text reset to the default value.', 'تمت إعادة النص إلى القيمة الافتراضية.', 'Metin varsayılan değere sıfırlandı.')
         : t('Changes saved.', 'تم حفظ التغييرات.', 'Değişiklikler kaydedildi.'));
@@ -391,12 +394,15 @@ function Editor({ def, defaultValue, original, position, cancel, done }: {
         </div>
         <span className="website-status" data-status={statusOf(def, original)}>{statusOf(def, original) === 'published'
           ? t('Published', 'منشور', 'Yayında')
+          : original?.visible === false ? t('Hidden', 'مخفي', 'Gizli')
           : original ? t('Saved value', 'قيمة محفوظة', 'Kayıtlı değer') : t('Default fallback', 'القيمة الافتراضية', 'Varsayılan değer')}</span>
       </div>
 
       <div className="website-editor-grid">
         <fieldset disabled={busy} className="website-fields">
           <legend>{t('Text in three languages', 'النص باللغات الثلاث', 'Üç dilde metin')}</legend>
+          <Visibility value={visible} onChange={setVisible}/>
+          {!visible && <p>{t('Hidden overrides use the built-in default.', 'عند إخفاء النص المخصص يظهر النص الافتراضي.', 'Gizlenen metnin yerine varsayılan metin kullanılır.')}</p>}
           <div className="capability-tabs website-language-tabs" role="group" aria-label={t('Translation language', 'لغة الترجمة', 'Çeviri dili')}>
             {languages.map(language => <button key={language} type="button" className="action" aria-pressed={tab === language}
               onClick={() => setTab(language)}>
@@ -419,7 +425,7 @@ function Editor({ def, defaultValue, original, position, cancel, done }: {
 
         <aside className="website-reference" aria-label={t('Reference and preview', 'المرجع والمعاينة', 'Referans ve önizleme')}>
           <div className="website-reference-card">
-            <h3>{t('Effective saved value', 'القيمة المحفوظة الفعلية', 'Etkin kayıtlı değer')}</h3>
+            <h3>{t('Saved value', 'القيمة المحفوظة', 'Kayıtlı değer')}</h3>
             <p className="website-location">{original
               ? t('Stored in the database and published when eligible.', 'محفوظة في قاعدة البيانات وتُنشر عند استيفاء الشروط.', 'Veritabanında saklanır ve uygun olduğunda yayınlanır.')
               : t('No saved row yet; the public site uses the built-in default.', 'لا يوجد صف محفوظ بعد؛ يستخدم الموقع العام القيمة الافتراضية المضمنة.', 'Henüz kayıtlı satır yok; genel site yerleşik varsayılanı kullanır.')}</p>
