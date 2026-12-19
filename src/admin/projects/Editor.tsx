@@ -1,3 +1,4 @@
+import { Visibility } from '../Visibility';
 import { FieldLabel } from '../../forms/FieldLabel';
 import { useValidation } from '../../forms/validation';
 import { initialSlug, validate, write } from './save';
@@ -42,9 +43,12 @@ export function Editor({data,original}:{data:Catalog;original?:Row}) {
     setError('');
     if(busy||checking||saved||!v.check(event.currentTarget,setTab))return;
     const form=event.currentTarget;
-    if(!confirm(t('Save this project? Visible content, links and uploaded images will be public.',
+    if(!confirm(row.visible?t('Save this project? Visible content, links and uploaded images will be public.',
       'حفظ المشروع؟ سيُنشر المحتوى الظاهر والروابط والصور المرفوعة للعامة.',
-      'Proje kaydedilsin mi? Görünür içerik, bağlantılar ve yüklenen görseller herkese açık olacak.')))return;
+      'Proje kaydedilsin mi? Görünür içerik, bağlantılar ve yüklenen görseller herkese açık olacak.')
+      :t('Save as hidden? Uploaded images remain public by URL.',
+        'حفظ المشروع كمخفي؟ تظل الصور المرفوعة متاحة عبر روابطها العامة.',
+        'Gizli olarak kaydedilsin mi? Yüklenen görseller bağlantıyla herkese açık kalır.')))return;
     setBusy(true);
     try{
       await write(original??null,row,files);
@@ -78,7 +82,7 @@ export function Editor({data,original}:{data:Catalog;original?:Row}) {
   };
   const locale={lang:tab,dir:tab==='ar'?'rtl':'ltr'};
   if(saved)return <section className="desk-box grid gap-4">
-    <p role="status">{t('Project saved','تم حفظ المشروع','Proje kaydedildi')}</p>
+    <p role="status">{t('Project saved','تم حفظ المشروع','Proje kaydedildi')} · {row.visible?t('Visible','ظاهر','Görünür'):t('Hidden','مخفي','Gizli')}</p>
     <a className="action" href={root}>{t('Projects','المشاريع','Projeler')}</a>
     <a className="action" href={root+'/'+encodeURIComponent(row.id)+'/edit'}>{t('Edit','تعديل','Düzenle')}</a>
   </section>;
@@ -113,6 +117,7 @@ export function Editor({data,original}:{data:Catalog;original?:Row}) {
           </label>
           <label><FieldLabel>{t('Year','السنة','Yıl')}</FieldLabel><input {...v.props('year')} name="year" required pattern="[0-9]{4}" value={row.year} onChange={e=>setRow({...row,year:e.target.value})}/>{v.note('year')}</label>
           <label><FieldLabel>{t('Display order','ترتيب العرض','Sıralama')}</FieldLabel><input {...v.props('position')} name="position" type="number" required min="0" max="2147483647" value={Number.isNaN(row.position)?'':row.position} onChange={e=>setRow({...row,position:e.target.valueAsNumber})}/>{v.note('position')}</label>
+          <Visibility value={row.visible} onChange={visible=>setRow({...row,visible})}/>
         </div>
         {original&&row.slug!==original.slug&&<p role="alert">{t('The public URL will change.','سيتغيّر الرابط العام.','Herkese açık adres değişecek.')}</p>}
         <div className="project-tools">

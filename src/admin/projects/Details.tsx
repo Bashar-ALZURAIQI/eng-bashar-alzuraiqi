@@ -1,3 +1,4 @@
+import { Visibility } from '../Visibility';
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react';
 import type { Language } from '../../content/i18n';
 import type { Validation } from '../../forms/validation';
@@ -55,6 +56,7 @@ export function Details({row,change,tab,v}:{v:Validation;row:Row;change:(r:Row)=
                 {label:{...item.label,[tab]:e.target.value}}:{technology:e.target.value})}/>
             {v.note(field)}</label>
             {kind==='publicDocs'&&<label><FieldLabel>{t('Approved public document URL','رابط وثيقة عامة معتمدة','Onaylı herkese açık belge bağlantısı')}</FieldLabel><input required {...v.props(id+'Url')} aria-label={'URL '+(i+1)} type="url" dir="ltr" placeholder="https://example.org/document" value={item.link??''} onChange={e=>patch({link:e.target.value})}/>{v.note(id+'Url')}</label>}
+            <Visibility name={id+'Visibility'} value={item.visible} onChange={visible=>patch({visible})}/>
             <Order index={i} count={items.length} move={to=>{
               const next=items.slice();next.splice(i,1);
               if(to>=0)next.splice(to,0,item);

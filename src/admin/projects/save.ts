@@ -67,14 +67,29 @@ export async function write(prior:Row|null,draft:Row|null,files=new Map<string,F
         }
       }
     }
+    // The edit RPC verifies the full snapshot but leaves visibility unchanged.
+    // Hide first so edits never go public before approval. Reveal only after success.
+    const api=client;
+    async function visibility(id:string,from:boolean){
+      const {data,error}=await api.from('projects').update({visible:!from})
+        .eq('id',id).eq('visible',from).select('visible').maybeSingle();
+      if(error)throw error;
+      if(data?.visible!==!from)throw Object.assign(Error('Stale project visibility'),{code:'40001'});
+    }
+    let snapshot=prior;
+    if(prior?.visible&&next&&!next.visible){
+      await visibility(prior.id,true);
+      snapshot={...prior,visible:false};
+    }
     sent=true;
-    const {data,error,status}=await client.rpc('write_project',{prior,draft:next});
+    const {data,error,status}=await client.rpc('write_project',{prior:snapshot,draft:next});
     if(error){
       // Explicit database rejections roll back every reference in this transaction.
       if(status>=400&&status<500&&error.code)sent=false;
       throw error;
     }
     if(data!==(prior??draft)?.id)throw Error();
+    if(prior&&!prior.visible&&next?.visible)await visibility(prior.id,false);
   } catch(error){
     // UUID paths belong only to this submission. Retain on uncertain commit status.
     if(!sent)await Promise.allSettled(uploads.map(upload=>upload.discard()));

@@ -1,3 +1,4 @@
+import { Visibility } from '../Visibility';
 import { FieldLabel } from '../../forms/FieldLabel';
 import { positionIssue, useValidation, type Issues } from '../../forms/validation';
 import { useState, type FormEvent } from 'react';
@@ -29,12 +30,12 @@ export function Categories({data,refresh}:{data:Catalog;refresh:()=>void}){
     if(!v.check(event.currentTarget))return;
     const table=client.from('project_categories');
     const old=data.categories.find(c=>c.id===draft.id);
-    const query=old?table.update({label:draft.label,position:draft.position}).eq('id',old.id).eq('position',old.position)
+    const query=old?table.update({label:draft.label,position:draft.position,visible:draft.visible}).eq('visible',old.visible).eq('id',old.id).eq('position',old.position)
       .eq('label->>en',old.label.en).eq('label->>ar',old.label.ar).eq('label->>tr',old.label.tr):table.insert(draft);
     setBusy(true);
-    const result=await query.select('id').single();
+    const result=await query.select('id,visible').single();
     setBusy(false);
-    if(result.data?.id!==draft.id){setError(true);return;}
+    if(result.data?.id!==draft.id||result.data.visible!==draft.visible){setError(true);return;}
     refresh();
   }
   async function erase(c:Category){
@@ -51,7 +52,7 @@ export function Categories({data,refresh}:{data:Catalog;refresh:()=>void}){
     </button>
     {open&&<div className="grid gap-3 mt-4">
       {data.categories.map(c=><div className="project-tools" key={c.id}>
-        <span className="flex-1">#{c.position} · {c.label[lang]} {used(c.id)&&t('(in use)','(مستخدم)','(kullanımda)')}</span>
+        <span className="flex-1">#{c.position} · {c.label[lang]} · {c.visible?t('Visible','ظاهر','Görünür'):t('Hidden','مخفي','Gizli')} {used(c.id)&&t('(in use)','(مستخدم)','(kullanımda)')}</span>
         <button disabled={busy} className="action" onClick={()=>{v.reset();setDraft(c);setError(false);}}>{edit}</button>
         <button disabled={busy||used(c.id)} className="action" onClick={()=>erase(c)}>{remove}</button>
       </div>)}
@@ -65,6 +66,7 @@ export function Categories({data,refresh}:{data:Catalog;refresh:()=>void}){
         <label><FieldLabel>{t('Display order','ترتيب العرض','Sıralama')}</FieldLabel>
           <input {...v.props('position')} name="position" type="number" min="0" required value={Number.isNaN(draft.position)?'':draft.position} onChange={e=>setDraft({...draft,position:e.target.valueAsNumber})}/>{v.note('position')}
         </label>
+        <Visibility value={draft.visible} onChange={visible=>setDraft({...draft,visible})}/>
         <button className="action visit" disabled={busy}>{t('Save category','حفظ التصنيف','Kategoriyi kaydet')}</button>
         <button type="button" disabled={busy} className="action" onClick={()=>{v.reset();setDraft(undefined);setError(false);}}>{t('Cancel','إلغاء','İptal')}</button>
       </form>}

@@ -81,7 +81,8 @@ export function Projects() {
               <img className="rounded-lg w-20 h-16 object-cover" src={r.image} alt=""/>
               <div><strong>{r.title[lang]}</strong><p className="line-clamp-2 text-sm">{r.summary[lang]}</p>
                 <small className="text-accent" data-featured={r.featured}>{[r.featured&&t('★ Featured','★ مميز','★ Öne çıkan'),r.isDemo&&t('Demo','تجريبي','Demo'),
-                  (!r.visible||!cat?.visible)&&t('Hidden','مخفي','Gizli')].filter(Boolean).join(' · ')}</small>
+                  r.visible?t('Visible','ظاهر','Görünür'):t('Hidden','مخفي','Gizli'),
+                  !cat?.visible&&t('Category hidden','التصنيف مخفي','Kategori gizli')].filter(Boolean).join(' · ')}</small>
               </div>
             </div></td>
             <td><span className="project-category">{cat?.label[lang]}</span></td><td>{r.year}</td><td>#{r.position}</td>

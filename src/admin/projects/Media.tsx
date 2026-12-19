@@ -1,3 +1,4 @@
+import { Visibility } from '../Visibility';
 import type { Validation } from '../../forms/validation';
 import { FieldLabel } from '../../forms/FieldLabel';
 import { useEffect, useRef } from 'react';
@@ -48,6 +49,7 @@ export function Media({row,change,files,checking,v,invalid,setInvalid}:{invalid?
       <Picker v={v} id="add" invalid={invalid==='add'} title={gallery+' +'} multiple onFiles={f=>select(f,'add')}/>
       {shots.map((s,i)=><div key={i} className="grid gap-2" data-shot>
         <Picker v={v} id={String(i)} invalid={invalid===String(i)} title={gallery+' '+(i+1)} src={s.link} onFiles={f=>select(f,i)}/>
+        <Visibility name={'image'+i+'Visibility'} value={s.visible} onChange={visible=>update(shots.map((item,j)=>i===j?{...item,visible}:item))}/>
         <Order index={i} count={shots.length} move={to=>{
           const next=shots.slice();next.splice(i,1);if(to>=0)next.splice(to,0,s);update(next);
         }}/>
