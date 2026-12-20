@@ -1,3 +1,4 @@
+import { projectImages } from './project-images';
 import { readFileSync } from 'node:fs';
 import { seoHandler } from './seo-server';
 import { origin } from './src/seo/metadata';
@@ -7,8 +8,20 @@ import { fileURLToPath, URL } from 'node:url';
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [react(), {
+  plugins: [react(), projectImages(), {
     name: 'portfolio-seo',
+    transformIndexHtml: {
+      order: 'post',
+      handler(_,context) {
+        // Fetch public UI code while the content request is in flight, without executing it early.
+        const chunks=Object.values(context.bundle??{});
+        const entry=chunks.find(chunk=>chunk.type==='chunk' && chunk.facadeModuleId?.endsWith('/src/mount.tsx'));
+        if(!entry || entry.type!=='chunk')return [];
+        return [entry.fileName,...entry.imports].filter(file=>file.startsWith('assets/')).map(file=>({
+          tag:'link',attrs:{rel:'modulepreload',href:'/'+file,crossorigin:true},
+        }));
+      },
+    },
     configResolved(config) {
       origin(config.env.VITE_SITE_URL);
     },

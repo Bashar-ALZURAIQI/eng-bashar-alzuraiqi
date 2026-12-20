@@ -1,3 +1,4 @@
+import { coverProps } from '../data/projectImages';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { Project } from '@/content/projects';
@@ -12,7 +13,7 @@ export function ProjectGrid({ items }: { items: Project[] }) {
         <ProjectReveal key={project.id} delay={(i % 3) * 0.12} className="min-w-0">
           <Link to={`/projects/${project.id}`} className="project-tile project-glass group flex h-full flex-col overflow-hidden rounded-3xl">
             <div className="relative aspect-[5/2] overflow-hidden">
-              <img src={project.image} alt="" loading="lazy"
+              <img src={project.image} {...coverProps(project.image, false)} alt="" loading="lazy"
                 className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105" />
               <div className="absolute inset-0 bg-gradient-to-t from-surface-900 via-transparent" />
             </div>

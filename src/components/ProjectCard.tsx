@@ -1,3 +1,4 @@
+import { coverProps } from '../data/projectImages';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from 'framer-motion';
@@ -56,7 +57,7 @@ export function ProjectCard({ project, index = 0, variant = 'default' }: {
         >
           <div className={`relative ${home ? 'aspect-video' : 'aspect-[16/10]'} overflow-hidden ${spotlight ? 'md:aspect-auto md:min-h-72' : ''}`}>
             <img
-              src={project.image}
+              src={project.image} {...coverProps(project.image, spotlight)}
               alt=""
               loading="lazy"
               className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 motion-safe:group-hover:scale-105"

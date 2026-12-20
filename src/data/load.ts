@@ -1,3 +1,4 @@
+import { discoverCover } from './projectImages';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { JourneyCategory, JourneyLink } from '../content/journey';
 import { legacyContacts, type PublicContact } from '../content/contact';
@@ -8,7 +9,7 @@ import type { Project, ProjectCategory } from '../content/projects';
 import type { AchievementCategory, GalleryPhoto } from '../content/achievements';
 import { resolveSkillLogo } from './skillLogo';
 import { achievementTextKeys, uiTextPage } from '../content/websiteTextRegistry';
-import portrait from '@/assets/portrait.png';
+import portrait from 'virtual:portrait';
 
 interface PageText { page: string; key: string; value: Localized }
 interface ProjectItem {
@@ -60,22 +61,31 @@ export async function loadPortfolio(client: SupabaseClient, signal: AbortSignal)
     try { return await read('page_content'); } catch { return []; }
   }
 
-  const [profiles, presentation, texts, subjects, legacyLanguages, background, groups, skills,
-    projectCategories, projects, items, categories, records, images] = await Promise.all([
+  async function languages() {
+    const view = await client.from('language_presentation').select('*').order('position').order('label')
+      .abortSignal(signal).returns<Tables['spoken_languages'][]>();
+    if (view.error && !['PGRST205','42P01'].includes(view.error.code)) throw new Error('Could not read languages');
+    return view.data ?? read('spoken_languages');
+  }
+  const backgroundRows = read('background');
+  const [profiles, presentation, texts, subjects, spokenLanguages, background, groups, skills,
+    projectCategories, projects, items, categories, records, images, backgroundGroups, journeyCategories, references] = await Promise.all([
     read('profile'), client.rpc('contact_presentation').abortSignal(signal), readTexts(), read('subjects'),
-    read('spoken_languages'), read('background'), read('skill_groups'), read('skills'),
-    read('project_categories'), read('projects'), read('project_items'),
+    languages(), backgroundRows, read('skill_groups'), read('skills'),
+    read('project_categories'), read('projects').then(rows=>{
+      const cover=rows.find(p=>p.featured);
+      if(location.pathname==='/projects' && cover?.image) discoverCover(cover.image);
+      return rows;
+    }), read('project_items'),
     read('achievement_categories'), read('achievements'), read('achievement_images'),
+    backgroundRows.then(rows=>rows.some(row=>row.category_id)?read('background_categories'):undefined),
+    backgroundRows.then(rows=>rows.some(row=>'journey_featured' in row)?read('journey_categories'):[]),
+    backgroundRows.then(rows=>rows.some(row=>'journey_featured' in row)
+      ? client.from('journey_links').select('*').abortSignal(signal).returns<JourneyLink[]>() : null),
   ]);
-  const languageView = await client.from('language_presentation').select('*').order('position').order('label').abortSignal(signal).returns<Tables['spoken_languages'][]>();
-  if (languageView.error && !['PGRST205','42P01'].includes(languageView.error.code)) throw new Error('Could not read languages');
-  const spokenLanguages = languageView.data ?? legacyLanguages;
-  // Pre-migration projects omit category_id. Journey rows always have a null category.
-  const managedBackground = background.some(row=>row.category_id)
-    ? (await read('background_categories')).map(({id,label})=>({
-        id,label,entries:background.filter(row=>row.category_id===id),
-      })).filter(group=>group.entries.length)
-    : undefined;
+  const managedBackground = backgroundGroups?.map(({id,label})=>({
+    id,label,entries:background.filter(row=>row.category_id===id),
+  })).filter(group=>group.entries.length);
   const owner = profiles[0];
   if (!owner) throw new Error('Missing portfolio content');
   const contactManaged=!presentation.error;
@@ -105,10 +115,6 @@ export async function loadPortfolio(client: SupabaseClient, signal: AbortSignal)
   }
   const entries = (section: string) => background.filter(row => row.section === section);
   const journeyManaged = background.some(row=>'journey_featured' in row);
-  const [journeyCategories, references] = journeyManaged ? await Promise.all([
-    read('journey_categories'),
-    client.from('journey_links').select('*').abortSignal(signal).returns<JourneyLink[]>(),
-  ]) : [[],null] as const;
   if (references?.error) throw new Error('Could not read Journey references');
   const journey = entries('journey').filter(row=>!row.isDemo).map(row=>{
     const link=references?.data?.find(value=>value.milestone===row.id);

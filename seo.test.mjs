@@ -2,7 +2,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {metadata, origin, paths, locales} from './src/seo/metadata.ts';
-import {sitemap} from './seo-server.ts';
+import {sitemap} from './src/seo/core.ts';
 
 const site='https://portfolio.example';
 const title={en:'A & B',ar:'مشروع',tr:'Proje'};

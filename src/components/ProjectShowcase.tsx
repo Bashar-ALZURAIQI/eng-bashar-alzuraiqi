@@ -1,3 +1,4 @@
+import { coverProps } from '../data/projectImages';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ExternalLink, Github, Star } from 'lucide-react';
 import { projectCategories, type Project } from '@/content/projects';
@@ -27,7 +28,7 @@ export function ProjectShowcase({ project, detail = false }: { project: Project;
       <div className="relative aspect-video overflow-hidden md:aspect-auto">
         {detail ? <ProjectImage src={project.image} alt={L(project.title)} /> : (
           <>
-            <img src={project.image} alt="" className="absolute inset-0 h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-[1.035]" />
+            <img src={project.image} {...coverProps(project.image, true)} alt="" className="absolute inset-0 h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-[1.035]" />
             <div className="absolute start-5 top-5">{featured}</div>
           </>
         )}

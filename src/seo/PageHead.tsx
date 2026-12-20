@@ -11,7 +11,8 @@ export function PageHead() {
   useLayoutEffect(()=>{
     const path = pathname.replace(/\/+$/,'') || '/';
     const project = path.startsWith('/projects/') ? getProject(path.slice(10)) : undefined;
-    const site = import.meta.env.VITE_SUPABASE_URL ? origin(import.meta.env.VITE_SITE_URL) : '';
+    const approved = document.documentElement.dataset.indexOrigin;
+    const site = approved && approved===location.origin && approved===origin(import.meta.env.VITE_SITE_URL) ? approved : '';
     const template = document.createElement('template');
     template.innerHTML = metadata(site,path,lang,project,contactItems());
     document.head.querySelectorAll('[data-seo]').forEach(tag=>tag.remove());

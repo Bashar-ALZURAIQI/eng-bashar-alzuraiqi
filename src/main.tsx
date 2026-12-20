@@ -1,6 +1,16 @@
 import { initializeContent } from './data/content';
 import { language as requestedLanguage } from './seo/metadata';
+import portrait from 'virtual:portrait';
 import './index.css';
+
+if(location.pathname==='/'){
+  const preload=document.createElement('link');
+  preload.rel='preload';
+  preload.as='image';
+  preload.fetchPriority='high';
+  preload.href=portrait;
+  document.head.append(preload);
+}
 
 const messages = {
   en: ['Loading…', 'Could not load the portfolio.', 'Retry'],
