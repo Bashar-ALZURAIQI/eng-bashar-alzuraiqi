@@ -3,16 +3,13 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App.tsx';
 import { ThemeProvider } from './providers/ThemeProvider';
-import { LanguageProvider } from './providers/LanguageProvider';
 import './index.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
       <ThemeProvider>
-        <LanguageProvider>
-          <App />
-        </LanguageProvider>
+        <App />
       </ThemeProvider>
     </BrowserRouter>
   </StrictMode>

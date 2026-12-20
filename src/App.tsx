@@ -1,6 +1,9 @@
-import { Routes, Route, useLocation } from 'react-router-dom';
+import { language } from './seo/metadata';
+import { LanguageProvider } from './providers/LanguageProvider';
+import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useReducedMotion } from 'framer-motion';
+import { PageHead } from './seo/PageHead';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { ScrollToTop } from '@/components/ScrollToTop';
@@ -42,9 +45,20 @@ function AppRoutes() {
   );
 }
 
-export default function App() {
+export default function LocalizedApp() {
+  const {pathname,search,hash} = useLocation();
+  const navigate = useNavigate();
+  return <LanguageProvider requested={language(search)} onLanguage={lang=>{
+    const params = new URLSearchParams(search);
+    params.set('lang',lang);
+    navigate({pathname,search:params.toString(),hash},{replace:true,preventScrollReset:true});
+  }}><App /></LanguageProvider>;
+}
+
+function App() {
   return (
     <div className="flex min-h-screen flex-col">
+      <PageHead />
       <ScrollToTop />
       <Navbar />
       <div className="flex-1">

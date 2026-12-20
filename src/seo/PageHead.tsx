@@ -1,0 +1,22 @@
+import { useLayoutEffect } from 'react';
+import { useLocation } from 'react-router-dom';
+import { useLanguage } from '../providers/LanguageContext';
+import { getProject } from '../content/projects';
+import { contactItems } from '../content/contact';
+import { metadata, origin } from './metadata';
+
+export function PageHead() {
+  const {lang} = useLanguage();
+  const {pathname} = useLocation();
+  useLayoutEffect(()=>{
+    const path = pathname.replace(/\/+$/,'') || '/';
+    const project = path.startsWith('/projects/') ? getProject(path.slice(10)) : undefined;
+    const site = import.meta.env.VITE_SUPABASE_URL ? origin(import.meta.env.VITE_SITE_URL) : '';
+    const template = document.createElement('template');
+    template.innerHTML = metadata(site,path,lang,project,contactItems());
+    document.head.querySelectorAll('[data-seo]').forEach(tag=>tag.remove());
+    document.head.append(template.content);
+  },[lang,pathname]);
+
+  return null;
+}
