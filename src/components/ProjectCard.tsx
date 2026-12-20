@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useMotionValue, useSpring, useTransform, useReducedMotion } from 'framer-motion';
-import { ArrowUpRight, FlaskConical } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import type { Project } from '@/content/projects';
 import { useLanguage } from '@/providers/LanguageContext';
 
@@ -12,7 +12,7 @@ export function ProjectCard({ project, index = 0, variant = 'default' }: {
 }) {
   const spotlight = variant === 'spotlight';
   const home = variant !== 'default';
-  const { L, t } = useLanguage();
+  const { L } = useLanguage();
   const reduce = useReducedMotion();
   const ref = useRef<HTMLAnchorElement>(null);
   const [hover, setHover] = useState(false);
@@ -62,12 +62,6 @@ export function ProjectCard({ project, index = 0, variant = 'default' }: {
               className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 motion-safe:group-hover:scale-105"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-surface-900 via-surface-900/30 to-transparent" />
-            {project.isDemo && (
-              <span className="absolute start-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-slate-950/90 px-3 py-1 text-[11px] font-medium text-amber-200 backdrop-blur">
-                <FlaskConical className="h-3 w-3" aria-hidden="true" />
-                {t('projects.demo')}
-              </span>
-            )}
           </div>
 
           <div className={home ? 'relative self-center p-5 sm:p-6' : 'relative p-6'} style={reduce ? undefined : { transform: home ? 'translateZ(12px)' : 'translateZ(24px)' }}>

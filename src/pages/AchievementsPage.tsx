@@ -123,7 +123,6 @@ export function AchievementsPage() {
                     <span className="flex w-full flex-1 flex-col gap-2 p-3">
                       <span className="flex items-center justify-between gap-3 text-sm font-bold text-accent">
                         {item.year}
-                        {item.isDemo && <span className="credential-sample">{t('achievements.sample')}</span>}
                       </span>
                       <span className="text-lg font-bold leading-snug">{L(item.title)}</span>
                       <span className="flex items-center gap-2 text-sm text-ink-soft">
@@ -194,7 +193,6 @@ export function AchievementsPage() {
                             {item.location && <span>{L(item.location)}</span>}
                           </span>
                         )}
-                        {item.isDemo && <span className="credential-sample mt-auto">{t('achievements.photoDemo')}</span>}
                       </span>
                     </button>
                   </Reveal>

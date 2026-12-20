@@ -53,12 +53,6 @@ function AboutReveal({ children, className, delay = 0 }: {
   );
 }
 
-function SampleLabel() {
-  const { t } = useLanguage();
-  const label = t('about.demo');
-  return label ? <span className="about-sample">{label}</span> : null;
-}
-
 function BackgroundGrid() {
   const { t, L, lang } = useLanguage();
   const cards = [
@@ -75,16 +69,15 @@ function BackgroundGrid() {
         location: entry.location ? L(entry.location) : '',
         specialization: entry.specialization ? L(entry.specialization) : '',
         website: projectLink(entry.website),
-        demo: entry.isDemo,
       })),
     })),
     {
       id: 'languages', heading:t('about.languages'),
       icon: Languages,
-      rows: spokenLanguages.map(({ label, level, name, native_name, proficiency, demo }) => ({
+      rows: spokenLanguages.map(({ label, level, name, native_name, proficiency }) => ({
         id: label, title: name ? L(name) : label,
         detail: [native_name, proficiency==='native'?t('about.native'):proficiency, L(level)].filter(Boolean).join(' · '),
-        period: '', image:undefined, location:'',specialization:'',website:undefined,demo,
+        period: '', image:undefined, location:'',specialization:'',website:undefined,
       })),
     },
   ];
@@ -99,7 +92,6 @@ function BackgroundGrid() {
                 <Icon className="h-6 w-6" aria-hidden="true" />
               </span>
               <h2 className="min-w-0 break-words text-xl font-bold sm:text-2xl">{heading}</h2>
-              {!id.startsWith('custom-')&&<SampleLabel />}
             </div>
             <ul className="mt-5 space-y-4">
               {rows.map(row => (
@@ -113,7 +105,6 @@ function BackgroundGrid() {
                     {(row.specialization||row.location)&&<p className="mt-1 text-sm text-ink-soft">
                       {[row.specialization,row.location].filter(Boolean).join(' · ')}
                     </p>}
-                    {row.demo&&<SampleLabel/>}
                   </div>
                   {(row.period || !row.website) && <span className="text-sm font-medium tabular-nums text-ink-soft">{row.period || row.detail}</span>}
                 </li>
@@ -128,14 +119,10 @@ function BackgroundGrid() {
 
 function TechnicalSkills() {
   const { t, L } = useLanguage();
-  const demoLabel = t('about.demo');
   return (
     <section className="about-skills mt-14">
       <AboutReveal>
-        <div className="flex flex-wrap items-center gap-3">
-          <h2 className="text-3xl font-bold sm:text-4xl">{t('about.skills')}</h2>
-          <SampleLabel />
-        </div>
+        <h2 className="text-3xl font-bold sm:text-4xl">{t('about.skills')}</h2>
       </AboutReveal>
       <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
         {technicalSkills.map((group, index) => {
@@ -152,7 +139,6 @@ function TechnicalSkills() {
                     <bdi>{detail?.name ? L(detail.name) : translation ? t(translation) : name}</bdi>
                     {detail?.logo && <img className="inline-block size-4 object-contain ms-1" src={detail.logo} alt="" referrerPolicy="no-referrer"/>}
                     {detail?.proficiency && <span className="ms-1">· {L(detail.proficiency)}</span>}
-                    {detail?.demo && demoLabel && <span className="ms-1">· {demoLabel}</span>}
                     {detail?.description && <span className="block">{L(detail.description)}</span>}
                     {detail?.website && projectLink(detail.website) && <a className="block underline" href={projectLink(detail.website)} rel="noreferrer">{projectLink(detail.website)}</a>}
                   </li>
@@ -249,7 +235,6 @@ function Timeline() {
                 <article className="about-panel card-glow rounded-2xl border border-line bg-surface-900 p-5 sm:p-6">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="font-display font-bold text-accent">{backgroundPeriod(entry,lang,t('home.present'))}</span>
-                    {!journeyManaged&&<SampleLabel />}
                     {entry.journey_featured&&<span className="text-sm text-accent">{t('about.featured')}</span>}
                   </div>
                   {journeyManaged&&journeyYear(entry)&&(!index||journeyYear(entry)!==journeyYear(shownMilestones[index-1]))&&<div className="mt-2 text-sm text-ink-soft">{journeyYear(entry)}</div>}

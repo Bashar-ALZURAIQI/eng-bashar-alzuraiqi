@@ -37,7 +37,6 @@ export function ProjectShowcase({ project, detail = false }: { project: Project;
           <span className="font-bold text-accent">{project.year}</span>
           {detail && category && <span className="text-sm text-ink-soft">{L(category.label)}</span>}
           {detail && featured}
-          {project.isDemo && <span className="text-xs text-ink-soft">{t('projects.demo')}</span>}
         </div>
         <Title className="text-2xl font-bold lg:text-3xl">{L(project.title)}</Title>
         <p className="leading-relaxed text-ink-soft">{L(project.summary)}</p>

@@ -5,7 +5,7 @@ import { useLanguage } from '@/providers/LanguageContext';
 import { ProjectReveal } from './ProjectReveal';
 
 export function ProjectGrid({ items }: { items: Project[] }) {
-  const { t, L } = useLanguage();
+  const { L } = useLanguage();
   return (
     <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {items.map((project, i) => (
@@ -15,7 +15,6 @@ export function ProjectGrid({ items }: { items: Project[] }) {
               <img src={project.image} alt="" loading="lazy"
                 className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-700 motion-safe:group-hover:scale-105" />
               <div className="absolute inset-0 bg-gradient-to-t from-surface-900 via-transparent" />
-              {project.isDemo && <span className="absolute start-3 top-3 rounded-full bg-black/75 px-3 py-1 text-xs text-amber-200">{t('projects.demo')}</span>}
             </div>
             <div className="flex flex-1 flex-col gap-2 p-5 pt-3">
               <div className="flex items-start justify-between gap-3">

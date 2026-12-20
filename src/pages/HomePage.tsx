@@ -103,14 +103,12 @@ const skillKeys: Record<string, string> = {
 
 function SkillsStrip() {
   const { t, L } = useLanguage();
-  const samples = t('home.samples');
   return (
     <section className="relative scroll-mt-20 py-8 sm:py-10">
       <div className="public-container">
         <Reveal>
           <SectionBadge>{t('home.skills.badge')}</SectionBadge>
           <h2 className="mt-4 text-3xl font-bold sm:text-4xl">{t('home.skills.title')}</h2>
-          {samples && <p className="mt-3 max-w-xl text-sm text-ink-dim">{samples}</p>}
         </Reveal>
 
         <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -155,7 +153,6 @@ function SkillsStrip() {
 
 function JourneyHighlights() {
   const { t, L, lang } = useLanguage();
-  const samples = t('home.samples');
   const items = [
     ...education.slice(0, 1).map((e) => ({
       icon: GraduationCap,
@@ -185,7 +182,6 @@ function JourneyHighlights() {
           <h2 className="mt-4 text-3xl font-bold sm:text-4xl">{t('home.journey.title')}</h2>
         </Reveal>
 
-        {samples && <p className="mt-2 text-sm text-ink-soft">{samples}</p>}
         <div className="mt-6 grid gap-5 md:grid-cols-3">
           {items.map(({ icon: Icon, title, meta, body }, i) => (
             <Reveal key={title} delay={i * 0.07} className="rounded-2xl border border-line bg-surface-900 p-5">
@@ -246,10 +242,10 @@ function AchievementsHighlights() {
                 <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-soft">
                   {L(a.description)}
                 </p>
-                <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-ink-dim">
+                {L(a.issuer) && <span className="mt-4 inline-flex items-center gap-1.5 text-xs font-medium text-ink-dim">
                   <Award className="h-3.5 w-3.5" aria-hidden="true" />
-                  {a.isDemo ? t('achievements.demo') : L(a.issuer)}
-                </span>
+                  {L(a.issuer)}
+                </span>}
               </Link>
             </StaggerItem>
           ))}
