@@ -2,10 +2,10 @@ import { useLayoutEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
   Calendar, ChevronLeft, ChevronRight, Clock, Download, ExternalLink, FileText,
-  ImageOff, Landmark, Maximize2, Minimize2, ShieldCheck, X,
+  ImageOff, Landmark, Maximize2, Minimize2, ShieldCheck, UserRound, X,
 } from 'lucide-react';
 import type { Localized } from '@/content/i18n';
-import { achievementCategories, type GalleryPhoto, type Achievement } from '@/content/achievements';
+import { achievementCategories, participantsHeading, type GalleryPhoto, type Achievement } from '@/content/achievements';
 import { useLanguage } from '@/providers/LanguageContext';
 
 function publicLink(value?: string, pdf = false) {
@@ -55,6 +55,10 @@ export function CredentialModal({ item, onClose, previewLabel }: { item: Achieve
   const alt = 'alternatives' in item && item.alternatives?.[images[index]];
   const caption = 'captions' in item && item.captions?.[images[index]];
   const title = L(item.title);
+  const participants = 'people' in item ? item.people?.flatMap((name, i) => {
+    const role = item.roles?.[i];
+    return name.trim() ? [{ name, role: role ? L(role) : '', index: i }] : [];
+  }) : undefined;
 
   useLayoutEffect(() => {
     const element = dialog.current!;
@@ -138,10 +142,24 @@ export function CredentialModal({ item, onClose, previewLabel }: { item: Achieve
                 <Landmark className="shrink-0" size={17} aria-hidden="true" />{L(item.issuer)}
               </p>}
               {'event' in item && item.event && <p className="mt-3">{L(item.event)}</p>}
-              {'people' in item && !!item.people?.length && <p className="mt-3">{item.people.map((person,i)=>{
-                const role=item.roles?.[i];
-                return role?person+' — '+L(role):person;
-              }).join(' · ')}</p>}
+              {!!participants?.length && (previewLabel ? (
+                <p className="mt-3">{participants.map(({name, role}) => role ? name+' — '+role : name).join(' · ')}</p>
+              ) : (
+                <section className="mt-3" aria-label={L(participantsHeading)}>
+                  <h3 className="text-sm font-semibold text-accent">{L(participantsHeading)}</h3>
+                  <ul className="mt-2 space-y-2">
+                    {participants.map(({name, role, index: position}) => (
+                      <li key={position} className="flex items-start gap-2">
+                        <UserRound size={16} className="mt-0.5 shrink-0 text-accent" aria-hidden="true" />
+                        <div className="min-w-0 text-sm leading-5 [overflow-wrap:anywhere]">
+                          <p className="font-semibold"><bdi dir="auto">{name}</bdi></p>
+                          {role.trim() && <p className="text-xs leading-5 text-ink-soft"><bdi dir="auto">{role}</bdi></p>}
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              ))}
               {'location' in item && item.location && <p className="mt-3">{L(item.location)}</p>}
               {(item.issueDate || item.year || item.duration) && <div className="mt-4 flex flex-wrap gap-4 text-sm">
                 {(item.issueDate || item.year) && <span className="flex items-center gap-2"><Calendar size={16} aria-hidden="true" />{item.issueDate ? L(item.issueDate) : item.year}</span>}

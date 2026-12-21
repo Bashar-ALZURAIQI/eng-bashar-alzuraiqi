@@ -178,6 +178,12 @@ const localAchievements: Achievement[] = [
 ];
 export const achievements = content('achievements', localAchievements);
 
+export const participantsHeading: Localized = {
+  ar: 'الشخصيات المشاركة',
+  en: 'Participants',
+  tr: 'Katılımcılar',
+};
+
 export interface GalleryPhoto extends Omit<Achievement, 'issuer' | 'year' | 'image'> {
   image: string;
   issuer?: Localized;
