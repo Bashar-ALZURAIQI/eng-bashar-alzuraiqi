@@ -1,3 +1,4 @@
+import { publicRoute } from '../seo/metadata';
 import { discoverCover } from './projectImages';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { JourneyCategory, JourneyLink } from '../content/journey';
@@ -74,7 +75,7 @@ export async function loadPortfolio(client: SupabaseClient, signal: AbortSignal)
     languages(), backgroundRows, read('skill_groups'), read('skills'),
     read('project_categories'), read('projects').then(rows=>{
       const cover=rows.find(p=>p.featured);
-      if(location.pathname==='/projects' && cover?.image) discoverCover(cover.image);
+      if(publicRoute(location.pathname).path==='/projects' && cover?.image) discoverCover(cover.image);
       return rows;
     }), read('project_items'),
     read('achievement_categories'), read('achievements'), read('achievement_images'),

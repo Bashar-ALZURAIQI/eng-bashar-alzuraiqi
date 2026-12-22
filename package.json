@@ -8,6 +8,7 @@
     "start": "node server.mjs",
     "test:seo": "node --test seo.test.mjs hosting.test.mjs",
     "build": "vite build",
+    "build:static": "node build-static.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit -p tsconfig.app.json"

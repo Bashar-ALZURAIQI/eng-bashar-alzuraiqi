@@ -35,6 +35,8 @@ export const eligible = (p:Entry) => p.isDemo === false && slugPattern.test(p.id
 export function origin(value?:string) {
   if (!value?.trim()) return '';
   const url = new URL(value);
+  // A Render preview origin can be present in an existing build environment.
+  if (url.hostname.endsWith('.onrender.com')) return '';
   if (url.protocol !== 'https:' || url.origin !== value.trim().replace(/\/$/,'')
     || !/^[a-z0-9.-]+\.[a-z]{2,}$/.test(url.hostname)
     || /(^|\.)(localhost|local|test|invalid|example|internal|example\.(com|org|net)|vercel\.app|netlify\.app|pages\.dev|ngrok\S*|trycloudflare\.com)$/.test(url.hostname))
@@ -47,19 +49,35 @@ export function language(search:string) {
   return locales.find(l=>l===requested);
 }
 
+export function localized(path:string, lang:Language) {
+  return '/'+lang+(path==='/'?'':path);
+}
+
+export function publicRoute(pathname:string) {
+  const prefix = locales.find(l=>pathname==='/'+l || pathname.startsWith('/'+l+'/'));
+  const path = (prefix ? pathname.slice(prefix.length + 1) : pathname).replace(/\/+$/,'') || '/';
+  return {prefix,path};
+}
+
+export type Identity = {name:string; brand:string; role:Localized; about:Localized};
+
 export function escapeHtml(s:string) {
   return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
-export function metadata(site:string, path:string, lang:Language, project?:Entry, accounts:Account[] = []) {
+export function metadata(site:string, path:string, lang:Language, project?:Entry, accounts:Account[] = [], profile?:Identity) {
   const index = paths.indexOf(path);
   const valid = index >= 0 || (project && eligible(project) && path==='/projects/'+project.id);
-  const name = lang==='ar'?'بشار الزريقي':'Bashar Alzuraiqi';
-  const brand = 'ENG. Bashar Alzuraiqi';
-  const [label,description] = project
+  const name = profile?.name.trim() || (lang==='ar'?'بشار الزريقي':'Bashar Alzuraiqi');
+  const brand = profile ? [profile.brand,name].filter(Boolean).join(' ') : 'ENG. Bashar Alzuraiqi';
+  const [label,fallback] = project
     ? [project.title[lang], project.summary[lang]?.trim() || project.description[lang]]
     : copy[lang][index] ?? ['404',''];
-  const title = index===0 ? name+' | '+label : label+' | '+name;
+  const description = !profile || project ? fallback
+    : index===0 ? name+' — '+profile.role[lang]
+    : index===1 ? profile.about[lang]
+    : fallback.replace(/Bashar Alzuraiqi|بشار الزريقي/g,()=>name);
+  const title = index===0 ? name+' | '+(profile?.role[lang] || label) : label+' | '+name;
   const tags = ['<title data-seo>'+escapeHtml(title)+'</title>'];
   function meta(key:string, value:string) {
     tags.push('<meta data-seo '+(key.startsWith('og:')?'property':'name')+'="'+key+'" content="'+escapeHtml(value)+'">');
@@ -76,18 +94,18 @@ export function metadata(site:string, path:string, lang:Language, project?:Entry
     meta(prefix+'description', description);
     if (site) {
       meta(prefix+'image',site+'/share.png');
-      meta(prefix+'image:alt',brand+' — Computer Engineer');
+      meta(prefix+'image:alt',brand);
     }
   }
   if (!site || !valid) return tags.join('\n');
-  const suffix = '?lang='+lang;
-  const url = site+path+suffix;
+  const url = site+localized(path,lang);
   meta('og:url',url);
   meta('og:image:width','1200');
   meta('og:image:height','630');
   tags.push('<link data-seo rel="canonical" href="'+url+'">');
   for (const l of [...locales,'x-default']) {
-    tags.push('<link data-seo rel="alternate" hreflang="'+l+'" href="'+site+path+(l==='x-default'?'':'?lang='+l)+'">');
+    const alternate = locales.find(code=>code===l) ?? 'en';
+    tags.push('<link data-seo rel="alternate" hreflang="'+l+'" href="'+site+localized(path,alternate)+'">');
   }
   const sameAs = [...new Set(accounts.filter(a=>a.kind==='social'
     && /^https:\/\/(github\.com\/Bashar-ALZURAIQI|www\.linkedin\.com\/in\/bashar-alzuraiqi)\/?$/i.test(a.value)).map(a=>a.value))];
@@ -95,16 +113,15 @@ export function metadata(site:string, path:string, lang:Language, project?:Entry
   const website = {'@id':site+'/#site'};
   const crumbs = [0,...(project?[2]:[]),...(index===0?[]:[index])];
   const graph = [
-    {...person,'@type':'Person',name:'Bashar Alzuraiqi',url:site+'/',sameAs,
-      alternateName:['Bashar Al-Zuraiqi','Bashar Mohammed Alzuraiqi','بشار الزريقي','بشار محمد الزريقي'],
-      affiliation:{'@type':'CollegeOrUniversity',name:'Atatürk University',alternateName:'جامعة أتاتورك'}},
-    {...website,'@type':'WebSite',name:brand,url:site+'/',author:person,inLanguage:locales},
+    {...person,'@type':'Person',name,url:site+'/en',sameAs,description:profile?.role[lang],
+      ...(profile && profile.name.trim().toLowerCase()!=='bashar alzuraiqi' ? {} : {alternateName:['Bashar Al-Zuraiqi','Bashar Mohammed Alzuraiqi','بشار الزريقي','بشار محمد الزريقي']})},
+    {...website,'@type':'WebSite',name:brand,url:site+'/en',author:person,inLanguage:locales},
     {'@type':index===1?'ProfilePage':'WebPage','@id':url+'#page',url,name:title,description,inLanguage:lang,isPartOf:website,
       mainEntity:project?{'@type':'CreativeWork',name:label,description,url,author:person,inLanguage:lang}:index===1?person:undefined,
       breadcrumb:index===0?undefined:{'@id':url+'#breadcrumb'}},
   ];
   const breadcrumbs = {'@type':'BreadcrumbList','@id':url+'#breadcrumb',itemListElement:crumbs.map((i,n)=>({
-    '@type':'ListItem',position:n+1,name:i===0?name:i===-1?label:copy[lang][i][0],item:i===-1?url:site+paths[i]+suffix,
+    '@type':'ListItem',position:n+1,name:i===0?name:i===-1?label:copy[lang][i][0],item:i===-1?url:site+localized(paths[i],lang),
   }))};
   const json = JSON.stringify({'@context':'https://schema.org','@graph':index===0?graph:[...graph,breadcrumbs]}).replace(/</g,'\\u003c');
   tags.push('<script data-seo type="application/ld+json">'+json+'</script>');

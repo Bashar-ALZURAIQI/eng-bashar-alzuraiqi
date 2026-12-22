@@ -1,9 +1,10 @@
 import { initializeContent } from './data/content';
-import { language as requestedLanguage } from './seo/metadata';
+import { language as requestedLanguage, localized, publicRoute } from './seo/metadata';
 import portrait from 'virtual:portrait';
 import './index.css';
 
-if(location.pathname==='/'){
+const route=publicRoute(location.pathname);
+if(route.path==='/'){
   const preload=document.createElement('link');
   preload.rel='preload';
   preload.as='image';
@@ -18,7 +19,14 @@ const messages = {
   tr: ['Yükleniyor…', 'Site yüklenemedi.', 'Yeniden dene'],
 };
 const saved = localStorage.getItem('bz-lang');
-const language = requestedLanguage(location.search) ?? (saved === 'ar' || saved === 'tr' ? saved : 'en');
+const admin = /^\/admin(?:\/|$)/.test(location.pathname);
+const language = route.prefix ?? requestedLanguage(location.search) ?? (saved === 'ar' || saved === 'tr' ? saved : 'en');
+if (!admin) {
+  const url = new URL(location.href);
+  url.pathname = localized(route.path, language);
+  url.searchParams.delete('lang');
+  if (url.href !== location.href) history.replaceState(history.state, '', url);
+}
 document.documentElement.lang = language;
 document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
 const [loading, failure, retry] = messages[language];
@@ -48,7 +56,6 @@ function status(failed: boolean) {
 }
 
 const timer = window.setTimeout(() => status(false), 250);
-const admin = /^\/admin(?:\/|$)/.test(location.pathname);
 if (admin) {
   document.title = 'Administration | ENG. Bashar Alzuraiqi';
   const policy = document.createElement('meta');

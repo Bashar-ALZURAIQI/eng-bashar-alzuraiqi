@@ -5,13 +5,61 @@ import {readFile} from 'node:fs/promises';
 import {onRequest} from './functions/[[path]].ts';
 import vercel from './api/portfolio.mjs';
 import {serve,endpoint} from './src/seo/core.ts';
+import {staticFiles} from './static-head.mjs';
+import {locales, paths} from './src/seo/metadata.ts';
+import {existsSync} from 'node:fs';
 
+const isStatic=existsSync('dist/spa.html');
 const html=await readFile('dist/index.html','utf8');
-const site='https://eng.bashar-alzuraiqi.com';
+const site='https://portfolio.home.arpa';
 const env={VITE_SITE_URL:site,SEO_INDEXING:'approved',VITE_SUPABASE_URL:endpoint,
   VITE_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_fixture'};
 const label={en:'Fixture',tr:'Test',ar:'اختبار'};
 const example={title:label,summary:label,description:label,id:'visible',isDemo:false};
+
+test('Static preview separates the neutral auth shell from eligible public heads',async()=>{
+  const html=await readFile(isStatic?'dist/spa.html':'dist/index.html','utf8');
+  assert.match(html,/noindex/);
+  assert.doesNotMatch(html,/data-index-origin|rel="canonical"|og:title/);
+  const entries=[example,{...example,id:'demo',isDemo:true},{...example,id:'../admin'}];
+  const files=staticFiles(html,entries);
+  const official=staticFiles(html,entries,undefined,[],site);
+  const removed=staticFiles(html,[],undefined,[],site);
+  assert.equal(files.size,22);
+  assert.equal(files.has('sitemap.xml'),false);
+  assert.match(official.get('robots.txt'),/Sitemap:/);
+  assert.doesNotMatch(removed.get('sitemap.xml'),/visible/);
+  for(const lang of locales){
+    for (const route of [...paths,'/projects/visible']) {
+      const path='/'+lang+(route==='/'?'':route);
+      const file=path.slice(1)+'/index.html';
+      const page=files.get(file);
+      assert.ok(page.includes(`lang="${lang}" dir="${lang==='ar'?'rtl':'ltr'}"`));
+      assert.match(page,/noindex, nofollow/);
+      assert.match(page,/name="description"/);
+      assert.match(page,/property="og:title"/);
+      assert.doesNotMatch(page,/data-index-origin|rel="canonical"|hreflang=/);
+      assert.equal(page.match(/<title /g).length,1);
+      const indexed=official.get(file);
+      assert.ok(indexed.includes('rel="canonical" href="'+site+path+'"'));
+      assert.equal(indexed.match(/hreflang=/g).length,4);
+      assert.match(indexed,/"@type":"Person"/);
+      assert.ok(official.get('sitemap.xml').includes('<loc>'+site+path+'</loc>'));
+      if(route==='/projects/visible')assert.ok(!removed.has(file));
+      else if(isStatic)assert.match(await readFile('dist/'+file,'utf8'),/noindex, nofollow/);
+    }
+  }
+  for(const key of ['index.html','404.html','spa.html'])assert.match(official.get(key),/noindex/);
+  assert.throws(()=>staticFiles(html,[example,example]));
+});
+
+test('Render provider host cannot be approved as the primary domain',async t=>{
+  t.mock.method(globalThis,'fetch',async()=>Response.json([{name:'Fixture',brand:'Test',role:label,about:label}]));
+  const host='https://preview.onrender.com';
+  const response=await serve(new Request(host+'/en'),{...env,VITE_SITE_URL:host},async()=>html);
+  assert.match(response.headers.get('X-Robots-Tag'),/noindex/);
+  assert.doesNotMatch(await response.text(),/data-index-origin/);
+});
 
 test('Production shell and all three adapters agree without live network access',async t=>{
   const saved={...process.env};
@@ -21,6 +69,7 @@ test('Production shell and all three adapters agree without live network access'
   t.mock.method(globalThis,'fetch',async (url,options)=>{
     const u=new URL(url);
     assert.equal(u.origin,endpoint);
+    if(u.pathname.endsWith('/profile'))return Response.json([{name:'Fixture',brand:'Test',role:label,about:label}]);
     assert.deepEqual(Object.keys(options.headers),['apikey','Content-Type']);
     if(u.pathname.endsWith('/contact_presentation'))return Response.json([]);
     assert.equal(u.searchParams.get('visible'),'eq.true');
@@ -47,25 +96,28 @@ test('Production shell and all three adapters agree without live network access'
   assert.doesNotMatch(map,/draft|hidden|admin|localhost/);
   assert.match(await compare('/robots.txt',200),/Sitemap:/);
   for (const lang of ['en','ar','tr']){
-    const page=await compare('/projects/visible?lang='+lang,200);
-    assert.ok(page.includes('href="'+site+'/projects/visible?lang='+lang+'"'));
+    const page=await compare('/'+lang+'/projects/visible',200);
+    assert.equal(page.match(/name="description"/g).length,1);
+    assert.ok(page.includes('href="'+site+'/'+lang+'/projects/visible"'));
     assert.equal(page.match(/hreflang=/g).length,4);
     assert.match(page,/index, follow/);
     assert.match(page,/application\/ld\+json/);
   }
-  for(const path of ['/admin','/admin/forgot-password','/admin/reset-password','/projects/draft'])
+  for(const path of ['/','/about?lang=ar','/projects/visible','/admin','/admin/forgot-password','/admin/reset-password','/projects/draft'])
     assert.match(await compare(path,200),/noindex/);
   published=false;
   assert.match(await compare('/projects/visible',404),/noindex/);
+  assert.match(await compare('/ar/projects/visible',404),/noindex/);
   assert.doesNotMatch(await compare('/sitemap.xml',200),/projects\/visible/);
   await compare('/unknown',404);
 });
 
-test('No indexing without both explicit approval and the exact primary HTTPS origin',async()=>{
+test('No indexing without both explicit approval and the exact primary HTTPS origin',async t=>{
+  t.mock.method(globalThis,'fetch',async()=>Response.json([{name:'Fixture',brand:'Test',role:label,about:label}]));
   for(const [host,flag] of [[site,'off'],[site,undefined],['https://backup.vercel.app','approved'],
     ['https://preview.pages.dev','approved'],['https://backup.onrender.com','approved'],[site.replace('https','http'),'approved']]){
     const run=path=>serve(new Request(host+path),{...env,SEO_INDEXING:flag},async()=>html);
-    const response=await run('/');
+    const response=await run('/en');
     assert.match(response.headers.get('X-Robots-Tag'),/noindex/);
     const body=await response.text();
     assert.match(body,/noindex/);

@@ -1,6 +1,7 @@
-import { language } from './seo/metadata';
+import { startTransition, useEffect, useState } from 'react';
+import { localized, publicRoute } from './seo/metadata';
 import { LanguageProvider } from './providers/LanguageProvider';
-import { Routes, Route, useLocation, useNavigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useReducedMotion } from 'framer-motion';
 import { PageHead } from './seo/PageHead';
@@ -46,13 +47,22 @@ function AppRoutes() {
 }
 
 export default function LocalizedApp() {
-  const {pathname,search,hash} = useLocation();
-  const navigate = useNavigate();
-  return <LanguageProvider requested={language(search)} onLanguage={lang=>{
-    const params = new URLSearchParams(search);
-    params.set('lang',lang);
-    navigate({pathname,search:params.toString(),hash},{replace:true,preventScrollReset:true});
-  }}><App /></LanguageProvider>;
+  const current = () => publicRoute(window.location.pathname).prefix ?? 'en';
+  const [lang, setLang] = useState(current);
+  useEffect(() => {
+    const sync = () => startTransition(() => setLang(current()));
+    window.addEventListener('popstate', sync);
+    return () => window.removeEventListener('popstate', sync);
+  }, []);
+  return <BrowserRouter basename={'/' + lang}>
+    <LanguageProvider requested={lang} onLanguage={next=>{
+      if (next === lang) return;
+      const url = new URL(window.location.href);
+      url.pathname = localized(publicRoute(url.pathname).path, next);
+      history.replaceState(history.state, '', url);
+      window.dispatchEvent(new PopStateEvent('popstate', {state:history.state}));
+    }}><App /></LanguageProvider>
+  </BrowserRouter>;
 }
 
 function App() {

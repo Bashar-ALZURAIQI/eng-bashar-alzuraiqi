@@ -22,7 +22,7 @@ test('Only eligible records enter the sitemap',()=>{
   const map=sitemap(site,[project,{...project,id:'hidden-demo',isDemo:true},{...project,id:'../admin'}]);
   assert.equal(map.match(/<loc>/g).length,(paths.length+1)*3);
   assert.doesNotMatch(map,/admin|lastmod|hidden-demo/);
-  for(const lang of locales)assert.ok(map.includes('/projects/project?lang='+lang));
+  for(const lang of locales)assert.ok(map.includes('/'+lang+'/projects/project'));
   assert.match(metadata(site,'/projects/missing','ar'),/noindex/);
 });
 
@@ -34,7 +34,7 @@ test('The three translations are distinct, reciprocal and escaped',()=>{
     assert.equal(head.match(/<\/script>/g).length,1);
     const graph=JSON.parse(head.match(/application\/ld\+json">(.+)<\/script>/)[1])['@graph'];
     assert.equal(graph[2].mainEntity.description,summary[lang]);
-    assert.equal(graph[2].url,site+'/projects/project?lang='+lang);
+    assert.equal(graph[2].url,site+'/'+lang+'/projects/project');
     assert.equal(graph[3].itemListElement.length,3);
   }
 });

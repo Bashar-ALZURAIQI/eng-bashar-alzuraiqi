@@ -1,3 +1,4 @@
+import { localized } from '../seo/metadata';
 import { HeroSocials } from '@/components/HeroSocials';
 import { motion, useMotionValue, useMotionValueEvent, useReducedMotion, useScroll } from 'framer-motion';
 import {
@@ -243,7 +244,7 @@ function Timeline() {
                   <p className="mt-3 text-sm leading-relaxed text-ink-soft">{L(entry.description)}</p>
                   {entry.location&&<p className="text-sm text-ink-soft">{L(entry.location)}</p>}
                   {entry.journey_detail&&<p className="mt-2 text-sm text-ink-soft">{L(entry.journey_detail)}</p>}
-                  {entry.related&&<a className="mt-3 inline-block text-accent underline" href={entry.related.href}>{L(entry.related.title)}</a>}
+                  {entry.related&&<a className="mt-3 inline-block text-accent underline" href={localized(entry.related.href,lang)}>{L(entry.related.title)}</a>}
                   {projectLink(entry.website)&&<a className="ms-2 text-accent underline" href={projectLink(entry.website)} rel="noreferrer">{t('about.external')}</a>}
                   {entry.image && (
                     <img className="mt-4 aspect-video w-full rounded-xl object-cover"

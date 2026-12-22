@@ -1,4 +1,4 @@
-import {eligible, language, locales, metadata, origin, paths, slugPattern, type Entry} from './metadata.ts';
+import {eligible, language, localized, locales, metadata, origin, paths, publicRoute, slugPattern, type Entry, type Identity} from './metadata.ts';
 
 export type Settings = {
   VITE_SITE_URL?:string;
@@ -12,7 +12,7 @@ export function sitemap(site:string, projects:Entry[]) {
   if (!site) throw Error('Missing site URL');
   const urls = [...paths,...projects.filter(eligible).map(p=>'/projects/'+p.id)];
   return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    + urls.flatMap(path=>locales.map(l=>'<url><loc>'+site+path+'?lang='+l+'</loc></url>')).join('\n')
+    + urls.flatMap(path=>locales.map(l=>'<url><loc>'+site+localized(path,l)+'</loc></url>')).join('\n')
     + '\n</urlset>';
 }
 
@@ -40,6 +40,13 @@ export function publicSource(env:Settings, transport:typeof fetch=fetch) {
   }
   return {
     ready,
+    async identity():Promise<Identity|undefined> {
+      if(!ready)return undefined;
+      const [row]=await read('profile?select=name,brand,role,about&visible=eq.true&order=position&limit=1');
+      if(!row?.name?.trim() || !locales.every(l=>row.role?.[l]?.trim() && row.about?.[l]?.trim()))
+        throw Error('Published profile unavailable');
+      return row;
+    },
     async accounts():Promise<{kind:string;value:string}[]> {
       return read('rpc/contact_presentation','POST');
     },
@@ -68,9 +75,9 @@ export function serve(request:Request,env:Settings,template:()=>Promise<string>)
 // Also used by isolated tests with a reserved origin and a local public data source.
 export async function render(request:Request,site:string,db:ReturnType<typeof publicSource>,template:()=>Promise<string>) {
   const url=new URL(request.url);
-  const path=url.pathname.replace(/\/+$/,'')||'/';
-  const lang=language(url.search)??'en';
-  const xml=path==='/sitemap.xml';
+  const {path,prefix}=publicRoute(url.pathname);
+  const lang=prefix??language(url.search)??'en';
+  const xml=url.pathname==='/sitemap.xml';
   function send(status:number,body:string,type='text/html',blocked=true) {
     const headers=new Headers({'Content-Type':type+'; charset=utf-8','Cache-Control':'no-store'});
     if (blocked) headers.set('X-Robots-Tag','noindex, nofollow');
@@ -78,25 +85,27 @@ export async function render(request:Request,site:string,db:ReturnType<typeof pu
     return new Response(request.method==='HEAD'?null:body,{status,headers});
   }
   if(!['GET','HEAD'].includes(request.method))return send(405,'','text/plain');
-  if(path==='/robots.txt')return send(200,'User-agent: *\nAllow: /\n'+(site?'Sitemap: '+site+'/sitemap.xml\n':''),'text/plain',false);
+  if(url.pathname==='/robots.txt')return send(200,'User-agent: *\nAllow: /\n'+(site?'Sitemap: '+site+'/sitemap.xml\n':''),'text/plain',false);
   if(xml&&!site)return send(503,'Site origin pending','text/plain');
   try {
     if(xml)return send(200,sitemap(site,await db.projects()),'application/xml',false);
-    if(/^\/admin(\/|$)/i.test(path))return send(200,await template());
+    if(/^\/admin(\/|$)/i.test(url.pathname))return send(200,await template());
     const slug=path.startsWith('/projects/')?path.slice(10):'';
     const detail=slugPattern.test(slug);
     const known=paths.includes(path);
-    const [html,projects,contacts]=await Promise.all([
+    const [html,projects,contacts,profile]=await Promise.all([
       template(),detail?db.projects(slug):[],
-      site && (detail||known)?db.accounts().catch(()=>[]):[],
+      site && prefix && (detail||known)?db.accounts().catch(()=>[]):[],
+      prefix && (detail||known)?db.identity():undefined,
     ]);
     const project=projects.find(p=>p.id===slug);
     const found=known||!!project;
-    const head=metadata(site,path,lang,project,contacts);
+    const primary=prefix && found && !project?.isDemo ? site : '';
+    const head=metadata(primary,path,lang,project,contacts,profile);
     const marker=site?' data-index-origin="'+site+'"':'';
     const page=html.replace(/<html[^>]*>/,'<html lang="'+lang+'" dir="'+(lang==='ar'?'rtl':'ltr')+'"'+marker+'>')
-      .replace(/<title data-seo[^>]*>.*?<\/title>\s*<meta data-seo[^>]*>/s,()=>head);
-    return send(found?200:404,page,'text/html',!site||!found||!!(project&&!eligible(project)));
+      .replace(/<title data-seo[^>]*>.*?<\/title>(?:\s*<meta data-seo[^>]*>)+/s,()=>head);
+    return send(found?200:404,page,'text/html',!primary||!!(project&&!eligible(project)));
   } catch {
     return send(503,'Temporarily unavailable','text/plain');
   }

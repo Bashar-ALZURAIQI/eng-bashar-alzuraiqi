@@ -1,6 +1,7 @@
 import { useLayoutEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import { useLanguage } from '../providers/LanguageContext';
+import { profile } from '../content/profile';
 import { getProject } from '../content/projects';
 import { contactItems } from '../content/contact';
 import { metadata, origin } from './metadata';
@@ -14,7 +15,7 @@ export function PageHead() {
     const approved = document.documentElement.dataset.indexOrigin;
     const site = approved && approved===location.origin && approved===origin(import.meta.env.VITE_SITE_URL) ? approved : '';
     const template = document.createElement('template');
-    template.innerHTML = metadata(site,path,lang,project,contactItems());
+    template.innerHTML = metadata(site,path,lang,project,contactItems(),profile);
     document.head.querySelectorAll('[data-seo]').forEach(tag=>tag.remove());
     document.head.append(template.content);
   },[lang,pathname]);
