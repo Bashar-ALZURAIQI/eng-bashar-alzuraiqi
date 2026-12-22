@@ -6,7 +6,7 @@ import {extname} from 'node:path';
 import {serve,staticPath} from './src/seo/core.ts';
 
 const types={'.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png',
-  '.webp':'image/webp','.jpg':'image/jpeg','.woff2':'font/woff2'};
+  '.webp':'image/webp','.jpg':'image/jpeg','.ico':'image/x-icon','.woff2':'font/woff2'};
 const root=new URL('./dist/',import.meta.url);
 const compress=promisify(gzip);
 const html=await readFile(new URL('index.html',root),'utf8');

@@ -1,5 +1,5 @@
 {
   "version": 1,
   "include": ["/*"],
-  "exclude": ["/assets/*", "/brand.svg", "/share.png"]
+  "exclude": ["/assets/*", "/brand.svg", "/share.png", "/favicon.svg", "/favicon.ico", "/favicon-96.png", "/apple-touch-icon.png"]
 }

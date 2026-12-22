@@ -1,4 +1,5 @@
 import { content } from '../data/content';
+import { publicProjectTitle } from './publicProjectTitle';
 import type { Localized } from './i18n';
 
 export type ProjectCategory = string;
@@ -241,6 +242,8 @@ const localProjects: Project[] = [
     isDemo: true,
   },
 ];
-export const projects = content('projects', localProjects);
+export const projects = content('projects', localProjects).map(project => ({
+  ...project, title: publicProjectTitle(project),
+}));
 
 export const getProject = (id: string) => projects.find((p) => p.id === id);

@@ -17,7 +17,8 @@ export function sitemap(site:string, projects:Entry[]) {
 }
 
 export function staticPath(path:string) {
-  return /^\/assets\/[a-z0-9_-][a-z0-9_.-]*$/i.test(path) || ['/share.png','/brand.svg'].includes(path);
+  return /^\/assets\/[a-z0-9_-][a-z0-9_.-]*$/i.test(path) ||
+    ['/share.png','/brand.svg','/favicon.svg','/favicon-96.png','/favicon.ico','/apple-touch-icon.png'].includes(path);
 }
 
 export function publicSource(env:Settings, transport:typeof fetch=fetch) {
@@ -53,7 +54,7 @@ export function publicSource(env:Settings, transport:typeof fetch=fetch) {
     async projects(slug?:string):Promise<Entry[]> {
       const rows:Entry[]=[];
       for (;;) {
-        const query=new URLSearchParams({select:'id:slug,title,summary,description,isDemo',visible:'eq.true',
+        const query=new URLSearchParams({select:'id:slug,title,summary,description,isDemo,image',visible:'eq.true',
           order:'slug',offset:String(rows.length),limit:'500'});
         if (slug) query.set('slug','eq.'+slug);
         const data:Entry[]=await read('projects?'+query);
@@ -89,19 +90,24 @@ export async function render(request:Request,site:string,db:ReturnType<typeof pu
   if(xml&&!site)return send(503,'Site origin pending','text/plain');
   try {
     if(xml)return send(200,sitemap(site,await db.projects()),'application/xml',false);
-    if(/^\/admin(\/|$)/i.test(url.pathname))return send(200,await template());
+    // Dynamic adapters may receive the static root instead of the neutral SPA shell.
+    const shell = async () => (await template()).replace(/ data-index-origin="[^"]+"/,'')
+      .replace(/<!--root-preview-->.*?<!--\/root-preview-->/s,
+        '<title data-seo>ENG. Bashar Alzuraiqi</title><meta data-seo name="robots" content="noindex, nofollow">');
+    if(/^\/admin(\/|$)/i.test(url.pathname))return send(200,await shell());
     const slug=path.startsWith('/projects/')?path.slice(10):'';
     const detail=slugPattern.test(slug);
     const known=paths.includes(path);
     const [html,projects,contacts,profile]=await Promise.all([
-      template(),detail?db.projects(slug):[],
+      shell(),detail?db.projects(slug):[],
       site && prefix && (detail||known)?db.accounts().catch(()=>[]):[],
       prefix && (detail||known)?db.identity():undefined,
     ]);
     const project=projects.find(p=>p.id===slug);
     const found=known||!!project;
     const primary=prefix && found && !project?.isDemo ? site : '';
-    const head=metadata(primary,path,lang,project,contacts,profile);
+    const root=url.pathname==='/';
+    const head=metadata(root?site:primary,path,root?'en':lang,project,contacts,profile,{root});
     const marker=site?' data-index-origin="'+site+'"':'';
     const page=html.replace(/<html[^>]*>/,'<html lang="'+lang+'" dir="'+(lang==='ar'?'rtl':'ltr')+'"'+marker+'>')
       .replace(/<title data-seo[^>]*>.*?<\/title>(?:\s*<meta data-seo[^>]*>)+/s,()=>head);

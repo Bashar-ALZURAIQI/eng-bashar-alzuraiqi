@@ -3,13 +3,15 @@ import type {Plugin} from 'vite';
 import {endpoint} from './src/seo/core.ts';
 
 // Only already-public, immutable portfolio uploads can be resized. Failure keeps the original.
-export function projectImages():Plugin {
+export function projectImages():Plugin & {api:{shares:Record<string,string>}} {
   let key='';
   let portrait='';
   let build=false;
   const variants:Record<string,string>={};
+  const shares:Record<string,string>={};
   return {
     name:'portfolio-images',
+    api:{shares},
     configResolved({env,command}) {
       build=command==='build';
       if(command==='build' && env.VITE_SUPABASE_URL?.replace(/\/$/,'')===endpoint)
@@ -52,13 +54,21 @@ export function projectImages():Plugin {
             }
             variants[src.slice(prefix.length)]=choices.join(', ');
             this.info('Public cover '+width+'x'+height+': '+choices.length+' responsive sizes');
+            // Keep all cover text visible and strip EXIF. Never publish an upload URL in social tags.
+            if(width>=600 && height && height>=315){
+              const card=await source.clone().rotate().resize(1200,630,{fit:'contain',background:'#050e1c'})
+                .flatten({background:'#050e1c'}).jpeg({quality:90}).toBuffer();
+              const fileName='assets/share-'+createHash('sha256').update(card).digest('hex').slice(0,20)+'.jpg';
+              this.emitFile({type:'asset',fileName,source:card});
+              shares[src]='/'+fileName;
+            }
           } catch { this.warn('Cover unavailable; using the original URL'); }
         }
       }catch{this.warn('Cover catalog unavailable; using original URLs');}
     },
     resolveId(id){if(['virtual:project-images','virtual:portrait'].includes(id))return '\0'+id;},
     load(id){
-      if(id==='\0virtual:project-images')return 'export default '+JSON.stringify(variants);
+      if(id==='\0virtual:project-images')return 'export const shares='+JSON.stringify(shares)+';export default '+JSON.stringify(variants);
       if(id==='\0virtual:portrait')return portrait
         ? 'export default import.meta.ROLLUP_FILE_URL_'+portrait
         : "export {default} from '/src/assets/portrait.png'";

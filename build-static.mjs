@@ -17,11 +17,17 @@ const enabled = env.SEO_INDEXING === 'approved' ||
 if (official ? (!site || !enabled) : (env.SEO_INDEXING && env.SEO_INDEXING !== 'off')) {
   throw Error('Check static build mode and SEO_INDEXING');
 }
-await build({build:{emptyOutDir:true}});
+let shares = {};
+await build({build:{emptyOutDir:true},plugins:[{
+  name:'static-share-images',
+  configResolved(config) {
+    shares = config.plugins.find(plugin=>plugin.name==='portfolio-images')?.api.shares ?? {};
+  },
+}]});
 const [shell, projects, profile, accounts] = await Promise.all([
   readFile('dist/index.html', 'utf8'), source.projects(), source.identity(), site ? source.accounts() : [],
 ]);
-for (const [file, value] of staticFiles(shell, projects, profile, accounts, site)) {
+for (const [file, value] of staticFiles(shell, projects, profile, accounts, site, shares)) {
   await mkdir(dirname('dist/'+file), {recursive:true});
   await writeFile('dist/'+file, value);
 }

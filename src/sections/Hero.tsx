@@ -27,7 +27,7 @@ export function Hero() {
             {t('hero.greeting')}
           </motion.p>
           <motion.h1 {...enter(0.08)} className="font-bold rtl:text-right">
-            <bdi className="block">{first}</bdi>
+            <bdi className="block">{first}</bdi>{' '}
             <bdi className="block text-[var(--hero-cyan)]">{surname.join(' ')}</bdi>
           </motion.h1>
           <motion.p {...enter(0.16)} className="hero-role">{L(profile.role)}</motion.p>

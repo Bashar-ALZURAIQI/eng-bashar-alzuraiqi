@@ -1,32 +1,33 @@
 import type { Language, Localized } from '../content/i18n';
+import { publicProjectTitle } from '../content/publicProjectTitle.ts';
 
 export const locales = ['en','ar','tr'] as const;
 export const paths = ['/', '/about', '/projects', '/achievements', '/contact'];
 const copy = {
   en: [
-    ['Computer Engineering', 'Bashar Alzuraiqi is a Computer Engineering student at Atatürk University. Explore his engineering projects, academic work and experience.'],
-    ['About', 'Discover Bashar Alzuraiqi’s education at Atatürk University, technical skills, professional experience and volunteering.'],
-    ['Projects', 'Explore Bashar Alzuraiqi’s engineering projects, the problems they address, technologies used and project documentation.'],
-    ['Achievements', 'Browse Bashar Alzuraiqi’s certificates, academic achievements and photo gallery.'],
-    ['Contact', 'Get in touch with Bashar Alzuraiqi about engineering projects, academic work and professional collaboration.'],
+    ['Computer Engineering & AI', 'Bashar Alzuraiqi is a computer engineering student and software developer who builds AI solutions, intelligent systems and computer vision applications.'],
+    ['About', 'Bashar Alzuraiqi’s education, technical skills, professional experience and volunteer work.'],
+    ['Projects', 'Bashar Alzuraiqi’s engineering projects, the problems they address, technologies used and project documentation.'],
+    ['Achievements', 'Bashar Alzuraiqi’s certificates, academic achievements and photo gallery.'],
+    ['Contact', 'Contact details for Bashar Alzuraiqi for engineering projects, academic work and professional collaboration.'],
   ],
   ar: [
-    ['هندسة الحاسوب', 'بشار الزريقي، طالب هندسة الحاسوب في جامعة أتاتورك. تعرّف على مشاريعه الهندسية ومسيرته الأكاديمية وخبراته.'],
-    ['نبذة عني', 'تعرّف على دراسة بشار الزريقي في جامعة أتاتورك ومهاراته التقنية وخبراته المهنية وأنشطته التطوعية.'],
-    ['المشاريع', 'استكشف مشاريع بشار الزريقي الهندسية والمشكلات التي تعالجها والتقنيات المستخدمة ووثائق المشاريع.'],
-    ['الإنجازات', 'تصفّح شهادات بشار الزريقي وإنجازاته الأكاديمية ومعرض الصور.'],
-    ['التواصل', 'تواصل مع بشار الزريقي بشأن المشاريع الهندسية والأنشطة الأكاديمية وفرص التعاون المهني.'],
+    ['هندسة الحاسوب والذكاء الاصطناعي', 'بشار الزريقي، طالب هندسة حاسوب ومطوّر برمجيات وذكاء اصطناعي، يعمل على تطوير الحلول البرمجية والأنظمة الذكية وتطبيقات الرؤية الحاسوبية.'],
+    ['نبذة عني', 'دراسة بشار الزريقي ومهاراته التقنية وخبراته المهنية وأنشطته التطوعية.'],
+    ['المشاريع', 'مشاريع بشار الزريقي الهندسية والمشكلات التي تعالجها والتقنيات المستخدمة ووثائق المشاريع.'],
+    ['الإنجازات', 'شهادات بشار الزريقي وإنجازاته الأكاديمية ومعرض الصور.'],
+    ['التواصل', 'وسائل التواصل مع بشار الزريقي بشأن المشاريع الهندسية والأنشطة الأكاديمية وفرص التعاون المهني.'],
   ],
   tr: [
-    ['Bilgisayar Mühendisliği', 'Atatürk Üniversitesi Bilgisayar Mühendisliği öğrencisi Bashar Alzuraiqi’nin mühendislik projelerini, akademik çalışmalarını ve deneyimlerini keşfedin.'],
-    ['Hakkımda', 'Bashar Alzuraiqi’nin Atatürk Üniversitesindeki eğitimi, teknik becerileri, mesleki deneyimleri ve gönüllü çalışmaları.'],
-    ['Projeler', 'Bashar Alzuraiqi’nin mühendislik projelerini, ele aldığı sorunları, kullandığı teknolojileri ve proje belgelerini inceleyin.'],
-    ['Başarılar', 'Bashar Alzuraiqi’nin sertifikalarına, akademik başarılarına ve fotoğraf galerisine göz atın.'],
-    ['İletişim', 'Mühendislik projeleri, akademik çalışmalar ve mesleki iş birliği için Bashar Alzuraiqi ile iletişime geçin.'],
+    ['Bilgisayar Mühendisliği ve Yapay Zekâ', 'Bilgisayar mühendisliği öğrencisi Bashar Alzuraiqi, yapay zekâ ve yazılım alanında akıllı sistemler ve bilgisayarlı görü uygulamaları geliştiriyor.'],
+    ['Hakkımda', 'Bashar Alzuraiqi’nin eğitimi, teknik becerileri, mesleki deneyimi ve gönüllü çalışmaları.'],
+    ['Projeler', 'Bashar Alzuraiqi’nin mühendislik projeleri, ele aldığı sorunlar, kullandığı teknolojiler ve proje belgeleri.'],
+    ['Başarılar', 'Bashar Alzuraiqi’nin sertifikaları, akademik başarıları ve fotoğraf galerisi.'],
+    ['İletişim', 'Mühendislik projeleri, akademik çalışmalar ve mesleki iş birliği için Bashar Alzuraiqi’nin iletişim bilgileri.'],
   ],
 };
 
-export type Entry = {id:string; title:Localized; summary:Localized; description:Localized; isDemo:boolean};
+export type Entry = {id:string; title:Localized; summary:Localized; description:Localized; isDemo:boolean; image?:string};
 type Account = {kind:string; value:string};
 export const slugPattern = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 export const eligible = (p:Entry) => p.isDemo === false && slugPattern.test(p.id)
@@ -65,41 +66,45 @@ export function escapeHtml(s:string) {
   return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
-export function metadata(site:string, path:string, lang:Language, project?:Entry, accounts:Account[] = [], profile?:Identity) {
+type Preview = {root?:boolean; shares?:Record<string,string>};
+export function metadata(site:string, path:string, lang:Language, project?:Entry, accounts:Account[] = [], profile?:Identity, {root,shares}:Preview = {}) {
   const index = paths.indexOf(path);
   const valid = index >= 0 || (project && eligible(project) && path==='/projects/'+project.id);
-  const name = profile?.name.trim() || (lang==='ar'?'بشار الزريقي':'Bashar Alzuraiqi');
-  const brand = profile ? [profile.brand,name].filter(Boolean).join(' ') : 'ENG. Bashar Alzuraiqi';
+  const personal = !profile || profile.name.trim().toLowerCase()==='bashar alzuraiqi';
+  const name = personal ? (lang==='ar'?'بشار الزريقي':'Bashar Alzuraiqi') : profile.name.trim();
+  const brand = personal ? 'ENG. Bashar Alzuraiqi' : [profile.brand,name].filter(Boolean).join(' ');
   const [label,fallback] = project
-    ? [project.title[lang], project.summary[lang]?.trim() || project.description[lang]]
+    ? [publicProjectTitle(project)[lang], project.summary[lang]?.trim() || project.description[lang]]
     : copy[lang][index] ?? ['404',''];
-  const description = !profile || project ? fallback
-    : index===0 ? name+' — '+profile.role[lang]
-    : index===1 ? profile.about[lang]
+  const description = project ? fallback
     : fallback.replace(/Bashar Alzuraiqi|بشار الزريقي/g,()=>name);
-  const title = index===0 ? name+' | '+(profile?.role[lang] || label) : label+' | '+name;
+  const title = index===0 ? name+' | '+label : label+' | '+name;
   const tags = ['<title data-seo>'+escapeHtml(title)+'</title>'];
   function meta(key:string, value:string) {
     tags.push('<meta data-seo '+(key.startsWith('og:')?'property':'name')+'="'+key+'" content="'+escapeHtml(value)+'">');
   }
-  meta('robots',site && valid?'index, follow':'noindex, nofollow');
+  meta('robots',site && valid && !root?'index, follow':'noindex, nofollow');
   if (!valid && !project) return tags.join('\n');
   meta('description',description);
   meta('og:type',index===1?'profile':'website');
   meta('og:site_name',brand);
   meta('og:locale', {en:'en_US',ar:'ar_YE',tr:'tr_TR'}[lang]);
   meta('twitter:card','summary_large_image');
+  const cover = valid && project?.image ? shares?.[project.image] : undefined;
+  const hasCover = !!cover && /^\/assets\/share-[0-9a-f]{20}\.jpg$/.test(cover);
+  const image = site+(hasCover ? cover : '/share.png');
   for (const prefix of ['og:', 'twitter:']) {
     meta(prefix+'title', title);
     meta(prefix+'description', description);
     if (site) {
-      meta(prefix+'image',site+'/share.png');
-      meta(prefix+'image:alt',brand);
+      meta(prefix+'image',image);
+      meta(prefix+'image:alt',hasCover ? label : brand+' — Computer Engineering | AI & Software');
     }
   }
   if (!site || !valid) return tags.join('\n');
   const url = site+localized(path,lang);
-  meta('og:url',url);
+  meta('og:url',root ? site+'/' : url);
+  meta('og:image:type',hasCover ? 'image/jpeg' : 'image/png');
   meta('og:image:width','1200');
   meta('og:image:height','630');
   tags.push('<link data-seo rel="canonical" href="'+url+'">');
@@ -114,10 +119,10 @@ export function metadata(site:string, path:string, lang:Language, project?:Entry
   const crumbs = [0,...(project?[2]:[]),...(index===0?[]:[index])];
   const graph = [
     {...person,'@type':'Person',name,url:site+'/en',sameAs,description:profile?.role[lang],
-      ...(profile && profile.name.trim().toLowerCase()!=='bashar alzuraiqi' ? {} : {alternateName:['Bashar Al-Zuraiqi','Bashar Mohammed Alzuraiqi','بشار الزريقي','بشار محمد الزريقي']})},
-    {...website,'@type':'WebSite',name:brand,url:site+'/en',author:person,inLanguage:locales},
+      ...(!personal || root ? {} : {alternateName:['Bashar Al-Zuraiqi',lang==='ar'?'Bashar Alzuraiqi':'بشار الزريقي']})},
+    {...website,'@type':'WebSite',name:brand,url:site+'/',author:person,inLanguage:locales},
     {'@type':index===1?'ProfilePage':'WebPage','@id':url+'#page',url,name:title,description,inLanguage:lang,isPartOf:website,
-      mainEntity:project?{'@type':'CreativeWork',name:label,description,url,author:person,inLanguage:lang}:index===1?person:undefined,
+      mainEntity:project?{'@type':'CreativeWork',name:label,description,url,image,author:person,inLanguage:lang}:index===1?person:undefined,
       breadcrumb:index===0?undefined:{'@id':url+'#breadcrumb'}},
   ];
   const breadcrumbs = {'@type':'BreadcrumbList','@id':url+'#breadcrumb',itemListElement:crumbs.map((i,n)=>({

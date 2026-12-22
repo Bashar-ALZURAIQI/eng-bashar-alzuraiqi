@@ -59,6 +59,9 @@ test('Static preview separates the neutral auth shell from eligible public heads
     }
   }
   for(const key of ['index.html','404.html','spa.html'])assert.match(official.get(key),/noindex/);
+  assert.match(official.get('index.html'),/property="og:locale" content="en_US"/);
+  assert.match(official.get('index.html'),/rel="canonical" href="https:\/\/[^"]+\/en"/);
+  for(const key of ['404.html','spa.html'])assert.doesNotMatch(official.get(key),/og:title|canonical|data-index-origin/);
   assert.throws(()=>staticFiles(html,[example,example]));
 });
 
