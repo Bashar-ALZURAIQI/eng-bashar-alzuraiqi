@@ -12,7 +12,9 @@ if (!source.ready) throw Error('Static build requires the approved public portfo
 // explicit build flag, never inferred from the host or from a preview URL.
 const official = process.argv.includes('--official-domain');
 const site = official ? origin(env.VITE_SITE_URL) : '';
-if (official ? (!site || env.SEO_INDEXING !== 'approved') : (env.SEO_INDEXING && env.SEO_INDEXING !== 'off')) {
+const enabled = env.SEO_INDEXING === 'approved' ||
+  (env.SEO_INDEXING === 'on' && site === 'https://eng.bashar-alzuraiqi.com');
+if (official ? (!site || !enabled) : (env.SEO_INDEXING && env.SEO_INDEXING !== 'off')) {
   throw Error('Check static build mode and SEO_INDEXING');
 }
 await build({build:{emptyOutDir:true}});

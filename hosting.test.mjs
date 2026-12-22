@@ -46,7 +46,16 @@ test('Static preview separates the neutral auth shell from eligible public heads
       assert.match(indexed,/"@type":"Person"/);
       assert.ok(official.get('sitemap.xml').includes('<loc>'+site+path+'</loc>'));
       if(route==='/projects/visible')assert.ok(!removed.has(file));
-      else if(isStatic)assert.match(await readFile('dist/'+file,'utf8'),/noindex, nofollow/);
+      else if(isStatic){
+        const built=await readFile('dist/'+file,'utf8');
+        if(process.env.SEO_INDEXING==='on'){
+          const url='https://eng.bashar-alzuraiqi.com'+path;
+          assert.match(built,/name="robots" content="index, follow"/);
+          assert.doesNotMatch(built,/noindex/);
+          assert.ok(built.includes('rel="canonical" href="'+url+'"'));
+          assert.ok((await readFile('dist/sitemap.xml','utf8')).includes('<loc>'+url+'</loc>'));
+        } else assert.match(built,/noindex, nofollow/);
+      }
     }
   }
   for(const key of ['index.html','404.html','spa.html'])assert.match(official.get(key),/noindex/);
