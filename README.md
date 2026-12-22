@@ -2,6 +2,10 @@
 
 Independent engineering portfolio with English, Arabic (RTL), Turkish and three themes.
 
+## Multilingual delivery (11.2)
+
+Start with [Phase 11.2](PHASE_11_2.md) and the [hosting guide](DEPLOYMENT_GUIDE.md). Public routes use /en, /ar and /tr. Old links and / remain unindexed preference entry points. The admin routes do not use language prefixes. Use npm run build:static for the Render preview with the approved public data source and indexing off. Use npm run build for Node, Pages Functions and Vercel. Run npm run test:seo after each build. Never serve a primary indexable artifact on a backup host.
+
 ## Local development
 
 Use Node.js and npm (verified with Node 24 and npm 11). From the project root run `npm ci`, then `npm run dev`. Open the local URL printed by Vite. No database setup is required.
