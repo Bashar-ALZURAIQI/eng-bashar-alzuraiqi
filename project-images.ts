@@ -33,7 +33,9 @@ export function projectImages():Plugin {
         for(const src of new Set(rows.map(row=>row.image))){
           if(!src?.startsWith(prefix)||! /^[\w-]+\/[\w-]+\.(png|jpg|jpeg|webp|avif)$/i.test(src.slice(prefix.length)))continue;
           try {
-            const image=await fetch(src,{signal:AbortSignal.timeout(8000),redirect:'error'});
+            // One retry for a transient download failure before falling back to the full-size cover.
+            const download=()=>fetch(src,{signal:AbortSignal.timeout(8000),redirect:'error'});
+            const image=await download().catch(download);
             if(!image.ok || Number(image.headers.get('Content-Length'))>5242880)continue;
             const input=Buffer.from(await image.arrayBuffer());
             if(input.length>5242880)continue;

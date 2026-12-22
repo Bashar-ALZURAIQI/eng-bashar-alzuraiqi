@@ -1,4 +1,4 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, navigatorLock, NavigatorLockAcquireTimeoutError } from '@supabase/supabase-js';
 
 const url = import.meta.env.VITE_SUPABASE_URL;
 const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
@@ -6,10 +6,21 @@ const local = import.meta.env.DEV && url === 'http://127.0.0.1:26321';
 const configured = (local || url === 'https://gtoehzylwcnarxfrozfp.supabase.co')
   && /^sb_publishable_[\w-]+$/.test(key);
 
+// Firefox reports a rejection inside the Web Locks callback even when Auth
+// handles the skipped refresh. Report contention after the callback resolves.
+const refreshLock: typeof navigatorLock = async (name, timeout, work) => {
+  if (timeout !== 0) return navigatorLock(name, timeout, work);
+  const result = await navigator.locks.request(name, { mode: 'exclusive', ifAvailable: true },
+    async lock => lock ? { value: await work() } : null);
+  if (!result) throw new NavigatorLockAcquireTimeoutError('Auth refresh lock busy');
+  return result.value;
+};
+
 function createAuthClient(storageKey: string) {
   if (!configured) return null;
   return createClient(url, key, { auth: {
     storageKey, flowType: 'pkce', detectSessionInUrl: false,
+    ...(navigator.locks ? { lock: refreshLock } : {}),
     autoRefreshToken: true, persistSession: true,
   } });
 }
