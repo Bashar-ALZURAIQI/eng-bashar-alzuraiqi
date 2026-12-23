@@ -92,6 +92,7 @@ export async function render(request:Request,site:string,db:ReturnType<typeof pu
     if(xml)return send(200,sitemap(site,await db.projects()),'application/xml',false);
     // Dynamic adapters may receive the static root instead of the neutral SPA shell.
     const shell = async () => (await template()).replace(/ data-index-origin="[^"]+"/,'')
+      .replace(/<!--intro-->.*?<!--\/intro-->/s,'')
       .replace(/<!--root-preview-->.*?<!--\/root-preview-->/s,
         '<title data-seo>ENG. Bashar Alzuraiqi</title><meta data-seo name="robots" content="noindex, nofollow">');
     if(/^\/admin(\/|$)/i.test(url.pathname))return send(200,await shell());

@@ -3,6 +3,24 @@
 @tailwind utilities;
 
 @layer components {
+  .startup {
+    @apply min-h-screen py-10;
+  }
+  .startup nav {
+    @apply mb-4 flex flex-wrap gap-x-5 gap-y-2;
+  }
+  .startup section {
+    @apply my-12 max-w-3xl;
+  }
+  .startup h1 {
+    @apply mb-5 text-3xl font-bold sm:text-5xl;
+  }
+  .startup p {
+    @apply text-lg leading-relaxed text-ink-soft;
+  }
+  .startup a, .startup button {
+    @apply text-accent underline-offset-4 hover:underline;
+  }
   .public-container {
     @apply mx-auto w-full px-5 sm:px-8;
     max-width: 83rem;

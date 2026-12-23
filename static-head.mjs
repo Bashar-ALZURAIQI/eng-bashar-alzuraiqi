@@ -1,5 +1,24 @@
-import {eligible, localized, locales, metadata, paths} from './src/seo/metadata.ts';
+import {copy, eligible, escapeHtml, localized, locales, metadata, paths} from './src/seo/metadata.ts';
+import {homeLabel, projectStatus} from './src/content/startup.ts';
 import {sitemap} from './src/seo/core.ts';
+
+// Only the approved editorial copy is durable. No database rows or contact values here.
+function introduction(path, lang, detail) {
+  const labels = copy[lang];
+  const navigation = paths.map((target,i)=>
+    `<a href="${localized(target,lang)}">${escapeHtml(i ? labels[i][0] : homeLabel[lang])}</a>`).join(' ');
+  const languages = locales.map(l=>
+    `<a lang="${l}" href="${localized(path,l)}">${l.toUpperCase()}</a>`).join(' ');
+  const [label, text] = labels[detail ? 2 : paths.indexOf(path)];
+  const name = lang==='ar'?'بشار الزريقي':'Bashar Alzuraiqi';
+  const heading = path==='/' ? name+' | '+label : label+' | '+name;
+  const body = detail
+    ? `<noscript><p>${escapeHtml(projectStatus[lang].script)}</p></noscript><a href="/${lang}/projects">${escapeHtml(projectStatus[lang].back)}</a>`
+    : `<h1>${escapeHtml(heading)}</h1><p>${escapeHtml(text)}</p>`;
+  return `<!--intro--><main class="public-container startup" data-intro="${detail?'detail':path}" lang="${lang}" dir="${lang==='ar'?'rtl':'ltr'}">
+    <nav>${navigation}</nav><nav dir="ltr">${languages}</nav><section>${body}</section>
+  </main><!--/intro-->`;
+}
 
 export function staticFiles(shell, projects, profile, accounts = [], site = '', shares = {}) {
   const files = new Map();
@@ -8,9 +27,11 @@ export function staticFiles(shell, projects, profile, accounts = [], site = '', 
     const head = metadata(site, path, lang, project, accounts, profile, {root,shares});
     const marker = site ? ' data-index-origin="'+site+'"' : '';
     const html = shell.replace(/<html[^>]*>/, `<html lang="${lang}" dir="${lang === 'ar' ? 'rtl' : 'ltr'}"${marker}>`)
+      .replace('<div id="root"></div>',()=>'<div id="root">'+introduction(path,lang,!!project)+'</div>')
       .replace(/<title data-seo[^>]*>.*?<\/title>\s*<meta data-seo[^>]*>/s,
         () => root ? '<!--root-preview-->'+head+'<!--/root-preview-->' : head);
-    if (!html.includes(head) || (!site && (!html.includes('noindex, nofollow') || html.includes('data-index-origin')))) {
+    if (!html.includes(head) || !html.includes('<!--intro-->') ||
+        (!site && (!html.includes('noindex, nofollow') || html.includes('data-index-origin')))) {
       throw Error('Unsafe or missing static metadata');
     }
     const file = root ? 'index.html' : localized(path,lang).slice(1)+'/index.html';

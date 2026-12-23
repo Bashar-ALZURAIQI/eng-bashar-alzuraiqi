@@ -1,4 +1,4 @@
-import { publicRoute } from '../seo/metadata';
+import { eligible, publicRoute } from '../seo/metadata';
 import { discoverCover } from './projectImages';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import type { JourneyCategory, JourneyLink } from '../content/journey';
@@ -40,7 +40,13 @@ interface Tables {
 }
 
 // Row visibility is enforced by RLS. Keep optional database nulls out of the UI.
-export async function loadPortfolio(client: SupabaseClient, signal: AbortSignal) {
+export async function loadPortfolio(client: SupabaseClient, signal: AbortSignal, sectionSignal = signal) {
+  // An unavailable collection is distinct from a successful empty result.
+  const unavailable = new Set<string>();
+  async function optional<T>(key:string, request:PromiseLike<T[]>) {
+    try { return await request; }
+    catch { unavailable.add(key); return []; }
+  }
   async function read<K extends keyof Tables>(table: K) {
     const columns=table==='profile'?'name,shortName,brand,portraitUrl,location,role,tagline,about,aboutExtended,position,visible':table==='spoken_languages'?'label,level,position,visible':'*';
     const query = client.from(table).select(columns).order('position');
@@ -48,59 +54,72 @@ export async function loadPortfolio(client: SupabaseClient, signal: AbortSignal)
     if (table==='skills') query.order('skill').order('group_id');
     if (table === 'journey_categories' || table === 'background_categories' || table === 'background' || table === 'projects' || table === 'project_categories' || table === 'achievement_categories') query.order('id');
     const { data, error } = await query
-      .abortSignal(signal).returns<(Tables[K] & { position: number; visible: boolean })[]>();
+      .abortSignal(table==='profile'?signal:sectionSignal).returns<(Tables[K] & { position: number; visible: boolean })[]>();
     if (error) throw new Error('Could not read ' + table);
     return data.map(({ visible, position, ...row }) => {
-      if (!visible) throw new Error('Unexpected private row');
+      if (visible !== true) throw new Error('Unexpected private row');
+      if (table === 'projects') {
+        const project = row as unknown as Tables['projects'];
+        if (!eligible({ ...project, id: project.slug })) throw new Error('Invalid public project');
+      }
       const fields = Object.entries(row).filter(([, value]) => value !== null || table === 'social_links');
       return { ...Object.fromEntries(fields) as Tables[K], position };
     });
   }
 
-  // Website copy is optional at runtime: missing rows or a failed copy read fall back locally.
-  async function readTexts() {
-    try { return await read('page_content'); } catch { return []; }
-  }
+  const collection = <K extends keyof Tables>(key:K) => optional(key, read(key));
 
   async function languages() {
     const view = await client.from('language_presentation').select('*').order('position').order('label')
-      .abortSignal(signal).returns<Tables['spoken_languages'][]>();
+      .abortSignal(sectionSignal).returns<Tables['spoken_languages'][]>();
     if (view.error && !['PGRST205','42P01'].includes(view.error.code)) throw new Error('Could not read languages');
     return view.data ?? read('spoken_languages');
   }
-  const backgroundRows = read('background');
-  const [profiles, presentation, texts, subjects, spokenLanguages, background, groups, skills,
-    projectCategories, projects, items, categories, records, images, backgroundGroups, journeyCategories, references] = await Promise.all([
-    read('profile'), client.rpc('contact_presentation').abortSignal(signal), readTexts(), read('subjects'),
-    languages(), backgroundRows, read('skill_groups'), read('skills'),
-    read('project_categories'), read('projects').then(rows=>{
+  async function contacts() {
+    const presentation = await client.rpc('contact_presentation').abortSignal(sectionSignal);
+    let contactItems:PublicContact[];
+    if(!presentation.error)contactItems=(presentation.data??[]) as PublicContact[];
+    else {
+      if(!['PGRST202','42883'].includes(presentation.error!.code))throw new Error('Could not read contact presentation');
+      const [email,socials]=await Promise.all([
+        client.from('profile').select('email').eq('id','owner').abortSignal(sectionSignal).maybeSingle(),
+        read('social_links'),
+      ]);
+      if(email.error)throw new Error('Could not read contact information');
+      contactItems=legacyContacts(email.data?.email,socials);
+    }
+    return {contactItems, contactManaged: !presentation.error};
+  }
+  async function links() {
+    const result = await client.from('journey_links').select('*').abortSignal(sectionSignal).returns<JourneyLink[]>();
+    if (result.error) throw new Error('Could not read Journey references');
+    return result.data;
+  }
+  const backgroundRows = collection('background');
+  const [profiles, contact, texts, subjects, spokenLanguages, background, groups, skills,
+    projectCategories, projects, items, categories, published, images, backgroundGroups, journeyCategories, references] = await Promise.all([
+    read('profile'), contacts().catch(() => {
+      unavailable.add('contact_presentation');
+      return {contactItems:[], contactManaged:true};
+    }), collection('page_content'), collection('subjects'),
+    optional('language_presentation',languages()), backgroundRows, collection('skill_groups'), collection('skills'),
+    collection('project_categories'), collection('projects').then(rows=>{
       const cover=rows.find(p=>p.featured);
       if(publicRoute(location.pathname).path==='/projects' && cover?.image) discoverCover(cover.image);
       return rows;
-    }), read('project_items'),
-    read('achievement_categories'), read('achievements'), read('achievement_images'),
-    backgroundRows.then(rows=>rows.some(row=>row.category_id)?read('background_categories'):undefined),
-    backgroundRows.then(rows=>rows.some(row=>'journey_featured' in row)?read('journey_categories'):[]),
+    }), collection('project_items'),
+    collection('achievement_categories'), collection('achievements'), collection('achievement_images'),
+    backgroundRows.then(rows=>rows.some(row=>row.category_id)?collection('background_categories'):undefined),
+    backgroundRows.then(rows=>rows.some(row=>'journey_featured' in row)?collection('journey_categories'):[]),
     backgroundRows.then(rows=>rows.some(row=>'journey_featured' in row)
-      ? client.from('journey_links').select('*').abortSignal(signal).returns<JourneyLink[]>() : null),
+      ? optional('journey_links',links()) : []),
   ]);
+  const records = published.filter(row=>categories.some(category=>category.id===row.kind));
   const managedBackground = backgroundGroups?.map(({id,label})=>({
     id,label,entries:background.filter(row=>row.category_id===id),
   })).filter(group=>group.entries.length);
   const owner = profiles[0];
   if (!owner) throw new Error('Missing portfolio content');
-  const contactManaged=!presentation.error;
-  let contactItems:PublicContact[];
-  if(contactManaged)contactItems=(presentation.data??[]) as PublicContact[];
-  else {
-    if(!['PGRST202','42883'].includes(presentation.error!.code))throw new Error('Could not read contact presentation');
-    const [email,socials]=await Promise.all([
-      client.from('profile').select('email').eq('id','owner').abortSignal(signal).maybeSingle(),
-      read('social_links'),
-    ]);
-    if(email.error)throw new Error('Could not read contact information');
-    contactItems=legacyContacts(email.data?.email,socials);
-  }
   const profile: Profile = { ...owner,
     portraitUrl: owner.portraitUrl === 'bundled:portrait' ? portrait : owner.portraitUrl };
   const ui: Record<Language, Record<string, string>> = { en: {}, ar: {}, tr: {} };
@@ -116,9 +135,8 @@ export async function loadPortfolio(client: SupabaseClient, signal: AbortSignal)
   }
   const entries = (section: string) => background.filter(row => row.section === section);
   const journeyManaged = background.some(row=>'journey_featured' in row);
-  if (references?.error) throw new Error('Could not read Journey references');
   const journey = entries('journey').filter(row=>!row.isDemo).map(row=>{
-    const link=references?.data?.find(value=>value.milestone===row.id);
+    const link=references.find(value=>value.milestone===row.id);
     let related: TimelineEntry['related'];
     if(link?.target==='project'){
       const project=projects.find(p=>p.id===link.target_id&&!p.isDemo);
@@ -141,7 +159,7 @@ export async function loadPortfolio(client: SupabaseClient, signal: AbortSignal)
   });
 
   return {
-    managedBackground, profile, ui, contactCopy, contactItems, contactManaged, achievementCopy, subjects, spokenLanguages,
+    unavailable, managedBackground, profile, ui, contactCopy, ...contact, achievementCopy, subjects, spokenLanguages,
     education: entries('education').map(row => ({...row,degree:row.title,school:row.place,detail:row.description})),
     leadership: background.filter(row=>row.section==='leadership'||row.section==='volunteering')
       .map(row=>({...row,id:row.section==='volunteering'?'volunteering:'+row.id:row.id,role:row.title,org:row.place})),

@@ -3,15 +3,16 @@ import type {Plugin} from 'vite';
 import {endpoint} from './src/seo/core.ts';
 
 // Only already-public, immutable portfolio uploads can be resized. Failure keeps the original.
-export function projectImages():Plugin & {api:{shares:Record<string,string>}} {
+export function projectImages():Plugin & {api:{shares:Record<string,string>; covers?:string[]}} {
   let key='';
   let portrait='';
   let build=false;
   const variants:Record<string,string>={};
   const shares:Record<string,string>={};
+  const api: {shares:typeof shares; covers?:string[]} = {shares};
   return {
     name:'portfolio-images',
-    api:{shares},
+    api,
     configResolved({env,command}) {
       build=command==='build';
       if(command==='build' && env.VITE_SUPABASE_URL?.replace(/\/$/,'')===endpoint)
@@ -25,14 +26,17 @@ export function projectImages():Plugin & {api:{shares:Record<string,string>}} {
       }
       if(!/^sb_publishable_[\w-]+$/.test(key))return;
       try {
-        const response=await fetch(endpoint+'/rest/v1/projects?select=image&visible=eq.true&isDemo=eq.false',{
-          headers:{apikey:key},signal:AbortSignal.timeout(8000),redirect:'error',
-        });
-        if(!response.ok)throw Error();
-        const rows=await response.json() as {image:string}[];
+        async function publicCovers(){
+          const response=await fetch(endpoint+'/rest/v1/projects?select=image&visible=eq.true&isDemo=eq.false',{
+            headers:{apikey:key},signal:AbortSignal.timeout(8000),redirect:'error',
+          });
+          if(!response.ok)throw Error();
+          const rows=await response.json() as {image:string}[];
+          return rows.map(row=>row.image);
+        }
         const {default:sharp}=await import('sharp');
         const prefix=endpoint+'/storage/v1/object/public/portfolio-images/projects/';
-        for(const src of new Set(rows.map(row=>row.image))){
+        for(const src of new Set(api.covers ?? await publicCovers())){
           if(!src?.startsWith(prefix)||! /^[\w-]+\/[\w-]+\.(png|jpg|jpeg|webp|avif)$/i.test(src.slice(prefix.length)))continue;
           try {
             // One retry for a transient download failure before falling back to the full-size cover.

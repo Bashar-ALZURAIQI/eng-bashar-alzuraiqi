@@ -21,6 +21,7 @@ import { achievements, achievementCategories, achievementKindLabels } from '@/co
 import { Reveal, StaggerGroup, StaggerItem, SectionBadge } from '@/components/Reveal';
 import { ProjectCard } from '@/components/ProjectCard';
 import { Hero } from '@/sections/Hero';
+import { unavailable } from '@/data/content';
 
 const groupIcon: Record<string, LucideIcon> = {
   code: Code2,
@@ -272,10 +273,10 @@ export function HomePage() {
       <Hero />
       <main>
         <AboutPreview />
-        <FeaturedProjects />
-        <SkillsStrip />
-        <JourneyHighlights />
-        <AchievementsHighlights />
+        {!unavailable('projects') && <FeaturedProjects />}
+        {!unavailable('skills') && !unavailable('skill_groups') && <SkillsStrip />}
+        {!unavailable('background') && <JourneyHighlights />}
+        {!unavailable('achievements') && !unavailable('achievement_categories') && <AchievementsHighlights />}
         <section className="public-container pb-12 pt-6">
           <Reveal className="flex flex-wrap items-center justify-between gap-5 rounded-3xl border border-line bg-gradient-to-br from-accent/10 to-violet2/10 p-6 sm:p-8">
             <div className="max-w-xl">

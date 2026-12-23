@@ -5,6 +5,7 @@ import {readFile} from 'node:fs/promises';
 import {onRequest} from './functions/[[path]].ts';
 import vercel from './api/portfolio.mjs';
 import {serve,endpoint} from './src/seo/core.ts';
+import {projectStatus} from './src/content/startup.ts';
 import {staticFiles} from './static-head.mjs';
 import {locales, paths} from './src/seo/metadata.ts';
 import {existsSync} from 'node:fs';
@@ -16,6 +17,32 @@ const env={VITE_SITE_URL:site,SEO_INDEXING:'approved',VITE_SUPABASE_URL:endpoint
   VITE_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_fixture'};
 const label={en:'Fixture',tr:'Test',ar:'اختبار'};
 const example={title:label,summary:label,description:label,id:'visible',isDemo:false};
+
+test('Static introductions contain only durable copy and exclude withdrawn entries',async()=>{
+  const shell=await readFile(isStatic?'dist/spa.html':'dist/index.html','utf8');
+  const selected={...example,image:'visible.jpg'};
+  const hidden={...example,id:'removed',image:'removed.jpg',title:{...label,en:'PRIVATE_TEST_TITLE'}};
+  const covers={'visible.jpg':'/assets/share-11111111111111111111.jpg','removed.jpg':'/assets/share-22222222222222222222.jpg'};
+  const files=staticFiles(shell,[selected,{...hidden,isDemo:true}],undefined,[],site,covers);
+  const withdrawn=staticFiles(shell,[],undefined,[],site,covers);
+  for (const text of files.values()) assert.doesNotMatch(text,/PRIVATE_TEST_TITLE|share-222222|projects\/removed/);
+  for (const text of withdrawn.values()) assert.doesNotMatch(text,/projects\/visible|share-111111/);
+  for (const key of ['spa.html','404.html']) assert.doesNotMatch(files.get(key),/data-intro/);
+  for(const lang of locales){
+    const bodies=paths.map(path=>files.get(lang+(path==='/'?'':path)+'/index.html').split('<body>')[1]);
+    assert.equal(new Set(bodies).size,5);
+    for(const body of bodies){
+      assert.match(body,/<h1>[^<]+<\/h1><p>[^<]+<\/p>/);
+      assert.ok(body.includes('href="/'+lang+'/about"'));
+      assert.doesNotMatch(body,/Fixture|PRIVATE_TEST_TITLE|share-111111/);
+    }
+    const detail=files.get(lang+'/projects/visible/index.html');
+    assert.ok(detail.includes('<noscript><p>'+projectStatus[lang].script+'</p></noscript>'));
+    assert.ok(detail.includes('<a href="/'+lang+'/projects">'+projectStatus[lang].back+'</a>'));
+    assert.match(detail,/share-111111/);
+    assert.doesNotMatch(detail.split('<body>')[1],/Fixture|share-111111/);
+  }
+});
 
 test('Static preview separates the neutral auth shell from eligible public heads',async()=>{
   const html=await readFile(isStatic?'dist/spa.html':'dist/index.html','utf8');

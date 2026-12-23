@@ -1,5 +1,8 @@
 import { startTransition, useEffect, useState } from 'react';
-import { localized, publicRoute } from './seo/metadata';
+import { copy, localized, paths, publicRoute } from './seo/metadata';
+import { unavailable } from './data/content';
+import { messages, projectStatus } from './content/startup';
+import { useLanguage } from './providers/LanguageContext';
 import { LanguageProvider } from './providers/LanguageProvider';
 import { BrowserRouter, Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -31,6 +34,20 @@ function PageShell({ children }: { children: React.ReactNode }) {
 
 function AppRoutes() {
   const location = useLocation();
+  const {lang} = useLanguage();
+  const path = location.pathname.replace(/\/+$/, '') || '/';
+  const missingSection = (path==='/projects' && unavailable('projects'))
+    || (path==='/achievements' && (unavailable('achievements') || unavailable('achievement_categories')))
+    || (path==='/contact' && unavailable('contact_presentation'));
+  const unverified = /^\/projects\/[^/]+$/.test(path) && unavailable('projects');
+  if (missingSection || unverified) {
+    const [label,text] = copy[lang][paths.indexOf(path)] ?? [projectStatus[lang].unavailable, ''];
+    return <main className="public-container startup mt-24">
+      <section><h1>{label}</h1>{text && <p>{text}</p>}
+        {unverified && <a href={localized('/projects',lang)}>{projectStatus[lang].back}</a>}
+      </section>
+    </main>;
+  }
   return (
     <AnimatePresence mode="wait">
       <Routes location={location} key={location.pathname}>
@@ -66,6 +83,7 @@ export default function LocalizedApp() {
 }
 
 function App() {
+  const {lang} = useLanguage();
   return (
     <div className="flex min-h-screen flex-col">
       <PageHead />
@@ -73,6 +91,11 @@ function App() {
       <Navbar />
       <div className="flex-1">
         <AppRoutes />
+        {unavailable() && <div className="public-container py-6 text-center">
+          <button type="button" className="text-accent underline" onClick={()=>window.location.reload()}>
+            {messages[lang][2]}
+          </button>
+        </div>}
       </div>
       <Footer />
     </div>

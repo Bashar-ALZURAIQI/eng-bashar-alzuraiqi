@@ -8,13 +8,28 @@ import {
 type Portfolio = Awaited<ReturnType<typeof loadPortfolio>>;
 let portfolio: Portfolio | undefined;
 
+export function unavailable(key?: string) {
+  const issues = portfolio?.unavailable;
+  return key ? !!issues?.has(key) : !!issues?.size;
+}
+
 // Resolve once before importing page modules, including their derived content.
 export async function initializeContent() {
   const url = import.meta.env.VITE_SUPABASE_URL;
   const key = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY;
-  if (!url && !key) return;
+  if (!url && !key && import.meta.env.DEV) return;
   const [{ publicClient }, { loadPortfolio }] = await Promise.all([import('./client'), import('./load')]);
-  portfolio = await loadPortfolio(publicClient(url, key), AbortSignal.timeout(15000));
+  const controller = new AbortController();
+  const sections = new AbortController();
+  const sectionTimeout = window.setTimeout(() => sections.abort(), 7000);
+  const timeout = window.setTimeout(() => controller.abort(), 15000);
+  try {
+    portfolio = await loadPortfolio(publicClient(url, key), controller.signal, sections.signal);
+  } finally {
+    window.clearTimeout(sectionTimeout);
+    sections.abort();
+    window.clearTimeout(timeout);
+  }
 }
 
 type UiCopy = Record<Language, Record<string, string>>;

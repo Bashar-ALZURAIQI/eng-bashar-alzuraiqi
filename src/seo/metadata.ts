@@ -3,7 +3,7 @@ import { publicProjectTitle } from '../content/publicProjectTitle.ts';
 
 export const locales = ['en','ar','tr'] as const;
 export const paths = ['/', '/about', '/projects', '/achievements', '/contact'];
-const copy = {
+export const copy = {
   en: [
     ['Computer Engineering & AI', 'Bashar Alzuraiqi is a computer engineering student and software developer who builds AI solutions, intelligent systems and computer vision applications.'],
     ['About', 'Bashar Alzuraiqi’s education, technical skills, professional experience and volunteer work.'],
