@@ -81,32 +81,41 @@ export function metadata(site:string, path:string, lang:Language, project?:Entry
   const title = index===0 ? name+' | '+label : label+' | '+name;
   const tags = ['<title data-seo>'+escapeHtml(title)+'</title>'];
   function meta(key:string, value:string) {
-    tags.push('<meta data-seo '+(key.startsWith('og:')?'property':'name')+'="'+key+'" content="'+escapeHtml(value)+'">');
+    tags.push('<meta '+(key.startsWith('og:')?'property':'name')+'="'+key+'" content="'+escapeHtml(value)+'" data-seo>');
   }
   meta('robots',site && valid && !root?'index, follow':'noindex, nofollow');
   if (!valid && !project) return tags.join('\n');
-  meta('description',description);
-  meta('og:type',index===1?'profile':'website');
-  meta('og:site_name',brand);
-  meta('og:locale', {en:'en_US',ar:'ar_YE',tr:'tr_TR'}[lang]);
-  meta('twitter:card','summary_large_image');
   const cover = valid && project?.image ? shares?.[project.image] : undefined;
   const hasCover = !!cover && /^\/assets\/share-[0-9a-f]{20}\.jpg$/.test(cover);
   const image = site+(hasCover ? cover : '/share.png');
-  for (const prefix of ['og:', 'twitter:']) {
-    meta(prefix+'title', title);
-    meta(prefix+'description', description);
-    if (site) {
-      meta(prefix+'image',image);
-      meta(prefix+'image:alt',hasCover ? label : brand+' — Computer Engineering | AI & Software');
+  const alt = hasCover ? label : brand+' — Computer Engineering | AI & Software';
+  const url = site+localized(path,lang);
+  meta('og:title',title);
+  meta('og:description',description);
+  if (site && valid) meta('og:url',root ? site+'/' : url);
+  // Keep all structured image properties together before the next Open Graph property.
+  if (site) {
+    meta('og:image',image);
+    if (valid) {
+      meta('og:image:secure_url',image);
+      meta('og:image:type',hasCover ? 'image/jpeg' : 'image/png');
+      meta('og:image:width','1200');
+      meta('og:image:height','630');
     }
+    meta('og:image:alt',alt);
+  }
+  meta('og:type',index===1?'profile':'website');
+  meta('og:site_name',brand);
+  meta('og:locale', {en:'en_US',ar:'ar_YE',tr:'tr_TR'}[lang]);
+  meta('description',description);
+  meta('twitter:card','summary_large_image');
+  meta('twitter:title',title);
+  meta('twitter:description',description);
+  if (site) {
+    meta('twitter:image',image);
+    meta('twitter:image:alt',alt);
   }
   if (!site || !valid) return tags.join('\n');
-  const url = site+localized(path,lang);
-  meta('og:url',root ? site+'/' : url);
-  meta('og:image:type',hasCover ? 'image/jpeg' : 'image/png');
-  meta('og:image:width','1200');
-  meta('og:image:height','630');
   tags.push('<link data-seo rel="canonical" href="'+url+'">');
   for (const l of [...locales,'x-default']) {
     const alternate = locales.find(code=>code===l) ?? 'en';

@@ -60,6 +60,17 @@ test('Static preview separates the neutral auth shell from eligible public heads
   }
   for(const key of ['index.html','404.html','spa.html'])assert.match(official.get(key),/noindex/);
   assert.match(official.get('index.html'),/property="og:locale" content="en_US"/);
+  for (const [file,page] of official) {
+    if (!file.endsWith('index.html')) continue;
+    const props = [...page.matchAll(/<meta property="(og:[^"]+)" content="([^"]+)"/g)];
+    const image = props.findIndex(m=>m[1]==='og:image');
+    assert.ok(image>=0 && props[image].index<page.indexOf('rel="icon"'));
+    assert.deepEqual(props.slice(image,image+6).map(m=>m[1]),[
+      'og:image','og:image:secure_url','og:image:type','og:image:width','og:image:height','og:image:alt',
+    ]);
+    assert.equal(props[image][2],props[image+1][2]);
+    assert.equal(new Set(props.map(m=>m[1])).size,props.length);
+  }
   assert.match(official.get('index.html'),/rel="canonical" href="https:\/\/[^"]+\/en"/);
   for(const key of ['404.html','spa.html'])assert.doesNotMatch(official.get(key),/og:title|canonical|data-index-origin/);
   assert.throws(()=>staticFiles(html,[example,example]));
